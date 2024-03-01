@@ -1,0 +1,143 @@
+import React from "react";
+import { NavLink } from "react-router-dom";
+
+const Sidebar = () => {
+  return (
+    <div>
+      <div
+        className="offcanvas-md offcanvas-end bg-body-tertiary"
+        tabIndex={-1}
+        id="sidebarMenu"
+        aria-labelledby="sidebarMenuLabel"
+      >
+        <div className="offcanvas-header">
+        <NavLink className="fw-bold text-decoration-none text-dark" to="/">
+            <img
+              src="/assets/img/athlogo.png"
+              alt=""
+              className="img-fluid rounded-circle"
+              style={{ width: "40px", height: "40px" }}
+            />
+           <span> CRM </span>
+          </NavLink>
+          <button
+            type="button"
+            className="btn-close"
+            data-bs-dismiss="offcanvas"
+            data-bs-target="#sidebarMenu"
+            aria-label="Close"
+          />
+        </div>
+        <div className="offcanvas-body d-md-flex flex-column p-0 pt-lg-3 overflow-y-auto">
+          <ul className="nav flex-column">
+            <li className="nav-item">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2 active"
+                aria-current="page"
+                to="/dashboard"
+              >
+                <i className="bi bi-house-fill"></i>
+                Dashboard
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/contact">
+              <i className="bi bi-person-lines-fill"></i>
+                Contacts
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/call">
+              <i className="bi bi-telephone"></i>
+                Calls
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <i className="bi bi-list-task"></i>
+                Tasks
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-chat-quote"></i>
+                Socials
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-people"></i>
+               Meetings
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-graph-up"></i>
+                Reports
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-puzzle"></i>
+                Marketplace
+              </NavLink>
+            </li>
+          </ul>
+          <h6 className="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-body-secondary text-uppercase">
+            <span>Saved reports</span>
+            <NavLink
+              className="link-secondary"
+              href="#"
+              aria-label="Add a new report"
+            >
+              <i className="bi bi-plus-circle"></i>
+            </NavLink>
+          </h6>
+          <ul className="nav flex-column mb-auto">
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-file-earmark-text"></i>
+                Current month
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-file-earmark-text"></i>
+                Last quarter
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-file-earmark-text"></i>
+                Social engagement
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-file-earmark-text"></i>
+                Year-end sale
+              </NavLink>
+            </li>
+          </ul>
+          <hr className="my-3" />
+          <ul className="nav flex-column mb-auto">
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-gear-wide-connected"></i>
+                Settings
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+                <i className="bi bi-door-closed"></i>
+                Sign out
+              </NavLink>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Sidebar;

@@ -10,6 +10,8 @@ import Register from "./pages/auth/Register";
 import ForgetPassword from "./pages/auth/ForgetPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Dashboard from "./pages/admin/Dashboard";
+import Contact from "./pages/admin/Contact";
+import Call from "./pages/admin/Call";
 
 const App = () => {
   useEffect(() => {
@@ -25,7 +27,11 @@ const App = () => {
           <Route path="/register" element={<Register />} />
           <Route path="/forget/password" element={<ForgetPassword />} />
           <Route path="/reset/password" element={<ResetPassword />} />
+
+
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/call" element={<Call/>} />
         </Routes>
         {/* <Footer /> */}
       </>

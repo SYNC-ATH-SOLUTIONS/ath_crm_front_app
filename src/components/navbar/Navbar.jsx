@@ -9,15 +9,16 @@ const Navbar = () => {
         aria-label="Offcanvas navbar large"
       >
         <div className="container-fluid">
-          <NavLink className="navbar-brand fw-bold" to="/">
+          <NavLink className="fw-bold text-decoration-none text-light" to="/">
             <img
               src="/assets/img/athlogo.png"
               alt=""
               className="img-fluid rounded-circle"
               style={{ width: "60px", height: "auto" }}
             />
-            CRM
+           <span> CRM </span>
           </NavLink>
+
           <button
             className="navbar-toggler"
             type="button"
@@ -117,7 +118,7 @@ const Navbar = () => {
                         className="dropdown-item bg-transparent text-dark"
                         href="#"
                       >
-                      Documentations
+                        Documentations
                       </NavLink>
                     </li>
                   </ul>
