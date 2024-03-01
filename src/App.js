@@ -1,35 +1,36 @@
-import React, { useEffect } from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap-icons/font/bootstrap-icons.css';
-import { Toaster } from 'react-hot-toast';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Footer from './components/footer/Footer';
-import Home from './pages/home/Home';
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import ForgetPassword from './pages/auth/ForgetPassword';
-import ResetPassword from './pages/auth/ResetPassword';
+import React, { useEffect } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import { Toaster } from "react-hot-toast";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Footer from "./components/footer/Footer";
+import Home from "./pages/home/Home";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import ForgetPassword from "./pages/auth/ForgetPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import Dashboard from "./pages/admin/Dashboard";
 
 const App = () => {
   useEffect(() => {
-    require('bootstrap/dist/js/bootstrap.bundle.min.js');
+    require("bootstrap/dist/js/bootstrap.bundle.min.js");
   }, []);
   return (
     <Router>
-    <>
-    <Toaster position="top-right" />
-    <Routes>
+      <>
+        <Toaster position="top-right" />
+        <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forget/password" element={<ForgetPassword />} />
           <Route path="/reset/password" element={<ResetPassword />} />
-         
-          </Routes>
-    <Footer />
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Routes>
+        {/* <Footer /> */}
       </>
     </Router>
   );
-}
+};
 
 export default App;
