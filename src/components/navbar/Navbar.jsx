@@ -61,6 +61,11 @@ const Navbar = () => {
                     About
                   </NavLink>
                 </li>
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="#">
+                    Pricing
+                  </NavLink>
+                </li>
                 <li className="nav-item dropdown">
                   <NavLink
                     className="nav-link dropdown-toggle"
@@ -112,7 +117,7 @@ const Navbar = () => {
                         className="dropdown-item bg-transparent text-dark"
                         href="#"
                       >
-                        Blogs
+                      Documentations
                       </NavLink>
                     </li>
                   </ul>
