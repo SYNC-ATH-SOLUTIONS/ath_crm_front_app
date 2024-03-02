@@ -28,7 +28,7 @@
   }
   /* Track */
   ::-webkit-scrollbar-track {
-    background: pink;
+    background: #15dee5;
   }
   
   /* Handle */
@@ -50,7 +50,7 @@
   }
   
   :root{
-    --themeRed: #ffff04;
+    --themeRed: #000000;
     --themeBlack: #2e2e2e;
     --pink: #15dee5;
     --gray: #828282;

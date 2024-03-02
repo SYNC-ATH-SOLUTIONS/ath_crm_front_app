@@ -1,9 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import Header from "../../components/user/Header";
 import Sidebar from "../../components/user/Sidebar";
 import Table from "../../components/user/Table";
+import AddContactModal from "../../components/addcontact/AddContactModal";
 
 const Contact = () => {
+  const [showModal, setShowModal] = useState(false);
+
+  const handleShowModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
+
   const tableData = [
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
@@ -49,6 +55,7 @@ const Contact = () => {
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 me-3"
+                  onClick={handleShowModal}
                 >
                   <i className="bi bi-person-plus-fill"></i>
                   Add Contact
@@ -84,10 +91,18 @@ const Contact = () => {
                   This week
                 </button>
               </div>
+          <AddContactModal showModal={showModal} handleClose={handleCloseModal} />
+              
             </div>
-
+           
             <h2 className="mt-5">My Contact</h2>
-            <Table data={tableData} columns={tableColumns} statusOptions={statusOptions} statusHeader={statusHeader} />
+      
+            <Table
+              data={tableData}
+              columns={tableColumns}
+              statusOptions={statusOptions}
+              statusHeader={statusHeader}
+            />
           </main>
         </div>
       </div>
