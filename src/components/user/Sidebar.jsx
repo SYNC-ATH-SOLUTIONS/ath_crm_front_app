@@ -53,7 +53,7 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/task">
               <i className="bi bi-list-task"></i>
                 Tasks
               </NavLink>

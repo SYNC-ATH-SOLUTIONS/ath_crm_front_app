@@ -12,6 +12,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import Dashboard from "./pages/admin/Dashboard";
 import Contact from "./pages/admin/Contact";
 import Call from "./pages/admin/Call";
+import Task from "./pages/admin/Task";
 
 const App = () => {
   useEffect(() => {
@@ -32,6 +33,7 @@ const App = () => {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/call" element={<Call/>} />
+          <Route path="/task" element={<Task />} />
         </Routes>
         {/* <Footer /> */}
       </>
