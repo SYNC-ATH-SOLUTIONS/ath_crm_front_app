@@ -15,11 +15,8 @@ const Table = ({ data, columns }) => {
                   {column}
                 </th>
               ))}
-               <th>
-            Status
-            </th>
+              <th>Status</th>
             </tr>
-           
           </thead>
           <tbody>
             {data.map((row, rowIndex) => (
@@ -42,10 +39,10 @@ const Table = ({ data, columns }) => {
                   <i className="bi bi-telephone"></i>
                 </td>
                 <td>
-                  <i className="bi bi-trash"></i>
+                  <i className="bi bi-eye"></i>
                 </td>
                 <td>
-                  <i className="bi bi-eye"></i>
+                  <i className="bi bi-trash"></i>
                 </td>
               </tr>
             ))}
