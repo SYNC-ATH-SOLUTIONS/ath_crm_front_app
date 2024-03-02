@@ -1,0 +1,66 @@
+
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Faded black background */
+    backdrop-filter: blur(5px); /* Blur effect */
+    z-index: 1050; /* Ensure the overlay is above other elements */
+    transition: opacity 0.3s ease; /* Optional: Add a fade-in transition */
+  }
+  
+  .modal-overlay.show {
+    opacity: 1;
+  }
+  
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1060; /* Ensure the modal is above the overlay */
+  }
+  
+  .modal.show {
+    display: block;
+  }
+  
+  .modal-dialog {
+    max-width: 600px; /* Adjust the maximum width as needed */
+  }
+  
+  .modal-content {
+    position: relative;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+  }
+  
+  .modal-header,
+  .modal-footer {
+    padding: 10px 15px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .modal-title {
+    margin-bottom: 0;
+  }
+  
+  .modal-body {
+    padding: 15px;
+  }
+  
+  .btn-close {
+    cursor: pointer;
+  }
+  
+  /* Other styles for the modal and its content go here */
+  

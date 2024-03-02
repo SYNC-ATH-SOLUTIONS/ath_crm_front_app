@@ -1,41 +1,83 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 
 const Header = () => {
   return (
-    <div>
-         <header
-          className="navbar sticky-top bg-dark flex-md-nowrap shadow"
-          data-bs-theme="dark"
-        >
-           <NavLink className="fw-bold text-decoration-none text-light" to="/">
-            <img
-              src="/assets/img/athlogo.png"
-              alt=""
-              className="img-fluid rounded-circle"
-              style={{ width: "40px", height: "40px" }}
-            />
-           <span> CRM </span>
-          </NavLink>
-          <ul className="navbar-nav flex-row d-md-none">
-        
-            <li className="nav-item text-nowrap">
-              <button
-                className="nav-link px-3 text-white"
-                type="button"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#sidebarMenu"
-                aria-controls="sidebarMenu"
-                aria-expanded="false"
-                aria-label="Toggle navigation"
-              >
-                <i className="bi bi-list"></i>
-              </button>
-            </li>
-          </ul>
-        </header>
-    </div>
-  )
-}
+    <div >
+      <header
+        className="navbar sticky-top bg-dark flex-md-nowrap shadow"
+        data-bs-theme="dark"
+      >
+        <NavLink className="fw-bold text-decoration-none text-light" to="/">
+          <img
+            src="/assets/img/athlogo.png"
+            alt=""
+            className="img-fluid rounded-circle"
+            style={{ width: '40px', height: '40px' }}
+          />
+          <span> CRM </span>
+        </NavLink>
 
-export default Header
+        {/* Off-canvas button for smaller screens */}
+        <ul className="navbar-nav flex-row d-md-none">
+          <li className="nav-item text-nowrap">
+            <button
+              className="nav-link px-3 text-white"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#sidebarMenu"
+              aria-controls="sidebarMenu"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <i className="bi bi-list"></i>
+            </button>
+          </li>
+          <li className="nav-item text-nowrap mx-4">
+            <button
+              className="nav-link px-2 text-white position-relative"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#notificationMenu"
+              aria-controls="notificationMenu"
+              aria-expanded="false"
+              aria-label="Toggle notifications"
+            >
+              <i className="bi bi-bell text-white"></i>
+              <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
+                {/* Add your notification count here */}
+                99
+                <span className="visually-hidden">unread notifications</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+        
+
+        {/* Notification icon with pill badge on larger screens */}
+        <ul className="navbar-nav ms-2 d-none d-md-flex">
+          <li className="nav-item text-nowrap mx-4">
+            <button
+              className="nav-link px-2 text-white position-relative"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#notificationMenu"
+              aria-controls="notificationMenu"
+              aria-expanded="false"
+              aria-label="Toggle notifications"
+            >
+              <i className="bi bi-bell text-white"></i>
+              <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
+                {/* Add your notification count here */}
+                99
+                <span className="visually-hidden">unread notifications</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </header>
+    </div>
+  );
+};
+
+export default Header;
