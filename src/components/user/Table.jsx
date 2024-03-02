@@ -1,6 +1,6 @@
 import React from "react";
 
-const Table = ({ data, columns }) => {
+const Table = ({ data, columns, statusHeader, statusOptions }) => {
   return (
     <div>
       <div className="table-responsive small">
@@ -15,7 +15,7 @@ const Table = ({ data, columns }) => {
                   {column}
                 </th>
               ))}
-              <th>Status</th>
+               <th>{statusHeader}</th>
             </tr>
           </thead>
           <tbody>
@@ -29,10 +29,11 @@ const Table = ({ data, columns }) => {
                 ))}
                 <td>
                   <select className="form-select form-select-sm">
-                    <option value="user1">Pending</option>
-                    <option value="user2">In Progress</option>
-                    <option value="user3">Complteted</option>
-                    {/* Add more options as needed */}
+                    {statusOptions.map((status, statusIndex) => (
+                      <option key={statusIndex} value={`status${statusIndex}`}>
+                        {status}
+                      </option>
+                    ))}
                   </select>
                 </td>
                 <td>

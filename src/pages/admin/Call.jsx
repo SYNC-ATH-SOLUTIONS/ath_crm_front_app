@@ -34,6 +34,10 @@ const Call= () => {
 
   ];
 
+
+  const statusOptions = ["Pending", "In Progress", "Completed", "Not Reachable", "Not interested"];
+  const statusHeader = "Call Status";
+
   return (
     <div>
       <Header />
@@ -87,7 +91,7 @@ const Call= () => {
             </div>
 
             <h2 className="mt-5">My Call Log</h2>
-            <Table data={tableData} columns={tableColumns} />
+            <Table data={tableData} columns={tableColumns} statusOptions={statusOptions} statusHeader={statusHeader} />
           </main>
         </div>
       </div>

@@ -31,6 +31,9 @@ const Contact = () => {
     "Country",
   ];
 
+  const statusOptions = ["User 1", "User 2", "User 3"];
+  const statusHeader = "Asign to";
+
   return (
     <div>
       <Header />
@@ -84,7 +87,7 @@ const Contact = () => {
             </div>
 
             <h2 className="mt-5">My Contact</h2>
-            <Table data={tableData} columns={tableColumns} />
+            <Table data={tableData} columns={tableColumns} statusOptions={statusOptions} statusHeader={statusHeader} />
           </main>
         </div>
       </div>

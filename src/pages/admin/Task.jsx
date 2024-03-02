@@ -31,6 +31,8 @@ const Task = () => {
     "Country",
   ];
 
+  const statusOptions = ["Pending", "In Progress", "Completed"];
+  const statusHeader = "Task Status";
   return (
     <div>
       <Header />
@@ -84,7 +86,7 @@ const Task = () => {
             </div>
 
             <h2 className="mt-5">My Task</h2>
-            <Table data={tableData} columns={tableColumns} />
+                 <Table data={tableData} columns={tableColumns} statusOptions={statusOptions} statusHeader={statusHeader} />
           </main>
         </div>
       </div>
