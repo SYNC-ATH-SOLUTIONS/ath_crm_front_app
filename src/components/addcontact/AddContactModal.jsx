@@ -215,7 +215,12 @@ const AddContactModal = ({ showModal, handleClose }) => {
                     </label>
                     <select id="inputState" className="form-select">
                       <option selected>Choose...</option>
-                      <option>...</option>
+                      <option>Lagos</option>
+                      <option>Ibadan</option>
+                      <option>Abuja</option>
+                      <option>Kaduna</option>
+                      <option>Oyo</option>
+                      <option>Uyo</option> g6
                     </select>
                   </div>
 
@@ -227,6 +232,9 @@ const AddContactModal = ({ showModal, handleClose }) => {
                   </div>
 
                   <div className="col-md-6">
+                  <label className="form-label">
+                     Upload Contact Imgae
+                    </label>
                     {selectedImage ? (
                       <img
                         src={selectedImage}

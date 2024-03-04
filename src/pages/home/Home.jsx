@@ -6,6 +6,7 @@ import Hero from "../../components/hero/Hero";
 import Features from "../../components/features/Features";
 import Reviews from "../../components/reviews/Reviews";
 import Integrations from "../../components/integrations/Integrations";
+import Footer from "../../components/footer/Footer"
 
 const Home = () => {
   return (
@@ -19,6 +20,8 @@ const Home = () => {
       <Reviews />
 
       <Integrations />
+
+      <Footer />
     </>
   );
 };

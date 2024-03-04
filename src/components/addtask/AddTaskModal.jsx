@@ -14,20 +14,7 @@ const AddTaskModal = ({ showModal, handleClose }) => {
     const handlePrev = () => {
       setCurrentStep(currentStep - 1);
     };
-  
-    const [selectedImage, setSelectedImage] = useState(null);
-  
-    const handleImageChange = (event) => {
-      const file = event.target.files[0];
-  
-      if (file) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setSelectedImage(reader.result);
-        };
-        reader.readAsDataURL(file);
-      }
-    };
+ 
   return (
     <div>
       {/* Overlay with blurred background */}
@@ -216,23 +203,6 @@ const AddTaskModal = ({ showModal, handleClose }) => {
                       Zip
                     </label>
                     <input type="text" className="form-control" id="inputZip" />
-                  </div>
-
-                  <div className="col-md-6">
-                    {selectedImage ? (
-                      <img
-                        src={selectedImage}
-                        className="rounded float-end border shadow"
-                        alt="Selected"
-                      />
-                    ) : (
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="form-control"
-                        onChange={handleImageChange}
-                      />
-                    )}
                   </div>
                   
                   <div className="mt-3">
