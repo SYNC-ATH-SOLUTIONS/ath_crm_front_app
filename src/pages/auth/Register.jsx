@@ -1,11 +1,14 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect } from "react";
+import { NavLink, useNavigate} from "react-router-dom";
 import { message, Form, Input, Button } from "antd";
 import { RegisterUser } from "../../apicalls/users";
 import toast from "react-hot-toast";
 import "./auth.css";
 
+
 const Register = () => {
+  const navigate = useNavigate();
+
   const onFinish = async (values) => {
     try {
       const response = await RegisterUser(values);
@@ -19,6 +22,12 @@ const Register = () => {
       toast.error(error.message);
     }
   };
+
+  useEffect(() => {
+    if (localStorage.getItem('token')){
+      navigate('/dashboard')
+    }
+    }, [])
 
   return (
     <div>

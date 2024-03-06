@@ -1,11 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
 import "./auth.css";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { message, Form, Input, Button } from "antd";
 import toast from "react-hot-toast";
 import { LoginUser } from "../../apicalls/users";
 
 const Login = () => {
+  const navigate = useNavigate();
   const onFinish = async (values) => {
     try {
       const response = await LoginUser(values);
@@ -13,7 +14,7 @@ const Login = () => {
       if (response.success) {
         localStorage.setItem("token", response.data);
         toast.success(response.message);
-        window.location.href = "/dashboard"
+        navigate('/login');
       } else {
         throw new Error(response.message);
       }
@@ -21,6 +22,14 @@ const Login = () => {
       toast.error(error.message);
     }
   };
+
+  useEffect(() => {
+    if (localStorage.getItem('token')){
+      navigate('/dashboard');
+    }
+    }, [])
+
+  
 
   return (
     <div>

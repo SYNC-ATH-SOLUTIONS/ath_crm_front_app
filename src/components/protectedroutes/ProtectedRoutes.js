@@ -23,7 +23,11 @@ const ProtectedRoutes = ({ children }) => {
   };
 
   useEffect(() => {
-    getUser();
+    if (localStorage.getItem('token')) {
+        getUser();
+    } else {
+        navigate('/login')
+    }
   }, []);
 
   return <div>{children}</div>;
