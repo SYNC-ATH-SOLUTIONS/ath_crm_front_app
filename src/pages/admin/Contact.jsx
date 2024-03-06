@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import Header from "../../components/user/Header";
 import Sidebar from "../../components/user/Sidebar";
-import Table from "../../components/user/Table";
+import { Table as AntTable, Button, Space } from "antd";
+import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddContactModal from "../../components/addcontact/AddContactModal";
 
 const Contact = () => {
@@ -11,34 +12,48 @@ const Contact = () => {
   const handleCloseModal = () => setShowModal(false);
 
   const tableData = [
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
+    // ... (other rows)
   ];
 
-  const tableColumns = [
-    "#",
-    "First Name",
-    "Last Name",
-    "Source",
-    "Owner",
-    "State",
-    "Country",
+  const columns = [
+    { title: "#", dataIndex: "0" },
+    { title: "First Name", dataIndex: "1" },
+    { title: "Last Name", dataIndex: "2" },
+    { title: "Source", dataIndex: "3" },
+    { title: "Owner", dataIndex: "4" },
+    { title: "State", dataIndex: "5" },
+    { title: "Country", dataIndex: "6" },
+    {
+      title: "Action",
+      key: "action",
+      render: () => (
+        <Space size="middle">
+          <Button type="primary" icon={<UserAddOutlined />} />
+          <Button type="danger" icon={<EyeOutlined />} />
+        </Space>
+      ),
+    },
   ];
 
-  const statusOptions = ["User 1", "User 2", "User 3"];
-  const statusHeader = "Asign to";
+  const rowSelection = {
+    onChange: (selectedRowKeys, selectedRows) => {
+      console.log(
+        `selectedRowKeys: ${selectedRowKeys}`,
+        "selectedRows: ",
+        selectedRows
+      );
+    },
+  };
 
   return (
     <div>
@@ -49,59 +64,52 @@ const Contact = () => {
             <Sidebar />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-            <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">Contact Module</h1>
               <div className="btn-toolbar mb-2 mb-md-0">
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 me-3"
+                <Button
+                  type="primary"
+                  className="d-flex align-items-center gap-1 me-3"
                   onClick={handleShowModal}
                 >
-                  <i className="bi bi-person-plus-fill"></i>
+                  <PlusOutlined />
                   Add Contact
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1 me-3"
+                </Button>
+                <Button
+                  type="default"
+                  className="dropdown-toggle d-flex align-items-center gap-1 me-3"
                 >
                   <i className="bi bi-person-lines-fill"></i>
                   All Contacts
-                </button>
-
+                </Button>
                 <div className="btn-group me-2">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                  >
-                    Import
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                  >
-                    Export
-                  </button>
+                  <Button type="default">Import</Button>
+                  <Button type="default">Export</Button>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1"
+                <Button
+                  type="default"
+                  className="dropdown-toggle d-flex align-items-center gap-1"
                 >
                   <i className="bi bi-calendar3"></i>
                   This week
-                </button>
+                </Button>
               </div>
-          <AddContactModal showModal={showModal} handleClose={handleCloseModal} />
-              
+              <AddContactModal
+                showModal={showModal}
+                handleClose={handleCloseModal}
+              />
             </div>
-           
+
+
             <h2 className="mt-5">My Contact</h2>
-      
-            <Table
-              data={tableData}
-              columns={tableColumns}
-              statusOptions={statusOptions}
-              statusHeader={statusHeader}
+
+            <AntTable
+              columns={columns}
+              dataSource={tableData.map((row, index) => ({
+                ...row,
+                key: index.toString(),
+              }))}
+              rowSelection={rowSelection}
             />
           </main>
         </div>

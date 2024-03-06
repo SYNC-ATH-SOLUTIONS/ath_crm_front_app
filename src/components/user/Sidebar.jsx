@@ -121,6 +121,14 @@ const Sidebar = () => {
           </ul>
           <hr className="my-3" />
           <ul className="nav flex-column mb-auto">
+
+          <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/account">
+                <i class="bi bi-person-rolodex"></i>
+               My Account
+              </NavLink>
+            </li>
+
             <li className="nav-item">
               <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
                 <i className="bi bi-gear-wide-connected"></i>

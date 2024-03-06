@@ -1,14 +1,23 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { BellOutlined } from '@ant-design/icons';
 
 const Header = () => {
+
+  const openNotification = () => {
+    // Implement your notification logic here
+  };
   return (
-    <div >
+
+    <div>
       <header
         className="navbar sticky-top bg-dark flex-md-nowrap shadow"
         data-bs-theme="dark"
       >
-        <NavLink className="fw-bold text-decoration-none text-light" to="/">
+        <NavLink
+          className="fw-bold text-decoration-none text-light"
+          to="/"
+        >
           <img
             src="/assets/img/athlogo.png"
             alt=""
@@ -43,7 +52,7 @@ const Header = () => {
               aria-expanded="false"
               aria-label="Toggle notifications"
             >
-              <i className="bi bi-bell text-white"></i>
+              <BellOutlined className="text-white" />
               <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
                 {/* Add your notification count here */}
                 99
@@ -52,7 +61,6 @@ const Header = () => {
             </button>
           </li>
         </ul>
-        
 
         {/* Notification icon with pill badge on larger screens */}
         <ul className="navbar-nav ms-2 d-none d-md-flex">
@@ -66,7 +74,7 @@ const Header = () => {
               aria-expanded="false"
               aria-label="Toggle notifications"
             >
-              <i className="bi bi-bell text-white"></i>
+              <BellOutlined className="text-white" />
               <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
                 {/* Add your notification count here */}
                 99

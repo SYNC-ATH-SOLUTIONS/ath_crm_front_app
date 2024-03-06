@@ -14,6 +14,7 @@ import Contact from "./pages/admin/Contact";
 import Call from "./pages/admin/Call";
 import Task from "./pages/admin/Task";
 import ProtectedRoutes from "./components/protectedroutes/ProtectedRoutes";
+import Account from "./pages/admin/Account";
 
 const App = () => {
   useEffect(() => {
@@ -62,7 +63,17 @@ const App = () => {
               </ProtectedRoutes>
             }
           />
+
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoutes>
+                <Account />
+              </ProtectedRoutes>
+            }
+          />
         </Routes>
+
         {/* <Footer /> */}
       </>
     </Router>
