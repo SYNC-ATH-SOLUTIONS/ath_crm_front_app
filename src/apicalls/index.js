@@ -6,6 +6,9 @@ export const apiRequest = async ( method, url, payload ) => {
       method,
       url,
       data: payload,
+      headers: {
+        authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
     });
     return response.data;
   } catch (error) {

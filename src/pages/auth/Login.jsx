@@ -11,7 +11,9 @@ const Login = () => {
       const response = await LoginUser(values);
 
       if (response.success) {
+        localStorage.setItem("token", response.data);
         toast.success(response.message);
+        window.location.href = "/dashboard"
       } else {
         throw new Error(response.message);
       }
