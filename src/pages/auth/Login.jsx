@@ -14,7 +14,7 @@ const Login = () => {
       if (response.success) {
         localStorage.setItem("token", response.data);
         toast.success(response.message);
-        navigate('/login');
+        navigate('/dashboard');
       } else {
         throw new Error(response.message);
       }
