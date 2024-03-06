@@ -13,6 +13,7 @@ import Dashboard from "./pages/admin/Dashboard";
 import Contact from "./pages/admin/Contact";
 import Call from "./pages/admin/Call";
 import Task from "./pages/admin/Task";
+import ProtectedRoutes from "./components/protectedroutes/ProtectedRoutes";
 
 const App = () => {
   useEffect(() => {
@@ -29,11 +30,38 @@ const App = () => {
           <Route path="/forget/password" element={<ForgetPassword />} />
           <Route path="/reset/password" element={<ResetPassword />} />
 
-
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/call" element={<Call/>} />
-          <Route path="/task" element={<Task />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoutes>
+                <Dashboard />
+              </ProtectedRoutes>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <ProtectedRoutes>
+                <Contact />
+              </ProtectedRoutes>
+            }
+          />
+          <Route
+            path="/call"
+            element={
+              <ProtectedRoutes>
+                <Call />
+              </ProtectedRoutes>
+            }
+          />
+          <Route
+            path="/task"
+            element={
+              <ProtectedRoutes>
+                <Task />
+              </ProtectedRoutes>
+            }
+          />
         </Routes>
         {/* <Footer /> */}
       </>
