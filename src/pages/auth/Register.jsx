@@ -1,7 +1,25 @@
 import React from "react";
-import './auth.css'
 import { NavLink } from "react-router-dom";
+import { message, Form, Input, Button } from "antd";
+import { RegisterUser } from "../../apicalls/users";
+import toast from "react-hot-toast";
+import "./auth.css";
+
 const Register = () => {
+  const onFinish = async (values) => {
+    try {
+      const response = await RegisterUser(values);
+
+      if (response.success) {
+        toast.success(response.message);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   return (
     <div>
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
@@ -18,72 +36,76 @@ const Register = () => {
             </p>
           </div>
           <div className="col-md-10 mx-auto col-lg-5">
-            <form className="p-4 p-md-5 border rounded-3 bg-body-tertiary">
-            <div className="form-floating mb-3">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="floatingInput"
-                  placeholder="John"
-                />
-                <label htmlFor="floatingInput">First Name</label>
-              </div>
-              <div className="form-floating mb-3">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="floatingInput"
-                  placeholder="Doe"
-                />
-                <label htmlFor="floatingInput">Last Name</label>
-              </div>
-              <div className="form-floating mb-3">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="floatingInput"
-                  placeholder="brand name .CO"
-                />
-                <label htmlFor="floatingInput">Company</label>
-              </div>
-              <div className="form-floating mb-3">
-                <input
-                  type="email"
-                  className="form-control"
-                  id="floatingInput"
-                  placeholder="name@example.com"
-                />
-                <label htmlFor="floatingInput">Email address</label>
-              </div>
+            <Form
+              name="register-form"
+              className="p-4 p-md-5 border rounded-3 bg-body-tertiary"
+              onFinish={onFinish}
+            >
+              <Form.Item
+                name="firstName"
+                label="First Name"
+                rules={[{ required: true, message: "Please input your first name!" }]}
+              >
+                <Input placeholder="John" />
+              </Form.Item>
 
-              <div className="form-floating mb-3">
-                <input
-                  type="password"
-                  className="form-control"
-                  id="floatingPassword"
-                  placeholder="Password"
-                />
-                <label htmlFor="floatingPassword">Password</label>
-              </div>
-             
-              <button className="w-100 btn btn-lg btn-primary" type="submit">
-                Register
-              </button>
+              <Form.Item
+                name="lastName"
+                label="Last Name"
+                rules={[{ required: true, message: "Please input your last name!" }]}
+              >
+                <Input placeholder="Doe" />
+              </Form.Item>
+
+              <Form.Item
+                name="company"
+                label="Company"
+                rules={[{ required: true, message: "Please input your company name!" }]}
+              >
+                <Input placeholder="brand name .CO" />
+              </Form.Item>
+
+              <Form.Item
+                name="email"
+                label="Email address"
+                rules={[
+                  { required: true, message: "Please input your email address!" },
+                  { type: "email", message: "Please enter a valid email address!" },
+                ]}
+              >
+                <Input placeholder="name@example.com" />
+              </Form.Item>
+
+              <Form.Item
+                name="password"
+                label="Password"
+                rules={[{ required: true, message: "Please input your password!" }]}
+              >
+                <Input.Password placeholder="Password" />
+              </Form.Item>
+
+              <Form.Item>
+                <Button type="primary" htmlType="submit" className="w-100 btn-lg">
+                  Register
+                </Button>
+              </Form.Item>
+
               <hr className="my-4" />
-              <div className=" text-center mx-auto">
-              <small className="text-body-secondary">
-                By clicking Sign up, you agree to the terms of use.
-              </small>
+              <div className="text-center mx-auto">
+                <small className="text-body-secondary">
+                  By clicking Sign up, you agree to the terms of use.
+                </small>
               </div>
-              <div className=" text-center mx-auto">
-              <small className="text-body-secondary">
-               Already registered ? <span> <NavLink to="/login">Login</NavLink> </span>
-              </small>
+              <div className="text-center mx-auto">
+                <small className="text-body-secondary">
+                  Already registered ?{" "}
+                  <span>
+                    {" "}
+                    <NavLink to="/login">Login</NavLink>{" "}
+                  </span>
+                </small>
               </div>
-            
-            </form>
-           
-
+            </Form>
           </div>
         </div>
       </div>

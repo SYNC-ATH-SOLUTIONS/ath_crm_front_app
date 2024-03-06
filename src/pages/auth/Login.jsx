@@ -1,7 +1,25 @@
 import React from "react";
-import './auth.css'
+import "./auth.css";
 import { NavLink } from "react-router-dom";
+import { message, Form, Input, Button } from "antd";
+import toast from "react-hot-toast";
+import { LoginUser } from "../../apicalls/users";
+
 const Login = () => {
+  const onFinish = async (values) => {
+    try {
+      const response = await LoginUser(values);
+
+      if (response.success) {
+        toast.success(response.message);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   return (
     <div>
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
@@ -18,49 +36,62 @@ const Login = () => {
             </p>
           </div>
           <div className="col-md-10 mx-auto col-lg-5">
-            <form className="p-4 p-md-5 border rounded-3 bg-body-tertiary">
-                
+            <Form
+              className="p-4 p-md-5 border rounded-3 bg-body-tertiary"
+              onFinish={onFinish}
+            >
               <div className="form-floating mb-3">
-                <input
-                  type="email"
-                  className="form-control"
-                  id="floatingInput"
-                  placeholder="name@example.com"
-                />
-                <label htmlFor="floatingInput">Email address</label>
+                <Form.Item
+                  name="email"
+                  label="Email address"
+                  rules={[
+                    {
+                      type: "email",
+                      message: "Please enter a valid email address!",
+                    },
+                    {
+                      required: true,
+                      message: "Please input your email address!",
+                    },
+                  ]}
+                >
+                  <Input placeholder="name@example.com" />
+                </Form.Item>
               </div>
               <div className="form-floating mb-3">
-                <input
-                  type="password"
-                  className="form-control"
-                  id="floatingPassword"
-                  placeholder="Password"
-                />
-                <label htmlFor="floatingPassword">Password</label>
+                <Form.Item
+                  name="password"
+                  label="Password"
+                  rules={[
+                    { required: true, message: "Please input your password!" },
+                  ]}
+                >
+                  <Input.Password placeholder="Password" />
+                </Form.Item>
               </div>
-              {/* <div className="checkbox mb-3">
-                <label>
-                  <input type="checkbox" defaultValue="remember-me" /> Remember
-                  me
-                </label>
-              </div> */}
-              <button className="w-100 btn btn-lg btn-primary" type="submit">
+              <button
+                className="w-100 btn btn-lg btn-primary"
+                htmlType="submit"
+              >
                 Login
               </button>
               <hr className="my-4" />
-              <div className=" text-center mx-auto">
-              <small className="text-body-secondary">
-              <span><NavLink to="/forget/password">Forget Password</NavLink></span>
-              </small>
+              <div className="text-center mx-auto">
+                <small className="text-body-secondary">
+                  <span>
+                    <NavLink to="/forget/password">Forget Password</NavLink>
+                  </span>
+                </small>
               </div>
-            
-              <div className=" text-center mx-auto">
-            <small className="text-body-secondary">
-               Not Registered? <span><NavLink to="/register">Register</NavLink></span>
-              </small>
+              <div className="text-center mx-auto">
+                <small className="text-body-secondary">
+                  Not Registered?{" "}
+                  <span>
+                    <NavLink to="/register">Register</NavLink>
+                  </span>
+                </small>
               </div>
-            </form>
-            
+            </Form>
           </div>
         </div>
       </div>
