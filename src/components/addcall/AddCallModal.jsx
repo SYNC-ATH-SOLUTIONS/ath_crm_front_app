@@ -1,255 +1,345 @@
 import React, { useState } from "react";
+import {
+  Modal,
+  Form,
+  Input,
+  Select,
+  Button,
+  DatePicker,
+  TimePicker,
+  Space,
+  Row,
+  Col,
+} from "antd";
 import "./addcall.css";
 
+const { Option } = Select;
+
 const AddCallModal = ({ showModal, handleClose }) => {
-  // State to manage the current step of the form
+  const [form] = Form.useForm();
   const [currentStep, setCurrentStep] = useState(1);
 
-  // Function to handle moving to the next step
   const handleNext = () => {
     setCurrentStep(currentStep + 1);
   };
 
-  // Function to handle moving to the previous step
   const handlePrev = () => {
     setCurrentStep(currentStep - 1);
   };
 
-  const [selectedImage, setSelectedImage] = useState(null);
-
-  const handleImageChange = (event) => {
-    const file = event.target.files[0];
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSelectedImage(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
+  const onFinish = (values) => {
+    // Implement your logic to handle form submission
+    console.log("Form values:", values);
   };
+
+  const handleChange = (value) => {
+    console.log(`Selected: ${value}`);
+  };
+
   return (
     <div>
-      {/* Overlay with blurred background */}
-      <div
-        className={`modal-overlay ${showModal ? "show" : ""}`}
-        style={{ display: showModal ? "block" : "none" }}
-      ></div>
-
       {/* Modal */}
-      <div
-        className={`modal ${showModal ? "show" : ""}`}
-        style={{ display: showModal ? "block" : "none" }}
+      <Modal
+        title="Log Call"
+        visible={showModal}
+        onCancel={handleClose}
+        footer={null}
       >
-        <div className="modal-dialog modal-dialog-centered">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">Log Call</h5>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={handleClose}
-              ></button>
-            </div>
-            <div className="modal-body">
-              <div>
-                <h3> Call Info</h3>
-              </div>
-
-              {/* Step 1 of the form */}
-              {currentStep === 1 && (
-                <form className="row g-3">
-                  <div className="col-md-6">
-                  <label htmlFor="">Contact Name</label>
-                    <select
-                      className="form-select form-select-md"
-                      aria-label="Small select example"
-                    >
-                      <option selected>Choose Contact</option>
-                      <option value="1">Mr A</option>
-                      <option value="2">Miss B</option>
-                      <option value="3">Mrs ABC </option>
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                  <label htmlFor="">Call Type</label>
-                    <select
-                      className="form-select form-select-md"
-                      aria-label="Small select example"
-                    >
-                      <option selected>Select Call Type</option>
-                      <option value="1">Inbound</option>
-                      <option value="2">Outbound calls</option>
-                      <option value="3">Missed calls</option>
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                  <label htmlFor="">Call Outcome</label>
-             
-                    <select
-                      className="form-select form-select-md"
-                      aria-label="Small select example"
-                    >
-                      <option selected>Select Call Outcome</option>
-                      <option value="1">Not Reachable</option>
-                      <option value="1">Cal Back</option>
-                      <option value="2">Call Drop</option>
-                      <option value="3">Canceled</option>
-                      <option value="3">Bad NetWork</option>
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                  <label htmlFor="">Asign call Owner</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Call Owner"
-                      aria-label="Call Owner"
-                    />
-                  </div>
-                  <div className="col-md-6">
-                    <label htmlFor="">Select Date</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      placeholder="Select Date"
-                      aria-label="Select Date"
-                    />
-                  </div>
-
-                  <div className="col-md-6">
-                    <label htmlFor="">Time of call</label>
-                    <input
-                      type="time"
-                      className="form-control"
-                      placeholder="Select Time"
-                      aria-label="Select Time"
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm  
-                    w-auto mx-auto  mt-3 justify-content-center"
-                    onClick={handleNext}
+        <Form
+          form={form}
+          onFinish={onFinish}
+          className={`form-step-${currentStep}`}
+          labelCol={{ span: 24 }} // Set labelCol to occupy the full width
+        >
+          {/* Step 1 of the form */}
+          {currentStep === 1 && (
+            <>
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Contact Name</span>
+                    }
+                    name="contactName"
+                    className="form-col"
+                    rules={[
+                      { required: true, message: "Please choose a contact!" },
+                    ]}
                   >
-                    Next
-                  </button>
-                </form>
-              )}
-
-              {/* Step 2 of the form */}
-              {currentStep === 2 && (
-                <form className="row g-3">
-                  <div className="col-md-6">
-                  <label htmlFor="">Customer Email</label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      placeholder="Email"
-                      aria-label="Email address"
-                    />
-                  </div>
-                  <div className="col-md-6">
-                  <label htmlFor="">Customer Phone number</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Phone Number"
-                      aria-label="Phone Number"
-                    />
-                  </div>
-                  <label htmlFor="">Call Duration</label>
-                  <div className="col-md-6">
-                    <div className="input-group mb-3">
-                      <span className="input-group-text">
-                        <i class="bi bi-clock-history"></i>
-                      </span>
-                      <span className="input-group-text">Min</span>
-                      <input
-                        type="text"
-                        className="form-control"
-                        aria-label="Dollar amount (with dot and two decimal places)"
+                    <Space wrap>
+                      <Select
+                        style={{ width: "100%" }}
+                        placeholder="Choose Contact"
+                        onChange={handleChange}
+                        options={[
+                          { value: "Mr A", label: "Mr A" },
+                          { value: "Miss B", label: "Miss B" },
+                          { value: "Mrs ABC", label: "Mrs ABC" },
+                        ]}
                       />
-                    </div>
-                  </div>
+                    </Space>
+                  </Form.Item>
+                </Col>
 
-                  <div className="col-md-6">
-                    <div className="input-group mb-3">
-                      <span className="input-group-text">
-                        <i class="bi bi-clock-history"></i>
-                      </span>
-                      <span className="input-group-text">Secs</span>
-                      <input
-                        type="text"
-                        className="form-control"
-                        aria-label="Dollar amount (with dot and two decimal places)"
+                <Col span={12}>
+                  <Form.Item
+                    label={<span style={{ fontSize: "12px" }}>Call Type</span>}
+                    name="callType"
+                    className="form-col"
+                    rules={[
+                      { required: true, message: "Please select call type!" },
+                    ]}
+                  >
+                    <Space wrap>
+                      <Select
+                        style={{ width: "100%" }}
+                        placeholder="Select Call Type"
+                        onChange={handleChange}
+                        options={[
+                          { value: "Inbound", label: "Inbound" },
+                          { value: "Outbound calls", label: "Outbound calls" },
+                          { value: "Missed calls", label: "Missed calls" },
+                        ]}
                       />
-                    </div>
-                  </div>
-                  <label htmlFor="">Finish Call Logging</label>
-                  <div className="col-md-6">
-                    <select
-                      className="form-select form-select-md"
-                      aria-label="Small select example"
-                    >
-                      <option selected>Call status</option>
-                      <option value="1">Following up</option>
-                      <option value="1">Pendining</option>
-                      <option value="2">In progress</option>
-                      <option value="3">Ticket Created</option>
-                      <option value="3">Closed Ticket</option>
-                    </select>
-                  </div>
+                    </Space>
+                  </Form.Item>
+                </Col>
+              </Row>
 
-                  <div className="col-md-6">
-                    <select
-                      className="form-select form-select-md"
-                      aria-label="Small select example"
-                    >
-                      <option selected>Assign Task</option>
-                      <option value="1">Following up</option>
-                      <option value="1">Pendining</option>
-                      <option value="2">In progress</option>
-                      <option value="3">Ticket Created</option>
-                      <option value="3">Closed Ticket</option>
-                    </select>
-                  </div>
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Call Outcome</span>
+                    }
+                    name="callOutcome"
+                    className="form-col"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please select call outcome!",
+                      },
+                    ]}
+                  >
+                    <Space wrap>
+                      <Select
+                        style={{ width: "100%" }}
+                        placeholder="Select Call Outcome"
+                        onChange={handleChange}
+                        options={[
+                          { value: "Not Reachable", label: "Not Reachable" },
+                          { value: "Cal Back", label: "Cal Back" },
+                          { value: "Call Drop", label: "Call Drop" },
+                          { value: "Canceled", label: "Canceled" },
+                          { value: "Bad Network", label: "Bad Network" },
+                        ]}
+                      />
+                    </Space>
+                  </Form.Item>
+                </Col>
 
-                  <div className="mt-3">
-                    <button
-                      type="button"
-                      className="btn btn-secondary me-2 btn-sm mx-auto justify-content-center"
-                      onClick={handlePrev}
-                    >
+                <Col span={12}>
+                  <Form.Item
+                    label={<span style={{ fontSize: "12px" }}>Call Owner</span>}
+                    name="callOwner"
+                    className="form-col"
+                  >
+                    <Input type="text" placeholder="Call Owner" />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Select Date</span>
+                    }
+                    name="selectDate"
+                    className="form-col"
+                  >
+                    <DatePicker style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Time Of Call</span>
+                    }
+                    name="timeOfCall"
+                    className="form-col"
+                  >
+                    <TimePicker style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={[16, 16]}>
+                <Col span={24}>
+                  <Form.Item className="form-col">
+                    <Button type="primary" onClick={handleNext}>
+                      Next
+                    </Button>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </>
+          )}
+
+          {/* Step 2 of the form */}
+          {currentStep === 2 && (
+            <>
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Customer Email</span>
+                    }
+                    name="customerEmail"
+                    className="form-col"
+                    rules={[
+                      {
+                        type: "email",
+                        message: "Please enter a valid email address!",
+                      },
+                      {
+                        required: true,
+                        message: "Please enter customer email!",
+                      },
+                    ]}
+                  >
+                    <Input type="email" placeholder="Email" />
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Phone number</span>
+                    }
+                    name="PhoneNumber"
+                    className="form-col"
+                    rules={[
+                      { required: true, message: "Please enter phone number!" },
+                    ]}
+                  >
+                    <Input placeholder="Phone Number" />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>
+                        Call Duration (Minutes)
+                      </span>
+                    }
+                    name="callDurationMinutes"
+                    className="form-col"
+                  >
+                    <Input />
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>
+                        Call Duration (Seconds)
+                      </span>
+                    }
+                    name="callDurationSeconds"
+                    className="form-col"
+                  >
+                    <Input />
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>
+                        Finish Call Logging
+                      </span>
+                    }
+                    name="finishCallLogging"
+                    className="form-col"
+                    rules={[
+                      { required: true, message: "Please select call status!" },
+                    ]}
+                  >
+                    <Space wrap>
+                      <Select
+                        style={{ width: "100%" }}
+                        placeholder="Call Status"
+                        onChange={handleChange}
+                        options={[
+                          { value: "Following up", label: "Following up" },
+                          { value: "Pending", label: "Pending" },
+                          { value: "In progress", label: "In progress" },
+                          { value: "Ticket Created", label: "Ticket Created" },
+                          { value: "Closed Ticket", label: "Closed Ticket" },
+                        ]}
+                      />
+                    </Space>
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item
+                    label={
+                      <span style={{ fontSize: "12px" }}>Assign Task</span>
+                    }
+                    name="assignTask"
+                    className="form-col"
+                    rules={[
+                      { required: true, message: "Please select assign task!" },
+                    ]}
+                  >
+                    <Space wrap>
+                      <Select
+                        style={{ width: "100%" }}
+                        placeholder="Assign Task"
+                        onChange={handleChange}
+                        options={[
+                          { value: "Following up", label: "Following up" },
+                          { value: "Pending", label: "Pending" },
+                          { value: "In progress", label: "In progress" },
+                          { value: "Ticket Created", label: "Ticket Created" },
+                          { value: "Closed Ticket", label: "Closed Ticket" },
+                        ]}
+                      />
+                    </Space>
+                  </Form.Item>
+                </Col>
+              </Row>
+
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <Form.Item className="form-col">
+                    <Button type="default" onClick={handlePrev}>
                       Previous
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm mx-auto"
-                      onClick={handleNext}
-                    >
+                    </Button>
+                  </Form.Item>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item className="form-col">
+                    <Button type="primary" onClick={handleNext}>
                       Save changes
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-            <div className="modal-footer">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleClose}
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+                    </Button>
+                  </Form.Item>
+                </Col>
+              </Row>
+            </>
+          )}
+        </Form>
+      </Modal>
     </div>
   );
 };

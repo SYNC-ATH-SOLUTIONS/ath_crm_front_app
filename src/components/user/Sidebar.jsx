@@ -130,7 +130,7 @@ const Sidebar = () => {
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/account">
                 <i className="bi bi-gear-wide-connected"></i>
                 Settings
               </NavLink>
