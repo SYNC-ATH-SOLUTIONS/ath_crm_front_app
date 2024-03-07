@@ -36,9 +36,19 @@ const AddCallModal = ({ showModal, handleClose }) => {
     console.log(`Selected: ${value}`);
   };
 
+  const validateTimeFormat = (_, value) => {
+    // Validation logic for the time format "HH:mm:ss"
+    const regex = /^(?:2[0-3]|[01][0-9]):[0-5][0-9]:[0-5][0-9]$/;
+    if (!regex.test(value)) {
+      return Promise.reject("Please enter a valid time in the format HH:mm:ss");
+    }
+    return Promise.resolve();
+  };
+
   return (
     <div>
       {/* Modal */}
+
       <Modal
         title="Log Call"
         visible={showModal}
@@ -54,7 +64,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
           {/* Step 1 of the form */}
           {currentStep === 1 && (
             <>
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item
                     label={
@@ -68,7 +78,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                   >
                     <Space wrap>
                       <Select
-                        style={{ width: "100%" }}
+                       style={{ width: "170px" }}
                         placeholder="Choose Contact"
                         onChange={handleChange}
                         options={[
@@ -92,7 +102,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                   >
                     <Space wrap>
                       <Select
-                        style={{ width: "100%" }}
+                        style={{ width: "170px" }}
                         placeholder="Select Call Type"
                         onChange={handleChange}
                         options={[
@@ -106,7 +116,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                 </Col>
               </Row>
 
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item
                     label={
@@ -123,7 +133,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                   >
                     <Space wrap>
                       <Select
-                        style={{ width: "100%" }}
+                      style={{ width: "170px" }}
                         placeholder="Select Call Outcome"
                         onChange={handleChange}
                         options={[
@@ -144,12 +154,12 @@ const AddCallModal = ({ showModal, handleClose }) => {
                     name="callOwner"
                     className="form-col"
                   >
-                    <Input type="text" placeholder="Call Owner" />
+                    <Input style={{ width: "170px" }}  type="text" placeholder="Call Owner" />
                   </Form.Item>
                 </Col>
               </Row>
 
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item
                     label={
@@ -158,7 +168,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                     name="selectDate"
                     className="form-col"
                   >
-                    <DatePicker style={{ width: "100%" }} />
+                    <DatePicker style={{ width: "170px" }} />
                   </Form.Item>
                 </Col>
 
@@ -170,13 +180,13 @@ const AddCallModal = ({ showModal, handleClose }) => {
                     name="timeOfCall"
                     className="form-col"
                   >
-                    <TimePicker style={{ width: "100%" }} />
+                    <TimePicker style={{ width: "170px" }} />
                   </Form.Item>
                 </Col>
               </Row>
 
-              <Row gutter={[16, 16]}>
-                <Col span={24}>
+              <Row>
+                <Col span={12}>
                   <Form.Item className="form-col">
                     <Button type="primary" onClick={handleNext}>
                       Next
@@ -190,7 +200,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
           {/* Step 2 of the form */}
           {currentStep === 2 && (
             <>
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item
                     label={
@@ -209,7 +219,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                       },
                     ]}
                   >
-                    <Input type="email" placeholder="Email" />
+                    <Input style={{ width: "170px" }} type="email" placeholder="Email" />
                   </Form.Item>
                 </Col>
 
@@ -224,48 +234,56 @@ const AddCallModal = ({ showModal, handleClose }) => {
                       { required: true, message: "Please enter phone number!" },
                     ]}
                   >
-                    <Input placeholder="Phone Number" />
+                    <Input style={{ width: "170px" }} placeholder="Phone Number" />
                   </Form.Item>
                 </Col>
               </Row>
 
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item
                     label={
-                      <span style={{ fontSize: "12px" }}>
-                        Call Duration (Minutes)
-                      </span>
+                      <span style={{ fontSize: "12px" }}>Call Start Time</span>
                     }
-                    name="callDurationMinutes"
+                    name="callDuration"
                     className="form-col"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter call duration!",
+                      },
+                      { validator: validateTimeFormat },
+                    ]}
                   >
-                    <Input />
+                    <Input style={{ width: "170px" }} placeholder="HH:mm:ss" />
                   </Form.Item>
                 </Col>
 
                 <Col span={12}>
                   <Form.Item
                     label={
-                      <span style={{ fontSize: "12px" }}>
-                        Call Duration (Seconds)
-                      </span>
+                      <span style={{ fontSize: "12px" }}>Call End Time</span>
                     }
-                    name="callDurationSeconds"
+                    name="callDuration"
                     className="form-col"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please enter call duration!",
+                      },
+                      { validator: validateTimeFormat },
+                    ]}
                   >
-                    <Input />
+                    <Input style={{ width: "170px" }} placeholder="HH:mm:ss" />
                   </Form.Item>
                 </Col>
               </Row>
 
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item
                     label={
-                      <span style={{ fontSize: "12px" }}>
-                        Finish Call Logging
-                      </span>
+                      <span style={{ fontSize: "12px" }}>Call Status</span>
                     }
                     name="finishCallLogging"
                     className="form-col"
@@ -275,7 +293,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                   >
                     <Space wrap>
                       <Select
-                        style={{ width: "100%" }}
+                        style={{ width: "170px" }}
                         placeholder="Call Status"
                         onChange={handleChange}
                         options={[
@@ -303,15 +321,15 @@ const AddCallModal = ({ showModal, handleClose }) => {
                   >
                     <Space wrap>
                       <Select
-                        style={{ width: "100%" }}
+                        style={{ width: "170px" }}
                         placeholder="Assign Task"
                         onChange={handleChange}
                         options={[
-                          { value: "Following up", label: "Following up" },
-                          { value: "Pending", label: "Pending" },
-                          { value: "In progress", label: "In progress" },
-                          { value: "Ticket Created", label: "Ticket Created" },
-                          { value: "Closed Ticket", label: "Closed Ticket" },
+                          { value: "Team Member A", label: "Team Member A" },
+                          { value: "Team Member B", label: "Team Member B" },
+                          { value: "Team Member C", label: "Team Member C" },
+                          { value: "Team Member D", label: "Team Member D" },
+                          { value: "Team Member E", label: "Team Member E" },
                         ]}
                       />
                     </Space>
@@ -319,7 +337,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                 </Col>
               </Row>
 
-              <Row gutter={[16, 16]}>
+              <Row>
                 <Col span={12}>
                   <Form.Item className="form-col">
                     <Button type="default" onClick={handlePrev}>
