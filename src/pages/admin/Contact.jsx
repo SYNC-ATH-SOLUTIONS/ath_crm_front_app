@@ -72,7 +72,7 @@ const Contact = () => {
                   className="d-flex align-items-center gap-1 me-3"
                   onClick={handleShowModal}
                 >
-                  <PlusOutlined />
+                  <PlusOutlined /> 
                   Add Contact
                 </Button>
                 <Button

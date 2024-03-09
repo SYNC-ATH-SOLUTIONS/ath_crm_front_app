@@ -26,13 +26,13 @@ const Account = () => {
             <h2 className="mt-5">My Account</h2>
             <DashboardCard />
 
-            {/* Plus sign triggering Ant Design Modal */}
+    
             <div className="col">
               <Card
                 className="card"
                 hoverable
                 onClick={showModal}
-                style={{ width: "100%", textAlign: "center" }}
+                style={{ width: "100%", textAlign: "center", marginTop: "40px" }}
               >
                 <PlusOutlined
                   style={{

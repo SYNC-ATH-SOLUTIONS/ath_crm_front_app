@@ -14,7 +14,7 @@ const Login = () => {
       if (response.success) {
         localStorage.setItem("token", response.data);
         toast.success(response.message);
-        navigate('/dashboard');
+        navigate('/account');
       } else {
         throw new Error(response.message);
       }
@@ -25,7 +25,7 @@ const Login = () => {
 
   useEffect(() => {
     if (localStorage.getItem('token')){
-      navigate('/dashboard');
+      navigate('/account');
     }
     }, [])
 

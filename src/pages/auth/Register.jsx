@@ -15,7 +15,7 @@ const Register = () => {
 
       if (response.success) {
         toast.success(response.message);
-        navigate('/dashboard');
+        navigate('/account');
       } else {
         throw new Error(response.message);
       }

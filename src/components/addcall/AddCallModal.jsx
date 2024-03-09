@@ -292,7 +292,7 @@ const AddCallModal = ({ showModal, handleClose }) => {
                     ]}
                   >
                     <Space wrap>
-                      <Select
+                      <Select 
                         style={{ width: "170px" }}
                         placeholder="Call Status"
                         onChange={handleChange}
