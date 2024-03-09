@@ -226,6 +226,30 @@ const AddTaskModal = ({ showModal, handleClose }) => {
                     style={{ width: "170px" }}
                   />
                 </Form.Item>
+
+                <Form.Item
+                  label={<span style={{ fontSize: "12px" }}>Task Status</span>}
+                  name="status"
+                  className="form-col"
+                  rules={[
+                    { required: true, message: "Please select a task status!" },
+                  ]}
+                >
+                  <Space wrap>
+                    <Select
+                      style={{ width: "170px" }}
+                      placeholder="Select a task status"
+                      onChange={handleNext}
+                      options={[
+                        { value: "Following up", label: "Following up" },
+                        { value: "Pending", label: "Pending" },
+                        { value: "In progress", label: "In progress" },
+                        { value: "Ticket Created", label: "Task Cancled" },
+                        { value: "Closed Ticket", label: "Task Completed" },
+                      ]}
+                    />
+                  </Space>
+                </Form.Item>
               </Col>
 
               <Col span={12}>
