@@ -1,0 +1,18 @@
+/* Header.css */
+
+/* Mobile responsiveness */
+@media (max-width: 767px) {
+    .navbar {
+      padding: 10px;
+    }
+  }
+  
+  /* Tablet responsiveness */
+  @media (min-width: 768px) and (max-width: 991px) {
+    .navbar {
+      padding: 15px;
+    }
+  }
+  
+  /* Add more media queries as needed for larger screens */
+  

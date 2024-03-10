@@ -64,7 +64,7 @@ const Contact = () => {
             <Sidebar />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-          <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">Contact Module</h1>
               <div className="btn-toolbar mb-2 mb-md-0">
                 <Button
@@ -72,7 +72,7 @@ const Contact = () => {
                   className="d-flex align-items-center gap-1 me-3"
                   onClick={handleShowModal}
                 >
-                  <PlusOutlined /> 
+                  <PlusOutlined />
                   Add Contact
                 </Button>
                 <Button
@@ -100,17 +100,18 @@ const Contact = () => {
               />
             </div>
 
-
             <h2 className="mt-5">My Contact</h2>
 
-            <AntTable
-              columns={columns}
-              dataSource={tableData.map((row, index) => ({
-                ...row,
-                key: index.toString(),
-              }))}
-              rowSelection={rowSelection}
-            />
+            <div className="table-responsive">
+              <AntTable
+                columns={columns}
+                dataSource={tableData.map((row, index) => ({
+                  ...row,
+                  key: index.toString(),
+                }))}
+                rowSelection={rowSelection}
+              />
+            </div>
           </main>
         </div>
       </div>

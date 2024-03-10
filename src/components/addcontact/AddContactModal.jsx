@@ -85,59 +85,56 @@ const AddContactModal = ({ showModal, handleClose }) => {
             </Row>
 
             <Row>
-                <Col span={12}>
-                  <Form.Item
-                    label={
-                      <span style={{ fontSize: "12px" }}>Source</span>
-                    }
-                    name="contact"
-                    className="form-col"
-                    rules={[
-                      { required: true, message: "Please select contact source!" },
-                    ]}
-                  >
-                    <Space wrap>
-                      <Select
-                        style={{ width: "170px" }}
-                        placeholder="Contact source"
-                        onChange={handleNext}
-                        options={[
-                          { value: "Internal Sales", label: "Internal Sales" },
-                          { value: "Facebook", label: "Facebook"},
-                          { value: "Instagram", label: "Instagram" },
-                          { value: "X App", label: "X App" },
-                          { value: "Website", label: "Website" },
-                        ]}
-                      />
-                    </Space>
-                  </Form.Item>
-                </Col>
+              <Col span={12}>
+                <Form.Item
+                  label={<span style={{ fontSize: "12px" }}>Source</span>}
+                  name="contact"
+                  className="form-col"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please select contact source!",
+                    },
+                  ]}
+                >
+                  <Space wrap>
+                    <Select
+                      style={{ width: "170px" }}
+                      placeholder="Contact source"
+                      onChange={handleNext}
+                      options={[
+                        { value: "Internal Sales", label: "Internal Sales" },
+                        { value: "Facebook", label: "Facebook" },
+                        { value: "Instagram", label: "Instagram" },
+                        { value: "X App", label: "X App" },
+                        { value: "Website", label: "Website" },
+                      ]}
+                    />
+                  </Space>
+                </Form.Item>
+              </Col>
 
-                <Col span={12}>
-                  <Form.Item
-                    label={
-                      <span style={{ fontSize: "12px" }}>Gender</span>
-                    }
-                    name="gender"
-                    className="form-col"
-                    rules={[
-                      { required: true, message: "Please select gender" },
-                    ]}
-                  >
-                    <Space wrap>
-                      <Select
-                        style={{ width: "170px" }}
-                        placeholder="Gender"
-                        onChange={handleNext}
-                        options={[
-                          { value: "Male", label: "Male" },
-                          { value: "Female", label: "Female" },
-                        ]}
-                      />
-                    </Space>
-                  </Form.Item>
-                </Col>
-              </Row>
+              <Col span={12}>
+                <Form.Item
+                  label={<span style={{ fontSize: "12px" }}>Gender</span>}
+                  name="gender"
+                  className="form-col"
+                  rules={[{ required: true, message: "Please select gender" }]}
+                >
+                  <Space wrap>
+                    <Select
+                      style={{ width: "170px" }}
+                      placeholder="Gender"
+                      onChange={handleNext}
+                      options={[
+                        { value: "Male", label: "Male" },
+                        { value: "Female", label: "Female" },
+                      ]}
+                    />
+                  </Space>
+                </Form.Item>
+              </Col>
+            </Row>
 
             <Row>
               <Col span={12}>
@@ -171,7 +168,11 @@ const AddContactModal = ({ showModal, handleClose }) => {
                     },
                   ]}
                 >
-                  <Input type="email" placeholder="Email" style={{ width: "170px" }}  />
+                  <Input
+                    type="email"
+                    placeholder="Email"
+                    style={{ width: "170px" }}
+                  />
                 </Form.Item>
               </Col>
 
@@ -184,13 +185,61 @@ const AddContactModal = ({ showModal, handleClose }) => {
                     { required: true, message: "Please enter phone number!" },
                   ]}
                 >
-                  <Input placeholder="Phone Number"  style={{ width: "170px" }} />
+                  <Input
+                    placeholder="Phone Number"
+                    style={{ width: "170px" }}
+                  />
                 </Form.Item>
               </Col>
             </Row>
 
-           
+            <Row>
+              <Col span={12}>
+                <Form.Item
+                  label={<span style={{ fontSize: "12px" }}>State</span>}
+                  name={["address", "State"]}
+                  className="form-col"
+                  rules={[
+                    {
+                      required: true,
+                      message: "State is required",
+                    },
+                  ]}
+                >
+                  <Select
+                    placeholder="Select State"
+                    style={{
+                      width: "170px",
+                    }}
+                  >
+                    <Option value="Lagos">Lagos</Option>
+                    <Option value="Abuja">Abuja</Option>
+                    <Option value="Uyo">Uyo</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
 
+              <Col span={12}>
+                <Form.Item
+                  label={<span style={{ fontSize: "12px" }}>Address</span>}
+                  name={["address", "street"]}
+                  className="form-col"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Street is required",
+                    },
+                  ]}
+                >
+                  <Input
+                    style={{
+                      width: "170px",
+                    }}
+                    placeholder="Input street"
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
 
             <Row>
               <Form.Item label="Upload Image">
@@ -210,7 +259,6 @@ const AddContactModal = ({ showModal, handleClose }) => {
                 )}
               </Form.Item>
             </Row>
-
 
             <Row>
               <Col span={12}>

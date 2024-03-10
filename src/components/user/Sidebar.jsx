@@ -53,9 +53,21 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/deal">
+              <i className="bi bi-tags-fill" />
+                Deals
+              </NavLink>
+            </li>
+            <li className="nav-item">
               <NavLink className="nav-link d-flex align-items-center gap-2" to="/task">
               <i className="bi bi-list-task"></i>
                 Tasks
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/product">
+              <i className="bi bi-boxes"></i>
+             Product
               </NavLink>
             </li>
             <li className="nav-item">
@@ -124,19 +136,19 @@ const Sidebar = () => {
 
           <li className="nav-item">
               <NavLink className="nav-link d-flex align-items-center gap-2" to="/account">
-                <i class="bi bi-person-rolodex"></i>
+                <i className="bi bi-person-rolodex"></i>
                My Account
               </NavLink>
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/account">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="">
                 <i className="bi bi-gear-wide-connected"></i>
                 Settings
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink className="nav-link d-flex align-items-center gap-2" to="/">
                 <i className="bi bi-door-closed"></i>
                 Sign out
               </NavLink>

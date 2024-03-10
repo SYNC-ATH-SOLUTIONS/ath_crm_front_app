@@ -110,6 +110,7 @@ const Task = () => {
             </div>
 
             <h2 className="mt-5">My Task</h2>
+            <div className="table-responsive">
             <AntTable
               columns={columns}
               dataSource={tableData.map((row, index) => ({
@@ -118,6 +119,7 @@ const Task = () => {
               }))}
               rowSelection={rowSelection}
             />
+            </div>
           </main>
         </div>
       </div>

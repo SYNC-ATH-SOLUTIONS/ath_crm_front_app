@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { BellOutlined } from '@ant-design/icons';
+import "./usercomponents.css"
 
 const Header = () => {
 
@@ -9,9 +10,9 @@ const Header = () => {
   };
   return (
 
-    <div>
+    <div className='conatiner'>
       <header
-        className="navbar sticky-top bg-dark flex-md-nowrap shadow"
+        className="navbar sticky-top bg-dark shadow"
         data-bs-theme="dark"
       >
         <NavLink

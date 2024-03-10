@@ -1,0 +1,13 @@
+/* AddCallModal.css */
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px; /* Adjust the spacing between rows */
+}
+
+.form-col {
+  width: 48%; /* Adjust the width of each column */
+}
+
+/* Add more custom styling as needed */

@@ -115,6 +115,8 @@ const Call= () => {
 
             <h2 className="mt-5">My Call Log</h2>
 
+            <div className="table-responsive">
+
             <AntTable
               columns={columns}
               dataSource={tableData.map((row, index) => ({
@@ -123,6 +125,8 @@ const Call= () => {
               }))}
               rowSelection={rowSelection}
             />
+              </div>
+       
           </main>
         </div>
       </div>
