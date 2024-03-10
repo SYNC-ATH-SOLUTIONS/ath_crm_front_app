@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { PlusOutlined } from "@ant-design/icons";
 import { Modal, Card } from "antd";
-import DashboardCard from "../../components/user/DashboardCard";
+import AccountCard from "../../components/user/AccountCard";
 
 const Account = () => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -24,7 +24,7 @@ const Account = () => {
         <div className="row">
           <main className="col-md px-md-4">
             <h2 className="mt-5">My Account</h2>
-            <DashboardCard />
+            <AccountCard />
 
     
             <div className="col">

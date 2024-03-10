@@ -18,6 +18,7 @@ import Account from "./pages/admin/Account";
 import Deal from "./pages/admin/Deal";
 import Product from "./pages/admin/Product";
 
+
 const App = () => {
   useEffect(() => {
     require("bootstrap/dist/js/bootstrap.bundle.min.js");

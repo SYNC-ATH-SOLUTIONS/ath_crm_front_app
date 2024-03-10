@@ -9,11 +9,11 @@ const Dashboard = () => {
   return (
     <div>
       <div>
-     <Header />
+        <Header />
         <div className="container-fluid">
           <div className="row">
             <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-             <Sidebar />
+              <Sidebar />
             </div>
             <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
               <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -42,13 +42,20 @@ const Dashboard = () => {
                   </button>
                 </div>
               </div>
+
               {/* Dashboard cards starts */}
-                <DataChart />
+
+              <div className="mb-5 mt-5">
+                <DashboardCard />
+              </div>
+
               {/* Dashboard cards ends */}
 
-              <h2 className="mt-5">Section title</h2>
-                   {/* Dashboard cards starts */}
-                    <DashboardCard />
+              {/* Dashboard cards starts */}
+              <div className="mb-5 mt-5">
+                <DataChart />
+              </div>
+
               {/* Dashboard cards ends */}
             </main>
           </div>

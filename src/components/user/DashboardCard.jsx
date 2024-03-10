@@ -1,68 +1,76 @@
 import React from "react";
-import { Button, Card, Col, Row } from "antd";
-import { useNavigate } from "react-router-dom";
-
+import { Button, Card, Col, Row, Statistic } from "antd";
+import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
 
 const DashboardCard = () => {
-
-  const navigate = useNavigate();
-
-  const handleNav = () => {
-    navigate("/dashboard")
-  }
   return (
     <>
-  
       <Row gutter={[16, 16]}>
-            
-
-            <Col span={12}>
-          <Card className="card" style={{ width: "100%" }} onClick={handleNav}>
-          <h5 className="card-title">Project 1</h5>
-            
-              <div className="card-body">
-               
-                <Row>
-            
-
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                Access Project
-                </Button>
-              </Col>
-            </Row>
-              </div>
-            
+        <Col span={12}>
+          <Card bordered={true}>
+            <Statistic
+              title="Active"
+              value={11.28}
+              precision={2}
+              valueStyle={{
+                color: "#3f8600",
+              }}
+              prefix={<ArrowUpOutlined />}
+              suffix="%"
+            />
           </Card>
-          </Col>
-     
+        </Col>
+
+        <Col span={12}>
+          <Card bordered={true}>
+            <Statistic
+              title="Idle"
+              value={9.3}
+              precision={2}
+              valueStyle={{
+                color: "#cf1322",
+              }}
+              prefix={<ArrowDownOutlined />}
+              suffix="%"
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      <div className="mt-3 mb-3">
+        <Row gutter={[16, 16]}>
           <Col span={12}>
-          <Card className="card" style={{ width: "100%" }}>
-          <h5 className="card-title">Project 2</h5>
-          
-              <div className="card-body">
-               
-                <Row>
-            
-
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                  Access Project
-                </Button>
-              </Col>
-            </Row>
-              </div>
-         
-          </Card>
+            <Card bordered={true}>
+              <Statistic
+                title="Active"
+                value={11.28}
+                precision={2}
+                valueStyle={{
+                  color: "#3f8600",
+                }}
+                prefix={<ArrowUpOutlined />}
+                suffix="%"
+              />
+            </Card>
           </Col>
-         
-          </Row>
-            
 
-          
-    
-      </>
-
+          <Col span={12}>
+            <Card bordered={true}>
+              <Statistic
+                title="Idle"
+                value={9.3}
+                precision={2}
+                valueStyle={{
+                  color: "#cf1322",
+                }}
+                prefix={<ArrowDownOutlined />}
+                suffix="%"
+              />
+            </Card>
+          </Col>
+        </Row>
+      </div>
+    </>
   );
 };
 
