@@ -164,7 +164,7 @@ const Call = () => {
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
           <Button type="primary" icon={<PhoneOutlined />} />
-          <NavLink to="/call/details">
+          <NavLink to="/call/detail">
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
@@ -226,10 +226,7 @@ const Call = () => {
               showModal={showModal}
               handleClose={handleCloseModal}
             />
-            <AddCallModal
-              showModal={showModal}
-              handleClose={handleCloseModal}
-            />
+       
 
             <h2 className="mt-5">My Call Log</h2>
 

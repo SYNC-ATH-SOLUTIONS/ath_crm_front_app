@@ -40,7 +40,7 @@ const Contact = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to="/contact/details">
+          <NavLink to="/contact/detail">
             <span>
               {" "}
               <Button type="danger" icon={<EyeOutlined />} />

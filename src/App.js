@@ -21,6 +21,7 @@ import DealsDetails from "./pages/admin/DealsDetails";
 import ContactDetails from "./pages/admin/ContactDetails";
 import CallDetails from "./pages/admin/CallDetails";
 import TaskDetails from "./pages/admin/TaskDetails";
+import ProductDetails from "./pages/admin/ProductDetails";
 
 const App = () => {
   useEffect(() => {
@@ -97,7 +98,7 @@ const App = () => {
             }
           />
           <Route
-            path="/deal/details"
+            path="/deal/detail"
             element={
               <ProtectedRoutes>
                 <DealsDetails />
@@ -105,7 +106,7 @@ const App = () => {
             }
           />
           <Route
-            path="/contact/details"
+            path="/contact/detail"
             element={
               <ProtectedRoutes>
                 <ContactDetails />
@@ -114,7 +115,7 @@ const App = () => {
           />
 
           <Route
-            path="/call/details"
+            path="/call/detail"
             element={
               <ProtectedRoutes>
                 <CallDetails />
@@ -122,10 +123,18 @@ const App = () => {
             }
           />
             <Route
-            path="/task/details"
+            path="/task/detail"
             element={
               <ProtectedRoutes>
                 <TaskDetails />
+              </ProtectedRoutes>
+            }
+          />
+               <Route
+            path="/product/detail"
+            element={
+              <ProtectedRoutes>
+                <ProductDetails />
               </ProtectedRoutes>
             }
           />

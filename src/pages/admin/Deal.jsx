@@ -45,7 +45,7 @@ const Deal = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to='/deal/details'>
+          <NavLink to='/deal/detail'>
           <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
        

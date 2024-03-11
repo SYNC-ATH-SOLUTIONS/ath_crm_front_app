@@ -11,14 +11,14 @@ const Sidebar = () => {
         aria-labelledby="sidebarMenuLabel"
       >
         <div className="offcanvas-header">
-        <NavLink className="fw-bold text-decoration-none text-dark" to="/">
+          <NavLink className="fw-bold text-decoration-none text-dark" to="/">
             <img
               src="/assets/img/athlogo.png"
               alt=""
               className="img-fluid rounded-circle"
               style={{ width: "40px", height: "40px" }}
             />
-           <span> CRM </span>
+            <span> CRM </span>
           </NavLink>
           <button
             type="button"
@@ -41,55 +41,82 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/contact">
-              <i className="bi bi-person-lines-fill"></i>
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/contact"
+              >
+                <i className="bi bi-person-lines-fill"></i>
                 Contacts
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/call">
-              <i className="bi bi-telephone"></i>
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/call"
+              >
+                <i className="bi bi-telephone"></i>
                 Calls
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/deal">
-              <i className="bi bi-tags-fill" />
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/deal"
+              >
+                <i className="bi bi-tags-fill" />
                 Deals
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/task">
-              <i className="bi bi-list-task"></i>
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/task"
+              >
+                <i className="bi bi-list-task"></i>
                 Tasks
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/product">
-              <i className="bi bi-boxes"></i>
-             Product
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/product"
+              >
+                <i className="bi bi-boxes"></i>
+                Products
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-chat-quote"></i>
                 Socials
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-people"></i>
-               Meetings
+                Meetings
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-graph-up"></i>
                 Reports
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-puzzle"></i>
                 Marketplace
               </NavLink>
@@ -107,25 +134,37 @@ const Sidebar = () => {
           </h6>
           <ul className="nav flex-column mb-auto">
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-file-earmark-text"></i>
                 Current month
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-file-earmark-text"></i>
                 Last quarter
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-file-earmark-text"></i>
                 Social engagement
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" href="#">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                href="#"
+              >
                 <i className="bi bi-file-earmark-text"></i>
                 Year-end sale
               </NavLink>
@@ -133,22 +172,30 @@ const Sidebar = () => {
           </ul>
           <hr className="my-3" />
           <ul className="nav flex-column mb-auto">
-
-          <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/account">
+            <li className="nav-item">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/account"
+              >
                 <i className="bi bi-person-rolodex"></i>
-               My Account
+                My Account
               </NavLink>
             </li>
 
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to=""
+              >
                 <i className="bi bi-gear-wide-connected"></i>
                 Settings
               </NavLink>
             </li>
             <li className="nav-item">
-              <NavLink className="nav-link d-flex align-items-center gap-2" to="/">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/"
+              >
                 <i className="bi bi-door-closed"></i>
                 Sign out
               </NavLink>

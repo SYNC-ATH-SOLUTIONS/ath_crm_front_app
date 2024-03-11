@@ -4,13 +4,10 @@ import Sidebar from "../../components/user/Sidebar";
 import { Button, Row, Col, Card, Avatar, Pagination } from "antd";
 import {
   PlusOutlined,
-  SettingOutlined,
-  EditOutlined,
-  EllipsisOutlined,
   EyeOutlined,
-  DeleteOutlined,
 } from "@ant-design/icons";
 import AddProductModal from "../../components/addproduct/AddProductModal.jsx";
+import { NavLink } from "react-router-dom";
 
 const { Meta } = Card;
 
@@ -44,7 +41,7 @@ const Product = () => {
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
           <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-              <h1 className="h2">Product Module</h1>
+              <h1 className="h2">Products</h1>
               <div className="btn-toolbar mb-2 mb-md-0">
                 <Button
                   type="primary"
@@ -93,10 +90,10 @@ const Product = () => {
                         src="https://gw.alipayobjects.com/zos/rmsportal/JiqGstEfoWAOHiTxclqi.png"
                       />
                     }
-                    actions={[
-                      <DeleteOutlined key="delet" />,
-                      <EditOutlined key="edit" />,
-                      <EyeOutlined key="veiw" />,
+                    actions={[     
+                      <NavLink to='/product/detail'>
+                        <EyeOutlined key="veiw"/>
+                      </NavLink>
                     ]}
                   >
                     <Meta
@@ -110,6 +107,7 @@ const Product = () => {
                 </Col>
               ))}
             </Row>
+
 
             {/* Pagination */}
             <Pagination

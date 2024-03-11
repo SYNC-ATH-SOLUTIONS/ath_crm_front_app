@@ -43,7 +43,7 @@ const Task = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to="/task/details">
+          <NavLink to="/task/detail">
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
