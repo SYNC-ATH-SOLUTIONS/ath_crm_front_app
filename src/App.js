@@ -18,7 +18,9 @@ import Account from "./pages/admin/Account";
 import Deal from "./pages/admin/Deal";
 import Product from "./pages/admin/Product";
 import DealsDetails from "./pages/admin/DealsDetails";
-
+import ContactDetails from "./pages/admin/ContactDetails";
+import CallDetails from "./pages/admin/CallDetails";
+import TaskDetails from "./pages/admin/TaskDetails";
 
 const App = () => {
   useEffect(() => {
@@ -94,11 +96,36 @@ const App = () => {
               </ProtectedRoutes>
             }
           />
-           <Route
-            path="/deal/:id"
+          <Route
+            path="/deal/details"
             element={
               <ProtectedRoutes>
                 <DealsDetails />
+              </ProtectedRoutes>
+            }
+          />
+          <Route
+            path="/contact/details"
+            element={
+              <ProtectedRoutes>
+                <ContactDetails />
+              </ProtectedRoutes>
+            }
+          />
+
+          <Route
+            path="/call/details"
+            element={
+              <ProtectedRoutes>
+                <CallDetails />
+              </ProtectedRoutes>
+            }
+          />
+            <Route
+            path="/task/details"
+            element={
+              <ProtectedRoutes>
+                <TaskDetails />
               </ProtectedRoutes>
             }
           />

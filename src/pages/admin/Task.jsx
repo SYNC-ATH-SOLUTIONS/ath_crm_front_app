@@ -4,18 +4,18 @@ import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
+import { NavLink } from "react-router-dom";
 
 const Task = () => {
+  const [showModal, setShowModal] = useState(false);
 
-    const [showModal, setShowModal] = useState(false);
-
-    const handleShowModal = () => setShowModal(true);
-    const handleCloseModal = () => setShowModal(false);
+  const handleShowModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
 
   const tableData = [
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"], 
+    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
@@ -28,7 +28,6 @@ const Task = () => {
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
     ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
   ];
-
 
   const columns = [
     { title: "#", dataIndex: "0" },
@@ -44,13 +43,13 @@ const Task = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <Button type="danger" icon={<EyeOutlined />} />
+          <NavLink to="/task/details">
+            <Button type="danger" icon={<EyeOutlined />} />
+          </NavLink>
         </Space>
       ),
     },
   ];
-
-
 
   const rowSelection = {
     onChange: (selectedRowKeys, selectedRows) => {
@@ -61,8 +60,6 @@ const Task = () => {
       );
     },
   };
-
-
 
   return (
     <div>
@@ -81,7 +78,7 @@ const Task = () => {
                   className="d-flex align-items-center gap-1 me-3"
                   onClick={handleShowModal}
                 >
-                  <PlusOutlined /> 
+                  <PlusOutlined />
                   Add Task
                 </Button>
                 <Button
@@ -111,14 +108,14 @@ const Task = () => {
 
             <h2 className="mt-5">My Task</h2>
             <div className="table-responsive">
-            <AntTable
-              columns={columns}
-              dataSource={tableData.map((row, index) => ({
-                ...row,
-                key: index.toString(),
-              }))}
-              rowSelection={rowSelection}
-            />
+              <AntTable
+                columns={columns}
+                dataSource={tableData.map((row, index) => ({
+                  ...row,
+                  key: index.toString(),
+                }))}
+                rowSelection={rowSelection}
+              />
             </div>
           </main>
         </div>

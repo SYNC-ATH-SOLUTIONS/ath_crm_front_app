@@ -10,13 +10,28 @@ const Pipeline = () => {
     current={1}
     items={[
       {
-        title: 'Finished',
+        title: 'Lead',
       },
       {
-        title: 'In Progress',
+        title: 'KYC',
       },
       {
-        title: 'Waiting',
+        title: 'Paid',
+      },
+      {
+        title: 'Delivery',
+      },
+      {
+        title: 'Installation',
+      },
+      {
+        title: 'Onboarding',
+      },
+      {
+        title: 'Customer Success',
+      },
+      {
+        title: 'Deal Closed',
       },
     ]}
   />

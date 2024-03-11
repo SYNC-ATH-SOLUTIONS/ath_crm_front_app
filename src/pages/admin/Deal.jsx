@@ -4,6 +4,7 @@ import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddDealModal from "../../components/adddeal/AddDealModal";
+import { NavLink } from "react-router-dom";
 
 const Deal = () => {
 
@@ -44,7 +45,10 @@ const Deal = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
+          <NavLink to='/deal/details'>
           <Button type="danger" icon={<EyeOutlined />} />
+          </NavLink>
+       
         </Space>
       ),
     },

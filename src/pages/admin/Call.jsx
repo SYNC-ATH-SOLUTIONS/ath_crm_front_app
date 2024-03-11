@@ -2,32 +2,151 @@ import React, { useState } from "react";
 import Header from "../../components/user/Header";
 import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
-import { PlusOutlined, UserAddOutlined, EyeOutlined, PhoneOutlined } from "@ant-design/icons";
-import AddCallModal from "../../components/addcall/AddCallModal";;
-
-const Call= () => {
+import {
+  PlusOutlined,
+  UserAddOutlined,
+  EyeOutlined,
+  PhoneOutlined,
+} from "@ant-design/icons";
+import AddCallModal from "../../components/addcall/AddCallModal";
+import { NavLink } from "react-router-dom";
+const Call = () => {
   const [showModal, setShowModal] = useState(false);
 
   const handleShowModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
 
   const tableData = [
-
-    ["1,001", "John", "Doe", "Web", "Admin", "Inbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Outbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Inbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Missed", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Missed", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Outbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Missed", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Missed", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Outbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Missed", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Inbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Inbound", "04:30:11", "+234 816 456 7890"],
-    ["1,001", "John", "Doe", "Web", "Admin", "Inbound", "04:30:11", "+234 816 456 7890"],
-  
-
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Inbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Outbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Inbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Missed",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Missed",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Outbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Missed",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Missed",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Outbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Missed",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Inbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Inbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
+    [
+      "1,001",
+      "John",
+      "Doe",
+      "Web",
+      "Admin",
+      "Inbound",
+      "04:30:11",
+      "+234 816 456 7890",
+    ],
   ];
   const columns = [
     { title: "#", dataIndex: "0" },
@@ -45,7 +164,9 @@ const Call= () => {
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
           <Button type="primary" icon={<PhoneOutlined />} />
-          <Button type="danger" icon={<EyeOutlined />} />
+          <NavLink to="/call/details">
+            <Button type="danger" icon={<EyeOutlined />} />
+          </NavLink>
         </Space>
       ),
     },
@@ -73,28 +194,21 @@ const Call= () => {
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">Call Module</h1>
               <div className="btn-toolbar mb-2 mb-md-0">
-              <Button
-                type="primary"
-                className="d-flex align-items-center gap-1 me-3"
-                onClick={handleShowModal}
-              >
-                <PlusOutlined />
-                Log Call
-              </Button>
-              {/* ... (existing code) */}
-              <AddCallModal
-                showModal={showModal}
-                handleClose={handleCloseModal}
-              />
+                <Button
+                  type="primary"
+                  className="d-flex align-items-center gap-1 me-3"
+                  onClick={handleShowModal}
+                >
+                  <PlusOutlined />
+                  Log Call
+                </Button>
                 <Button
                   type="default"
                   className="dropdown-toggle d-flex align-items-center gap-1 me-3"
                 >
                   <i className="bi bi-person-lines-fill"></i>
-                  All Calls
-                  </Button>
-
-                
+                  All Contacts
+                </Button>
                 <div className="btn-group me-2">
                   <Button type="default">Import</Button>
                   <Button type="default">Export</Button>
@@ -107,26 +221,28 @@ const Call= () => {
                   This week
                 </Button>
               </div>
-              <AddCallModal
-                showModal={showModal}
-                handleClose={handleCloseModal}
-              />
             </div>
+            <AddCallModal
+              showModal={showModal}
+              handleClose={handleCloseModal}
+            />
+            <AddCallModal
+              showModal={showModal}
+              handleClose={handleCloseModal}
+            />
 
             <h2 className="mt-5">My Call Log</h2>
 
             <div className="table-responsive">
-
-            <AntTable
-              columns={columns}
-              dataSource={tableData.map((row, index) => ({
-                ...row,
-                key: index.toString(),
-              }))}
-              rowSelection={rowSelection}
-            />
-              </div>
-       
+              <AntTable
+                columns={columns}
+                dataSource={tableData.map((row, index) => ({
+                  ...row,
+                  key: index.toString(),
+                }))}
+                rowSelection={rowSelection}
+              />
+            </div>
           </main>
         </div>
       </div>

@@ -28,6 +28,7 @@ const AddDealModal = ({ showModal, handleClose }) => {
   const handlePrev = () => {
     setCurrentStep(currentStep - 1);
   };
+  
 
   const handleChange = (value) => {
     console.log(`Selected: ${value}`);

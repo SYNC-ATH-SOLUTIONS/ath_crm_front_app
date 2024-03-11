@@ -9,11 +9,11 @@ const DashboardCard = () => {
         <Col span={12}>
           <Card bordered={true}>
             <Statistic
-              title="Active"
+              title="Total contact"
               value={11.28}
               precision={2}
               valueStyle={{
-                color: "#3f8600",
+                color:"#3f8600",
               }}
               prefix={<ArrowUpOutlined />}
               suffix="%"
@@ -24,11 +24,11 @@ const DashboardCard = () => {
         <Col span={12}>
           <Card bordered={true}>
             <Statistic
-              title="Idle"
+              title="Total Converted contact"
               value={9.3}
               precision={2}
               valueStyle={{
-                color: "#cf1322",
+                color:"#cf1322",
               }}
               prefix={<ArrowDownOutlined />}
               suffix="%"
@@ -42,7 +42,7 @@ const DashboardCard = () => {
           <Col span={12}>
             <Card bordered={true}>
               <Statistic
-                title="Active"
+                title="Deals"
                 value={11.28}
                 precision={2}
                 valueStyle={{
@@ -57,7 +57,7 @@ const DashboardCard = () => {
           <Col span={12}>
             <Card bordered={true}>
               <Statistic
-                title="Idle"
+                title="Task"
                 value={9.3}
                 precision={2}
                 valueStyle={{

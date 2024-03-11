@@ -4,6 +4,7 @@ import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddContactModal from "../../components/addcontact/AddContactModal";
+import { NavLink } from "react-router-dom";
 
 const Contact = () => {
   const [showModal, setShowModal] = useState(false);
@@ -39,7 +40,12 @@ const Contact = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <Button type="danger" icon={<EyeOutlined />} />
+          <NavLink to="/contact/details">
+            <span>
+              {" "}
+              <Button type="danger" icon={<EyeOutlined />} />
+            </span>
+          </NavLink>
         </Space>
       ),
     },
