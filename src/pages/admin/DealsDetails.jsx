@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Pipeline from "../../components/user/Pipeline";
 import Header from "../../components/user/Header";
 import Sidebar from "../../components/user/Sidebar";
-import { Button, Card, Popconfirm, message } from "antd";
+import { Button, Card, Popconfirm } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import EditDealModal from "../../components/editdeal/EditDealModal";
 import toast from "react-hot-toast";
@@ -17,7 +17,6 @@ const DealsDetails = () => {
     console.log(e);
     toast.success("Deal deleted succussfully");
   };
-
 
   return (
     <div>
@@ -52,8 +51,8 @@ const DealsDetails = () => {
                     okText="Yes"
                     cancelText="No"
                   >
-                <DeleteOutlined />
-                 <span> Delete Deal </span>
+                    <DeleteOutlined />
+                    <span> Delete Deal </span>
                   </Popconfirm>
                 </Button>
               </div>
@@ -74,17 +73,18 @@ const DealsDetails = () => {
                 {/* Deal details */}
 
                 <div className="col">
-              <Card
-                className="card"
-                hoverable
-               
-                style={{ width: "100%", textAlign: "center", marginTop: "40px" }}
-              >
-               
-                <p>No Details *Please map deal details*</p>
-              </Card>
-            </div>
-
+                  <Card
+                    className="card"
+                    hoverable
+                    style={{
+                      width: "100%",
+                      textAlign: "center",
+                      marginTop: "40px",
+                    }}
+                  >
+                    <p>No Details *Please map deal details*</p>
+                  </Card>
+                </div>
               </div>
             </div>
           </main>
