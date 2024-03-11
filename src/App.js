@@ -17,6 +17,7 @@ import ProtectedRoutes from "./components/protectedroutes/ProtectedRoutes";
 import Account from "./pages/admin/Account";
 import Deal from "./pages/admin/Deal";
 import Product from "./pages/admin/Product";
+import DealsDetails from "./pages/admin/DealsDetails";
 
 
 const App = () => {
@@ -90,6 +91,14 @@ const App = () => {
             element={
               <ProtectedRoutes>
                 <Product />
+              </ProtectedRoutes>
+            }
+          />
+           <Route
+            path="/deal/:id"
+            element={
+              <ProtectedRoutes>
+                <DealsDetails />
               </ProtectedRoutes>
             }
           />
