@@ -1,7 +1,10 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 const Navbar = () => {
+  const user = useSelector((state) => state.users.user);
+
   return (
     <div>
       <nav
@@ -16,7 +19,7 @@ const Navbar = () => {
               className="img-fluid rounded-circle"
               style={{ width: "60px", height: "auto" }}
             />
-           <span> CRM </span>
+            <span> CRM </span>
           </NavLink>
 
           <button
@@ -123,26 +126,34 @@ const Navbar = () => {
                     </li>
                   </ul>
                 </li>
+                {user ? (
+                  <li className="nav-item">
+                    <NavLink className="nav-link" to="/account">
+                      My Account
+                    </NavLink>
+                  </li>
+                ) : (
+                  <div className="d-flex mt-3 mt-lg-0">
+                    <NavLink to="login">
+                      <button
+                        className="btn btn-primary mr-2"
+                        type="submit"
+                        style={{ marginRight: "8px" }}
+                      >
+                        Login
+                      </button>
+                    </NavLink>
+                    <NavLink to="/register">
+                      <button
+                        className="btn btn-outline-primary text-light"
+                        type="submit"
+                      >
+                        Sign Up
+                      </button>
+                    </NavLink>
+                  </div>
+                )}
               </ul>
-              <div className="d-flex mt-3 mt-lg-0">
-                <NavLink to="login">
-                  <button
-                    className="btn btn-primary mr-2"
-                    type="submit"
-                    style={{ marginRight: "8px" }}
-                  >
-                    Login
-                  </button>
-                </NavLink>
-                <NavLink to="/register">
-                  <button
-                    className="btn btn-outline-primary text-light"
-                    type="submit"
-                  >
-                    Sign Up
-                  </button>
-                </NavLink>
-              </div>
             </div>
           </div>
         </div>
