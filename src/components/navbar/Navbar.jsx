@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { UserOutlined } from "@ant-design/icons";
 
 const Navbar = () => {
   const user = useSelector((state) => state.users.user);
@@ -127,14 +128,21 @@ const Navbar = () => {
                   </ul>
                 </li>
                 {user ? (
-                  <li className="nav-item">
-                    <NavLink className="nav-link" to="/account">
-                      My Account
+                  <div className="d-flex mt-3 mt-lg-0">
+                    <NavLink className="" to="/account">
+                      
+                    <button
+                        className="btn border border-light mr-2"
+                        type="submit"
+                        style={{ marginRight: "8px" }}
+                      >
+                      <UserOutlined className="text-white"/>
+                      </button>
                     </NavLink>
-                  </li>
+                  </div>
                 ) : (
                   <div className="d-flex mt-3 mt-lg-0">
-                    <NavLink to="login">
+                    <NavLink to="/login">
                       <button
                         className="btn btn-primary mr-2"
                         type="submit"
