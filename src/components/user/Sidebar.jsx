@@ -1,7 +1,47 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
-
+import React, { useEffect } from "react";
+import { Popconfirm, Button } from "antd";
+import { NavLink, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { GetLoggedInUser } from "../../apicalls/users";
+import { useDispatch, useSelector } from "react-redux";
+import { SetUser } from "../../redux/usersSlice";
 const Sidebar = () => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.users);
+
+  const getUser = async () => {
+    try {
+      const response = await GetLoggedInUser();
+      if (response.success) {
+        dispatch(SetUser(response.data)); // Use the correct case here
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+      localStorage.removeItem("token");
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      getUser();
+    } else {
+      navigate("/login");
+    }
+  }, []);
+
+  const confirm = (e) => {
+    console.log(e);
+    toast.success("Log out successfully");
+  };
+
+  const cancel = (e) => {
+    console.log(e);
+  };
+
   return (
     <div>
       <div
@@ -191,13 +231,26 @@ const Sidebar = () => {
                 Settings
               </NavLink>
             </li>
-            <li className="nav-item">
-              <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                to="/"
-              >
-                <i className="bi bi-door-closed"></i>
-                Sign out
+            <li className="nav-item cursor-pointer"> {/* Add the cursor-pointer class */}
+              <NavLink className="nav-link d-flex align-items-center gap-2">
+                <Popconfirm
+                  title="Log out?"
+                  onConfirm={() => {
+                    confirm();
+                    localStorage.removeItem("token");
+                    navigate("/login");
+                  }}
+                  onCancel={cancel}
+                  okText="Yes"
+                  cancelText="No"
+                  placement="bottom"
+                >
+                  <span>
+                    {" "}
+                    <i className="bi bi-door-closed"></i>
+                    Log out
+                  </span>
+                </Popconfirm>
               </NavLink>
             </li>
           </ul>

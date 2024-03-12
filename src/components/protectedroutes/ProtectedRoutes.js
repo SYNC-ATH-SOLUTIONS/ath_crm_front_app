@@ -3,25 +3,28 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { GetLoggedInUser } from "../../apicalls/users";
 import Header from "../user/Header";
+import { useDispatch, useSelector } from "react-redux";
+import {SetUser} from "../../redux/usersSlice";
 
 const ProtectedRoutes = ({ children }) => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+const dispatch =  useDispatch();
+const {user} = useSelector((state) => state.users)
 
-  const getUser = async () => {
-    try {
-      const response = await GetLoggedInUser();
-      if (response.success) {
-        toast.success(response.message);
-      } else {
-        throw new Error(response.message);
-      }
-    } catch (error) {
-      toast.error(error.message);
-      localStorage.removeItem("token");
-      navigate("/login");
+const getUser = async () => {
+  try {
+    const response = await GetLoggedInUser();
+    if (response.success) {
+      dispatch(SetUser(response.data)); // Use the correct case here
+    } else {
+      throw new Error(response.message);
     }
-  };
+  } catch (error) {
+    toast.error(error.message);
+    localStorage.removeItem("token");
+    navigate("/login");
+  }
+};
 
   useEffect(() => {
     if (localStorage.getItem("token")) {

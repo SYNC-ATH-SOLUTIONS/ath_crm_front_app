@@ -5,10 +5,37 @@ import { Popconfirm, Button } from "antd";
 import "./usercomponents.css";
 import toast from "react-hot-toast";
 import { GetLoggedInUser } from "../../apicalls/users";
+import { useDispatch, useSelector } from "react-redux";
+import { SetUser } from "../../redux/usersSlice";
 
 const Header = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.users);
+
+  const getUser = async () => {
+    try {
+      const response = await GetLoggedInUser();
+      if (response.success) {
+        dispatch(SetUser(response.data)); // Use the correct case here
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+      localStorage.removeItem("token");
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      getUser();
+    } else {
+      navigate("/login");
+    }
+  }, []);
 
   const location = useLocation();
   const isAccountPage = location.pathname.includes("/account"); // Check if the current page is the Account page
@@ -27,30 +54,6 @@ const Header = () => {
     console.log(e);
   };
 
-  const getUser = async () => {
-    try {
-      const response = await GetLoggedInUser();
-      if (response.success) {
-        setUser(response.data); // Update the user state
-        // console.log('User retrieved successfully', response.data);
-      } else {
-        throw new Error(response.message);
-      }
-    } catch (error) {
-      console.log(error.message);
-      localStorage.removeItem("token");
-      navigate("/login");
-    }
-  };
-
-  useEffect(() => {
-    if (localStorage.getItem("token")) {
-      getUser();
-    } else {
-      navigate("/login");
-    }
-  }, [navigate]);
-
   return (
     <div className="conatiner">
       <header className="navbar sticky-top bg-dark shadow" data-bs-theme="dark">
@@ -66,6 +69,50 @@ const Header = () => {
 
         {/* Off-canvas button for smaller screens */}
         <ul className="navbar-nav flex-row d-md-none">
+        
+          <li
+            className="nav-item text-nowrap mx-4"
+            style={{ display: "inline-flex" }}
+          >
+            <button
+              className="nav-link px-2  btn-sm btn btn-light text-white position-relative"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#notificationMenu"
+              aria-controls="notificationMenu"
+              aria-expanded="false"
+              aria-label="Toggle notifications"
+              onClick={openNotification}
+            >
+              <span className="btn-sm btn btn-light">
+                {user?.firstName}
+                <BellOutlined className="text-dark" />
+              </span>
+              <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
+                10
+              </span>
+            </button>
+            <Popconfirm
+              title="Log out?"
+              onConfirm={() => {
+                confirm();
+                localStorage.removeItem("token");
+                navigate("/login");
+              }}
+              onCancel={cancel}
+              okText="Yes"
+              cancelText="No"
+              placement="bottom"
+            >
+              <Button className="ms-4 mt-2">
+                <span>
+                  {" "}
+                  <LogoutOutlined />{" "}
+                </span>
+              </Button>
+            </Popconfirm>
+          </li>
+
           {!isAccountPage && (
             <li className="nav-item text-nowrap">
               <button
@@ -82,48 +129,6 @@ const Header = () => {
             </li>
           )}
 
-          <li
-            className="nav-item text-nowrap mx-4"
-            style={{ display: "inline-flex" }}
-          >
-            <button
-              className="nav-link px-2 text-white position-relative"
-              type="button"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#notificationMenu"
-              aria-controls="notificationMenu"
-              aria-expanded="false"
-              aria-label="Toggle notifications"
-              onClick={openNotification}
-            >
-              <BellOutlined className="text-white" />
-              <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
-                {/* Add your notification count here */}
-                10
-                <span className="visually-hidden">unread notifications</span>
-              </span>
-            </button>
-            <Popconfirm
-              title="Log out"
-              onConfirm={() => {
-                confirm();
-                localStorage.removeItem("token");
-                navigate("/login");
-              }}
-              onCancel={cancel}
-              okText="Yes"
-              cancelText="No"
-              placement="bottom"
-            >
-              <Button className="ms-5 btn-sm btn btn-light">
-                {user && <span className="text-dark">{user.firstName}</span>}
-                <span>
-                  {" "}
-                  <LogoutOutlined />{" "}
-                </span>
-              </Button>
-            </Popconfirm>
-          </li>
         </ul>
 
         {/* Notification icon with pill badge on larger screens */}
@@ -133,7 +138,7 @@ const Header = () => {
             style={{ display: "inline-flex" }}
           >
             <button
-              className="nav-link px-2 text-white position-relative"
+              className="nav-link px-2 text-dark position-relative"
               type="button"
               data-bs-toggle="offcanvas"
               data-bs-target="#notificationMenu"
@@ -142,15 +147,16 @@ const Header = () => {
               aria-label="Toggle notifications"
               onClick={openNotification}
             >
-              <BellOutlined className="text-white" />
+              <span className="btn-sm btn btn-light">
+                {user?.firstName}
+                <BellOutlined className="text-dark" />
+              </span>
               <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
-                {/* Add your notification count here */}
                 10
-                <span className="visually-hidden">unread notifications</span>
               </span>
             </button>
             <Popconfirm
-              title="Log out"
+              title="Log out?"
               onConfirm={() => {
                 confirm();
                 localStorage.removeItem("token");
@@ -161,8 +167,7 @@ const Header = () => {
               cancelText="No"
               placement="bottom"
             >
-              <Button className="ms-5 btn-sm btn btn-light">
-                {user && <span className="text-dark">{user.firstName}</span>}
+              <Button className="ms-4 mt-2">
                 <span>
                   {" "}
                   <LogoutOutlined />{" "}
