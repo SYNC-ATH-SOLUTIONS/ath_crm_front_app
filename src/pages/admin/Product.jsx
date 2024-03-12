@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import Header from "../../components/user/Header";
 import Sidebar from "../../components/user/Sidebar";
 import { Button, Row, Col, Card, Avatar, Pagination } from "antd";
 import {
@@ -32,8 +31,7 @@ const Product = () => {
   );
 
   return (
-    <div>
-      <Header />
+    <>
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
@@ -120,7 +118,7 @@ const Product = () => {
           </main>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

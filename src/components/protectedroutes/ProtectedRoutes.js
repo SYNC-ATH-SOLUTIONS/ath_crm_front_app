@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
-import { GetLoggedInUser } from '../../apicalls/users';
+import React, { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { GetLoggedInUser } from "../../apicalls/users";
+import Header from "../user/Header";
 
 const ProtectedRoutes = ({ children }) => {
   const navigate = useNavigate();
@@ -17,20 +18,26 @@ const ProtectedRoutes = ({ children }) => {
       }
     } catch (error) {
       toast.error(error.message);
-      localStorage.removeItem('token');
-      navigate('/login');
+      localStorage.removeItem("token");
+      navigate("/login");
     }
   };
 
   useEffect(() => {
-    if (localStorage.getItem('token')) {
-        getUser();
+    if (localStorage.getItem("token")) {
+      getUser();
     } else {
-        navigate('/login')
+      navigate("/login");
     }
   }, []);
 
-  return <div>{children}</div>;
+  return (
+    <div>
+      <Header />
+
+      {children}
+    </div>
+  );
 };
 
 export default ProtectedRoutes;

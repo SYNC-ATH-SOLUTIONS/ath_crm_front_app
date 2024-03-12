@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Header from "../../components/user/Header";
+
 import Sidebar from "../../components/user/Sidebar";
 import { Button, Card, Popconfirm, message } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
@@ -18,8 +18,7 @@ const ProductDetails = () => {
   };
 
   return (
-    <div>
-      <Header />
+    <>
 
       <div className="container-fluid">
         <div className="row">
@@ -86,7 +85,7 @@ const ProductDetails = () => {
           </main>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

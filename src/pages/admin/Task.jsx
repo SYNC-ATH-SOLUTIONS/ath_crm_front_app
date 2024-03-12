@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import Header from "../../components/user/Header";
 import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
@@ -62,8 +61,7 @@ const Task = () => {
   };
 
   return (
-    <div>
-      <Header />
+    <>
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
@@ -120,7 +118,7 @@ const Task = () => {
           </main>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

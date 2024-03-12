@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { PlusOutlined } from "@ant-design/icons";
 import { Modal, Card } from "antd";
 import AccountCard from "../../components/user/AccountCard";
+import Sidebar from "../../components/user/Sidebar";
 
 const Account = () => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -19,14 +20,12 @@ const Account = () => {
   };
 
   return (
-    <div>
+    <>
       <div className="container">
         <div className="row">
-          <main className="col-md px-md-4">
+        <main className="col-md px-md-4">
             <h2 className="mt-5">My Account</h2>
             <AccountCard />
-
-    
             <div className="col">
               <Card
                 className="card"
@@ -48,7 +47,7 @@ const Account = () => {
             {/* Ant Design Modal */}
             <Modal
               title="Ant Design Modal"
-              visible={modalVisible}
+              open={modalVisible}
               onOk={handleOk}
               onCancel={handleCancel}
             >
@@ -57,7 +56,7 @@ const Account = () => {
           </main>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
