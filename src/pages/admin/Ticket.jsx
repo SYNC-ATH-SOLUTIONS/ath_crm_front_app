@@ -1,0 +1,68 @@
+import React from "react";
+import Sidebar from "../../components/user/Sidebar";
+import TicketList from "../../components/ticket/TicketList";
+import { NavLink } from "react-router-dom";
+import { Button } from "antd";
+
+const tickets = [
+  {
+    id: 1,
+    customerName: "John Doe",
+    subject: "Issue with payment",
+    status: "Open",
+  },
+  {
+    id: 2,
+    customerName: "Jane Smith",
+    subject: "Login problem",
+    status: "Closed",
+  },
+  // More ticket objects...
+];
+
+
+
+const Ticket = () => {
+  return (
+    <>
+      <div className="container-fluid">
+        <div className="row">
+          <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
+            <Sidebar />
+          </div>
+          <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+              <h1 className="h2">Ticket Module</h1>
+              <div className="btn-toolbar mb-2 mb-md-0">
+                <Button
+                  type="default"
+                  className="dropdown-toggle d-flex align-items-center gap-1 me-3"
+                >
+                  <i className="bi bi-person-lines-fill"></i>
+                  All Tickets
+                </Button>
+                <div className="btn-group me-2">
+                  <Button type="default">Import</Button>
+                  <Button type="default">Export</Button>
+                </div>
+                <Button
+                  type="default"
+                  className="dropdown-toggle d-flex align-items-center gap-1"
+                >
+                  <i className="bi bi-calendar3"></i>
+                  This week
+                </Button>
+              </div>
+            </div>
+            <div className="table-responsive">
+              <h2 className="mt-5">My Tickets</h2>
+              <TicketList tickets={tickets} />
+            </div>
+          </main>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Ticket;

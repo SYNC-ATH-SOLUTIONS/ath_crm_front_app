@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { PlusOutlined } from "@ant-design/icons";
 import { Modal, Card } from "antd";
 import AccountCard from "../../components/user/AccountCard";
-import Sidebar from "../../components/user/Sidebar";
 
 const Account = () => {
   const [modalVisible, setModalVisible] = useState(false);

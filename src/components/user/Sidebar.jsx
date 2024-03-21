@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { GetLoggedInUser } from "../../apicalls/users";
 import { useDispatch, useSelector } from "react-redux";
 import { SetUser } from "../../redux/usersSlice";
+import { TagsOutlined, ThunderboltOutlined } from "@ant-design/icons";
 const Sidebar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -103,7 +104,7 @@ const Sidebar = () => {
                 className="nav-link d-flex align-items-center gap-2"
                 to="/deal"
               >
-                <i className="bi bi-tags-fill" />
+                <ThunderboltOutlined />
                 Deals
               </NavLink>
             </li>
@@ -114,6 +115,16 @@ const Sidebar = () => {
               >
                 <i className="bi bi-list-task"></i>
                 Tasks
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink
+                className="nav-link d-flex align-items-center gap-2"
+                to="/ticket"
+              >
+                <TagsOutlined />
+                Tickets
               </NavLink>
             </li>
             <li className="nav-item">
@@ -231,7 +242,9 @@ const Sidebar = () => {
                 Settings
               </NavLink>
             </li>
-            <li className="nav-item cursor-pointer"> {/* Add the cursor-pointer class */}
+            <li className="nav-item cursor-pointer">
+              {" "}
+              {/* Add the cursor-pointer class */}
               <NavLink className="nav-link d-flex align-items-center gap-2">
                 <Popconfirm
                   title="Log out?"
