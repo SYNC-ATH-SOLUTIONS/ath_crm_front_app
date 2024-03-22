@@ -23,6 +23,7 @@ import CallDetails from "./pages/admin/CallDetails";
 import TaskDetails from "./pages/admin/TaskDetails";
 import ProductDetails from "./pages/admin/ProductDetails";
 import Ticket from "./pages/admin/Ticket";
+import TicketDetails from "./pages/admin/TicketDetails";
 
 const App = () => {
   useEffect(() => {
@@ -132,6 +133,7 @@ const App = () => {
               </ProtectedRoutes>
             }
           />
+
           <Route
             path="/task/detail"
             element={
@@ -140,6 +142,16 @@ const App = () => {
               </ProtectedRoutes>
             }
           />
+
+          <Route
+            path="/ticket/detail"
+            element={
+              <ProtectedRoutes>
+                <TicketDetails />
+              </ProtectedRoutes>
+            }
+          />
+
           <Route
             path="/product/detail"
             element={

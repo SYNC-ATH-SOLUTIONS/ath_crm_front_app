@@ -9,15 +9,48 @@ const tickets = [
     id: 1,
     customerName: "John Doe",
     subject: "Issue with payment",
+    source: "Facebook",
     status: "Open",
   },
+
   {
     id: 2,
     customerName: "Jane Smith",
     subject: "Login problem",
+    source: "Instagram",
+    status: "In view",
+  },
+  {
+    id: 3,
+    customerName: "Jane Smith",
+    subject: "Login problem",
+    source: "Tiktok",
     status: "Closed",
   },
-  // More ticket objects...
+
+  {
+    id: 4,
+    customerName: "Jane Smith",
+    subject: "Login problem",
+    source: "Website",
+    status: "Open",
+  },
+
+  {
+    id: 5,
+    customerName: "Jane Smith",
+    subject: "Login problem",
+    source: "WhatsApp",
+    status: "Open",
+  },
+  {
+    id: 6,
+    customerName: "Jane Smith",
+    subject: "Login problem",
+    source: "X",
+    status: "Open",
+  },
+
 ];
 
 
