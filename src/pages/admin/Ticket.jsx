@@ -41,14 +41,14 @@ const tickets = [
     customerName: "Jane Smith",
     subject: "Login problem",
     source: "WhatsApp",
-    status: "Open",
+    status: "Closed",
   },
   {
     id: 6,
     customerName: "Jane Smith",
     subject: "Login problem",
     source: "X",
-    status: "Open",
+    status: "Inview",
   },
 
 ];

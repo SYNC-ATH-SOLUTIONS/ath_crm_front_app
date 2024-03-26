@@ -24,14 +24,20 @@ import TaskDetails from "./pages/admin/TaskDetails";
 import ProductDetails from "./pages/admin/ProductDetails";
 import Ticket from "./pages/admin/Ticket";
 import TicketDetails from "./pages/admin/TicketDetails";
+import { useSelector } from "react-redux";
+import Spinner from "./components/spinner/Spinner";
+
 
 const App = () => {
+  const {loading} = useSelector((state) => state.loaders);
+
   useEffect(() => {
     require("bootstrap/dist/js/bootstrap.bundle.min.js");
   }, []);
   return (
     <Router>
       <>
+    
         <Toaster position="top-right" />
         <Routes>
           <Route path="/" element={<Home />} />
@@ -161,7 +167,7 @@ const App = () => {
             }
           />
         </Routes>
-
+        {loading && <Spinner /> }
         {/* <Footer /> */}
       </>
     </Router>

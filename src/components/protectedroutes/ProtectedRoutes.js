@@ -5,6 +5,7 @@ import { GetLoggedInUser } from "../../apicalls/users";
 import Header from "../user/Header";
 import { useDispatch, useSelector } from "react-redux";
 import {SetUser} from "../../redux/usersSlice";
+import { setLoading } from "../../redux/loadersSlice";
 
 const ProtectedRoutes = ({ children }) => {
   const navigate = useNavigate();
@@ -13,13 +14,16 @@ const {user} = useSelector((state) => state.users)
 
 const getUser = async () => {
   try {
+    dispatch(setLoading(true))
     const response = await GetLoggedInUser();
+    dispatch(setLoading(false))
     if (response.success) {
-      dispatch(SetUser(response.data)); // Use the correct case here
+      dispatch(SetUser(response.data)); 
     } else {
       throw new Error(response.message);
     }
   } catch (error) {
+    dispatch(setLoading(false))
     toast.error(error.message);
     localStorage.removeItem("token");
     navigate("/login");

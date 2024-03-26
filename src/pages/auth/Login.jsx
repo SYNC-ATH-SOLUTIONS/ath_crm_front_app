@@ -4,32 +4,38 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { message, Form, Input, Button } from "antd";
 import toast from "react-hot-toast";
 import { LoginUser } from "../../apicalls/users";
+import { useDispatch, useSelector } from "react-redux";
+import { setButtonLoading } from "../../redux/loadersSlice";
+import { getAntdFormInputRules } from "../../utils/helpers";
 
 const Login = () => {
+  const { buttonLoading } = useSelector((state) => state.loaders);
+  const dispatch = useDispatch();
+
   const navigate = useNavigate();
   const onFinish = async (values) => {
     try {
+      dispatch(setButtonLoading(true));
       const response = await LoginUser(values);
-
+      dispatch(setButtonLoading(false));
       if (response.success) {
         localStorage.setItem("token", response.data);
         toast.success(response.message);
-        navigate('/account');
+        navigate("/account");
       } else {
         throw new Error(response.message);
       }
     } catch (error) {
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
 
   useEffect(() => {
-    if (localStorage.getItem('token')){
-      navigate('/account');
+    if (localStorage.getItem("token")) {
+      navigate("/account");
     }
-    }, [])
-
-  
+  }, []);
 
   return (
     <div>
@@ -37,7 +43,7 @@ const Login = () => {
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
             <h1 className="display-4 fw-bold lh-1 text-body-emphasis mb-3">
-              Vertically centered hero sign-up form
+              Login to access your account
             </h1>
             <p className="col-lg-10 fs-4">
               Below is an example form built entirely with Bootstrap’s form
@@ -55,16 +61,7 @@ const Login = () => {
                 <Form.Item
                   name="email"
                   label="Email address"
-                  rules={[
-                    {
-                      type: "email",
-                      message: "Please enter a valid email address!",
-                    },
-                    {
-                      required: true,
-                      message: "Please input your email address!",
-                    },
-                  ]}
+                  rules={getAntdFormInputRules}
                 >
                   <Input placeholder="name@example.com" />
                 </Form.Item>
@@ -73,19 +70,21 @@ const Login = () => {
                 <Form.Item
                   name="password"
                   label="Password"
-                  rules={[
-                    { required: true, message: "Please input your password!" },
-                  ]}
+                  rules={getAntdFormInputRules}
                 >
                   <Input.Password placeholder="Password" />
                 </Form.Item>
               </div>
-              <button
-                className="w-100 btn btn-lg btn-primary"
-                htmlType="submit"
-              >
-                Login
-              </button>
+              <div className="d-flex justify-content-center ">
+                <Button
+                  type="primary"
+                  className="btn-lg"
+                  htmlType="submit"
+                  loading={buttonLoading}
+                >
+                {buttonLoading ? "loading" : "Login"}
+                </Button>
+              </div>
               <hr className="my-4" />
               <div className="text-center mx-auto">
                 <small className="text-body-secondary">

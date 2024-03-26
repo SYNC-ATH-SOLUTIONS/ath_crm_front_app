@@ -1,34 +1,41 @@
 import React, { useEffect } from "react";
-import { NavLink, useNavigate} from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { message, Form, Input, Button } from "antd";
 import { RegisterUser } from "../../apicalls/users";
 import toast from "react-hot-toast";
 import "./auth.css";
-
+import { useDispatch, useSelector } from "react-redux";
+import { setButtonLoading } from "../../redux/loadersSlice";
+import { getAntdFormInputRules } from "../../utils/helpers";
 
 const Register = () => {
+  const { buttonLoading } = useSelector((state) => state.loaders);
+  const dispatch = useDispatch();
+
   const navigate = useNavigate();
 
   const onFinish = async (values) => {
     try {
+      dispatch(setButtonLoading(true));
       const response = await RegisterUser(values);
-
+      dispatch(setButtonLoading(false));
       if (response.success) {
         toast.success(response.message);
-        navigate('/account');
+        navigate("/account");
       } else {
         throw new Error(response.message);
       }
     } catch (error) {
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
 
   useEffect(() => {
-    if (localStorage.getItem('token')){
-      navigate('/dashboard')
+    if (localStorage.getItem("token")) {
+      navigate("/dashboard");
     }
-    }, [])
+  }, []);
 
   return (
     <div>
@@ -36,7 +43,7 @@ const Register = () => {
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
             <h1 className="display-4 fw-bold lh-1 text-body-emphasis mb-3">
-              Vertically centered hero sign-up form
+              Create your ATH account
             </h1>
             <p className="col-lg-10 fs-4">
               Below is an example form built entirely with Bootstrap’s form
@@ -51,54 +58,65 @@ const Register = () => {
               className="p-4 p-md-5 border rounded-3 bg-body-tertiary"
               onFinish={onFinish}
             >
-              <Form.Item
-                name="firstName"
-                label="First Name"
-                rules={[{ required: true, message: "Please input your first name!" }]}
-              >
-                <Input placeholder="John" />
-              </Form.Item>
+              <div className="form-floating mb-3">
+                <Form.Item
+                  name="firstName"
+                  label="First Name"
+                  rules={getAntdFormInputRules}
+                >
+                  <Input placeholder="John" />
+                </Form.Item>
+              </div>
 
-              <Form.Item
-                name="lastName"
-                label="Last Name"
-                rules={[{ required: true, message: "Please input your last name!" }]}
-              >
-                <Input placeholder="Doe" />
-              </Form.Item>
+              <div className="form-floating mb-3">
+                <Form.Item
+                  name="lastName"
+                  label="Last Name"
+                  rules={getAntdFormInputRules}
+                >
+                  <Input placeholder="Doe" />
+                </Form.Item>
+              </div>
 
-              <Form.Item
-                name="company"
-                label="Company"
-                rules={[{ required: true, message: "Please input your company name!" }]}
-              >
-                <Input placeholder="brand name .CO" />
-              </Form.Item>
+              <div className="form-floating mb-3">
+                <Form.Item
+                  name="company"
+                  label="Company"
+                  rules={getAntdFormInputRules}
+                >
+                  <Input placeholder="brand name .CO" />
+                </Form.Item>
+              </div>
 
-              <Form.Item
-                name="email"
-                label="Email address"
-                rules={[
-                  { required: true, message: "Please input your email address!" },
-                  { type: "email", message: "Please enter a valid email address!" },
-                ]}
-              >
-                <Input placeholder="name@example.com" />
-              </Form.Item>
+              <div className="form-floating mb-3">
+                <Form.Item
+                  name="email"
+                  label="Email address"
+                  rules={getAntdFormInputRules}
+                >
+                  <Input placeholder="name@example.com" />
+                </Form.Item>
+              </div>
 
-              <Form.Item
-                name="password"
-                label="Password"
-                rules={[{ required: true, message: "Please input your password!" }]}
-              >
-                <Input.Password placeholder="Password" />
-              </Form.Item>
+              <div className="form-floating mb-3">
+                <Form.Item
+                  name="password"
+                  label="Password"
+                  rules={getAntdFormInputRules}
+                >
+                  <Input.Password placeholder="Password" />
+                </Form.Item>
+              </div>
 
-              <Form.Item>
-                <Button type="primary" htmlType="submit" className="w-100 btn-lg">
-                  Register
+              <div className="d-flex justify-content-center ">
+                <Button
+                  type="primary"
+                  className="btn-lg"
+                  loading={buttonLoading}
+                >
+                  {buttonLoading ? "loading" : "Register"}
                 </Button>
-              </Form.Item>
+              </div>
 
               <hr className="my-4" />
               <div className="text-center mx-auto">

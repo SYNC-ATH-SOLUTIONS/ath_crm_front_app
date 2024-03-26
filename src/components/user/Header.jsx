@@ -18,7 +18,7 @@ const Header = () => {
     try {
       const response = await GetLoggedInUser();
       if (response.success) {
-        dispatch(SetUser(response.data)); // Use the correct case here
+        dispatch(SetUser(response.data)); 
       } else {
         throw new Error(response.message);
       }
