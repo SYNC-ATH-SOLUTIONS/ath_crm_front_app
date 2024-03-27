@@ -1,23 +1,37 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { PlusOutlined } from "@ant-design/icons";
 import { Modal, Card } from "antd";
 import AccountCard from "../../components/user/AccountCard";
-import ProfileTab from "../../components/user/ProfileTab"; // Import ProfileTab component
+import ProfileTab from "../../components/user/ProfileTab";
 import { useSelector } from "react-redux";
-import UserProfile from "../../components/user/UserProfile"; // Import UserProfile component
+import UserProfile from "../../components/user/UserProfile";
+import ProjectForm from "../../components/user/ProjectForm";
+import toast from "react-hot-toast"; // Import toast
 
 const Account = () => {
   const { user } = useSelector((state) => state.users);
+
   const [modalVisible, setModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState("account");
+  const formRef = useRef(null); // Define formRef using useRef
 
   const showModal = () => {
     setModalVisible(true);
   };
-
   const handleOk = () => {
-    setModalVisible(false);
+    formRef.current
+      .validateFields()
+      .then((values) => {
+        formRef.current.submit(); // Submit the form
+        setModalVisible(false);
+        console.log("Form values:", values);
+        
+      })
+      .catch((errorInfo) => {
+        console.log("Validation failed:", errorInfo);
+      });
   };
+  
 
   const handleCancel = () => {
     setModalVisible(false);
@@ -25,6 +39,11 @@ const Account = () => {
 
   const handleTabChange = (key) => {
     setActiveTab(key);
+  };
+
+  const reloadData = () => {
+    // Define or import your reloadData function here
+    console.log("Reloading data...");
   };
 
   return (
@@ -58,14 +77,13 @@ const Account = () => {
                     <p>Create New Project</p>
                   </Card>
                 </div>
-                {/* Ant Design Modal */}
                 <Modal
-                  title="Ant Design Modal"
+                  title="Add Project"
                   visible={modalVisible}
                   onOk={handleOk}
                   onCancel={handleCancel}
                 >
-                  <p>Modal Content goes here.</p>
+                  <ProjectForm ref={formRef} reloadData={reloadData} />
                 </Modal>
               </>
             ) : (

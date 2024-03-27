@@ -1,5 +1,5 @@
 import React from "react";
-import { AndroidOutlined, AppleOutlined } from "@ant-design/icons";
+import {  FileProtectOutlined, UserOutlined } from "@ant-design/icons";
 import { Tabs } from "antd";
 
 const { TabPane } = Tabs;
@@ -14,7 +14,7 @@ const ProfileTab = ({ activeTab, onChange }) => {
       <TabPane
         tab={
           <span>
-            <AppleOutlined />
+          <FileProtectOutlined />
             Projects
           </span>
         }
@@ -23,7 +23,7 @@ const ProfileTab = ({ activeTab, onChange }) => {
       <TabPane
         tab={
           <span>
-            <AndroidOutlined />
+           <UserOutlined />
             Profile
           </span>
         }
