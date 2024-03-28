@@ -23,7 +23,7 @@ const Account = () => {
       .validateFields()
       .then((values) => {
         formRef.current.submit(); // Submit the form
-        setModalVisible(false);
+         setModalVisible(false);
         console.log("Form values:", values);
         
       })

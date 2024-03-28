@@ -1,68 +1,100 @@
-import React from "react";
-import { Button, Card, Col, Row } from "antd";
+import React, { useEffect } from "react";
+import { Button, Card, Col, Divider, Row } from "antd";
 import { useNavigate } from "react-router-dom";
-
+import { setLoading } from "../../redux/loadersSlice";
+import { getDateFormat } from "../../utils/helpers";
+import { useDispatch, useSelector } from "react-redux";
+import { GetProjectsByRole } from "../../apicalls/projects";
+import toast from "react-hot-toast";
+import { EyeOutlined } from "@ant-design/icons";
 
 const AccountCard = () => {
-
   const navigate = useNavigate();
+  const { user } = useSelector((state) => state.users);
+  const dispatch = useDispatch();
+  const [projects, setProjects] = React.useState([]);
 
-  const handleNav = () => {
-    navigate("/dashboard")
-  }
+  const getData = async () => {
+    try {
+      dispatch(setLoading(true));
+      const response = await GetProjectsByRole();
+      dispatch(setLoading(false));
+      if (response.success) {
+        setProjects(response.data);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
+  };
+
+  useEffect(() => {
+    getData();
+  }, []);
+
+  const handleNav = (projectId) => {
+    navigate(`/dashboard/project/${projectId}`);
+  };
+
   return (
     <>
-  
       <Row gutter={[16, 16]}>
-            
-
-            <Col span={12}>
-          <Card className="card" style={{ width: "100%" }} onClick={handleNav}>
-          <h5 className="card-title">Project 1</h5>
-            
+        {projects.map((project) => (
+          <Col span={12} key={project._id}>
+            <Card className="card" style={{ width: "100%" }}>
+              <h5 className="card-title">{project.name}</h5>
               <div className="card-body">
-               
-                <Row>
-            
-
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                Access Project
-                </Button>
-              </Col>
-            </Row>
+                <Row className="mb-3">
+                  <Col span={24}>
+                    <p className="mb-0">
+                      <strong>Created At:</strong>{" "}
+                      {getDateFormat(project.createdAt)}
+                    </p>
+                  </Col>
+                </Row>
+                <Row className="mb-3">
+                  <Col span={24}>
+                    <p className="mb-0">
+                      <strong>Owner:</strong>{" "}
+                      {project.owner.firstName} {project.owner.lastName}
+                    </p>
+                  </Col>
+                </Row>
+                <Row className="mb-3">
+                  <Col span={24}>
+                    <p className="mb-0">
+                      <strong>Status:</strong> {project.status}
+                    </p>
+                  </Col>
+                </Row>
+                <Divider />
+                <Row justify="end">
+                  <Col>
+                    <Button
+                      type="primary"
+                      size="small"
+                      onClick={() => handleNav(project._id)}
+                    >
+                      Access Project
+                    </Button>
+                  </Col>
+                </Row>
               </div>
-            
-          </Card>
+            </Card>
           </Col>
-     
-          <Col span={12}>
-          <Card className="card" style={{ width: "100%" }}>
-          <h5 className="card-title">Project 2</h5>
-          
-              <div className="card-body">
-               
-                <Row>
-            
+        ))}
+      </Row>
 
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                  Access Project
-                </Button>
-              </Col>
-            </Row>
-              </div>
-         
-          </Card>
-          </Col>
-         
-          </Row>
-            
-
-          
-    
-      </>
-
+      <div>
+        {projects.length === 0 && (
+          <div className="flex text-center">
+            <h1 className="text-primary text-xl">You have no projects yet</h1>
+          </div>
+        )}
+      </div>
+    </>
   );
 };
 

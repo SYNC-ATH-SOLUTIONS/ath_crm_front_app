@@ -47,7 +47,7 @@ const App = () => {
           <Route path="/reset/password" element={<ResetPassword />} />
 
           <Route
-            path="/dashboard"
+            path="/dashboard/project/:id"
             element={
               <ProtectedRoutes>
                 <Dashboard />
