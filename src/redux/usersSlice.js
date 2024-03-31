@@ -5,6 +5,7 @@ import { createSlice } from "@reduxjs/toolkit";
    initialState: {
     user: null,
     allUsers: [],
+    notifications: [],
    },
    reducers: {
     SetUser(state, action){

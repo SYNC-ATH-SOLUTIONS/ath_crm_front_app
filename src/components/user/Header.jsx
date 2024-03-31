@@ -1,24 +1,27 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { BellOutlined, LogoutOutlined } from "@ant-design/icons";
-import { Popconfirm, Button } from "antd";
+import { Popconfirm, Button, Badge, Avatar } from "antd";
 import "./usercomponents.css";
 import toast from "react-hot-toast";
 import { GetLoggedInUser } from "../../apicalls/users";
 import { useDispatch, useSelector } from "react-redux";
-import { SetUser } from "../../redux/usersSlice";
+import { SetNotifications, SetUser } from "../../redux/usersSlice";
+import { setLoading } from "../../redux/loadersSlice";
+import { GetAllNotifications } from "../../apicalls/notifications";
+import NotificationsModal from "../notification/NotificationsModal";
 
-const Header = () => {
+const Header = ({ showNotifications, setShowNotifications }) => {
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.users);
+  const { user, notifications } = useSelector((state) => state.users);
 
   const getUser = async () => {
     try {
       const response = await GetLoggedInUser();
       if (response.success) {
-        dispatch(SetUser(response.data)); 
+        dispatch(SetUser(response.data));
       } else {
         throw new Error(response.message);
       }
@@ -26,6 +29,22 @@ const Header = () => {
       toast.error(error.message);
       localStorage.removeItem("token");
       navigate("/login");
+    }
+  };
+
+  const getNotifications = async () => {
+    try {
+      dispatch(setLoading(true));
+      const response = await GetAllNotifications();
+      dispatch(setLoading(false));
+      if (response.success) {
+        dispatch(SetNotifications(response.data));
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
     }
   };
 
@@ -37,22 +56,27 @@ const Header = () => {
     }
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      getNotifications();
+    }
+  }, [user]);
+
   const location = useLocation();
   const isAccountPage = location.pathname.includes("/account"); // Check if the current page is the Account page
 
-  const openNotification = (e) => {
-    console.log(e);
-    toast.success("Click on Notification");
+  const openNotification = () => {
+    setShowNotifications(true);
+    // toast.success("Click on Notification");
   };
 
-  const confirm = (e) => {
-    console.log(e);
+  const confirm = () => {
     toast.success("Log out successfully");
+    localStorage.removeItem("token");
+    navigate("/login");
   };
 
-  const cancel = (e) => {
-    console.log(e);
-  };
+  const cancel = () => {};
 
   return (
     <div className="conatiner">
@@ -69,36 +93,43 @@ const Header = () => {
 
         {/* Off-canvas button for smaller screens */}
         <ul className="navbar-nav flex-row d-md-none">
-        
           <li
             className="nav-item text-nowrap mx-4"
             style={{ display: "inline-flex" }}
           >
             <button
-              className="nav-link px-2  btn-sm btn btn-light text-white position-relative"
+              className="nav-link  btn-sm btn btn-light text-white position-relative"
               type="button"
               data-bs-toggle="offcanvas"
               data-bs-target="#notificationMenu"
               aria-controls="notificationMenu"
               aria-expanded="false"
               aria-label="Toggle notifications"
-              onClick={openNotification}
-            >
-              <span className="btn-sm btn btn-light">
-                {user?.firstName}
-                <BellOutlined className="text-dark" />
-              </span>
-              <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
-                10
-              </span>
-            </button>
+            ></button>
+
+            <Button className="btn-sm px-2 mt-2 btn btn-light">
+              {user?.firstName}
+              <Badge
+                count={
+                  notifications.filter((notification) => !notification.read)
+                    .length
+                }
+                className="cursor-pointer"
+                onClick={openNotification}
+              >
+                <Avatar
+                  shape="circle"
+                  size="small"
+                  icon={<BellOutlined className="text-dark" />}
+                  onClick={() => {
+                    setShowNotifications(true);
+                  }}
+                />
+              </Badge>
+            </Button>
             <Popconfirm
               title="Log out?"
-              onConfirm={() => {
-                confirm();
-                localStorage.removeItem("token");
-                navigate("/login");
-              }}
+              onConfirm={confirm}
               onCancel={cancel}
               okText="Yes"
               cancelText="No"
@@ -128,7 +159,6 @@ const Header = () => {
               </button>
             </li>
           )}
-
         </ul>
 
         {/* Notification icon with pill badge on larger screens */}
@@ -145,23 +175,31 @@ const Header = () => {
               aria-controls="notificationMenu"
               aria-expanded="false"
               aria-label="Toggle notifications"
-              onClick={openNotification}
-            >
-              <span className="btn-sm btn btn-light">
-                {user?.firstName}
-                <BellOutlined className="text-dark" />
-              </span>
-              <span className="position-absolute top-50 start-100 translate-middle badge rounded-pill bg-danger">
-                10
-              </span>
-            </button>
+            ></button>
+
+<Button className="btn-sm px-2 mt-2 btn btn-light">
+              {user?.firstName}
+              <Badge
+                count={
+                  notifications.filter((notification) => !notification.read)
+                    .length
+                }
+                className="cursor-pointer"
+                onClick={openNotification}
+              >
+                <Avatar
+                  shape="circle"
+                  size="small"
+                  icon={<BellOutlined className="text-dark" />}
+                  onClick={() => {
+                    setShowNotifications(true);
+                  }}
+                />
+              </Badge>
+            </Button>
             <Popconfirm
               title="Log out?"
-              onConfirm={() => {
-                confirm();
-                localStorage.removeItem("token");
-                navigate("/login");
-              }}
+              onConfirm={confirm}
               onCancel={cancel}
               okText="Yes"
               cancelText="No"
@@ -177,6 +215,16 @@ const Header = () => {
           </li>
         </ul>
       </header>
+
+      <>
+        {showNotifications && (
+          <NotificationsModal
+            showNotifications={showNotifications}
+            setShowNotifications={setShowNotifications}
+            reloadNotifications={getNotifications}
+          />
+        )}
+      </>
     </div>
   );
 };

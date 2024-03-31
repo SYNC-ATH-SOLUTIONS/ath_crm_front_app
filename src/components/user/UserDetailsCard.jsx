@@ -42,7 +42,7 @@ const UserDetailsCard = ({ project, currentUserRole }) => {
           </Col>
           <Col span={12}>
             <div className="d-flex align-items-center">
-              <span className="fw-bold me-2">Project Owner:</span>
+              <span className="fw-bold me-2">Created by:</span>
               <span>
                 {project?.owner?.firstName} {project?.owner?.lastName}
               </span>

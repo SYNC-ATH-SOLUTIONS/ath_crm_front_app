@@ -57,7 +57,7 @@ const AccountCard = () => {
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
-                      <strong>Owner:</strong> {project.owner.firstName}{" "}
+                      <strong>Project Owner:</strong> {project.owner.firstName}{" "}
                       {project.owner.lastName}
                     </p>
                   </Col>
