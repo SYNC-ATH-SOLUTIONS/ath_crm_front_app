@@ -3,9 +3,10 @@ import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 const Task = () => {
+  const { projectId } = useParams();
   const [showModal, setShowModal] = useState(false);
 
   const handleShowModal = () => setShowModal(true);
@@ -42,7 +43,7 @@ const Task = () => {
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to="/task/detail">
+          <NavLink to={`/task/detail/${projectId}`}> 
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
@@ -65,7 +66,7 @@ const Task = () => {
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-            <Sidebar />
+          <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">

@@ -26,10 +26,10 @@ import Ticket from "./pages/admin/Ticket";
 import TicketDetails from "./pages/admin/TicketDetails";
 import { useSelector } from "react-redux";
 import Spinner from "./components/spinner/Spinner";
-
+import Setting from "./pages/admin/Setting";
 
 const App = () => {
-  const {loading} = useSelector((state) => state.loaders);
+  const { loading } = useSelector((state) => state.loaders);
 
   useEffect(() => {
     require("bootstrap/dist/js/bootstrap.bundle.min.js");
@@ -37,7 +37,6 @@ const App = () => {
   return (
     <Router>
       <>
-    
         <Toaster position="top-right" />
         <Routes>
           <Route path="/" element={<Home />} />
@@ -47,7 +46,7 @@ const App = () => {
           <Route path="/reset/password" element={<ResetPassword />} />
 
           <Route
-            path="/dashboard/project/:id"
+            path="/dashboard/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Dashboard />
@@ -55,7 +54,7 @@ const App = () => {
             }
           />
           <Route
-            path="/contact"
+            path="/contact/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Contact />
@@ -63,7 +62,7 @@ const App = () => {
             }
           />
           <Route
-            path="/call"
+            path="/call/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Call />
@@ -71,7 +70,7 @@ const App = () => {
             }
           />
           <Route
-            path="/task"
+            path="/task/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Task />
@@ -89,7 +88,7 @@ const App = () => {
           />
 
           <Route
-            path="/deal"
+            path="/deal/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Deal />
@@ -98,7 +97,7 @@ const App = () => {
           />
 
           <Route
-            path="/ticket"
+            path="/ticket/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Ticket />
@@ -107,7 +106,7 @@ const App = () => {
           />
 
           <Route
-            path="/product"
+            path="/product/project/:projectId"
             element={
               <ProtectedRoutes>
                 <Product />
@@ -115,7 +114,7 @@ const App = () => {
             }
           />
           <Route
-            path="/deal/detail"
+            path="/deal/detail/:projectId"
             element={
               <ProtectedRoutes>
                 <DealsDetails />
@@ -123,7 +122,7 @@ const App = () => {
             }
           />
           <Route
-            path="/contact/detail"
+            path="/contact/detail/:projectId"
             element={
               <ProtectedRoutes>
                 <ContactDetails />
@@ -132,7 +131,7 @@ const App = () => {
           />
 
           <Route
-            path="/call/detail"
+            path="/call/detail/:projectId"
             element={
               <ProtectedRoutes>
                 <CallDetails />
@@ -141,7 +140,7 @@ const App = () => {
           />
 
           <Route
-            path="/task/detail"
+            path="/task/detail/:projectId"
             element={
               <ProtectedRoutes>
                 <TaskDetails />
@@ -150,7 +149,7 @@ const App = () => {
           />
 
           <Route
-            path="/ticket/detail"
+            path="/ticket/detail/:projectId"
             element={
               <ProtectedRoutes>
                 <TicketDetails />
@@ -159,15 +158,24 @@ const App = () => {
           />
 
           <Route
-            path="/product/detail"
+            path="/product/detail/:projectId"
             element={
               <ProtectedRoutes>
                 <ProductDetails />
               </ProtectedRoutes>
             }
           />
+
+          <Route
+            path="/setting/project/:projectId"
+            element={
+              <ProtectedRoutes>
+                <Setting />
+              </ProtectedRoutes>
+            }
+          />
         </Routes>
-        {loading && <Spinner /> }
+        {loading && <Spinner />}
         {/* <Footer /> */}
       </>
     </Router>

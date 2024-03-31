@@ -4,12 +4,15 @@ import { Table as AntTable, Button, Space } from "antd";
 import {
   PlusOutlined,
   UserAddOutlined,
-  EyeOutlined,
+  EyeOutlined, 
   PhoneOutlined,
 } from "@ant-design/icons";
 import AddCallModal from "../../components/addcall/AddCallModal";
 import { NavLink } from "react-router-dom";
+import { useParams } from "react-router-dom";
+
 const Call = () => {
+  const { projectId } = useParams();
   const [showModal, setShowModal] = useState(false);
 
   const handleShowModal = () => setShowModal(true);
@@ -163,7 +166,7 @@ const Call = () => {
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
           <Button type="primary" icon={<PhoneOutlined />} />
-          <NavLink to="/call/detail">
+          <NavLink to={`/call/detail/${projectId}`}> 
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
@@ -187,7 +190,7 @@ const Call = () => {
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-            <Sidebar />
+          <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">

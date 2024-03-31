@@ -6,11 +6,12 @@ import {
   EyeOutlined,
 } from "@ant-design/icons";
 import AddProductModal from "../../components/addproduct/AddProductModal.jsx";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 const { Meta } = Card;
 
 const Product = () => {
+  const { projectId } = useParams();
   const [showModal, setShowModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6; // Number of items per page
@@ -35,7 +36,7 @@ const Product = () => {
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-            <Sidebar />
+          <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
           <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">

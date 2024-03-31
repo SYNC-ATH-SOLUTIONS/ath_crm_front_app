@@ -1,12 +1,13 @@
 import React, { useEffect } from "react";
 import { Popconfirm, Button } from "antd";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { GetLoggedInUser } from "../../apicalls/users";
 import { useDispatch, useSelector } from "react-redux";
 import { SetUser } from "../../redux/usersSlice";
 import { TagsOutlined, ThunderboltOutlined } from "@ant-design/icons";
 const Sidebar = () => {
+  const { projectId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users);
@@ -67,7 +68,7 @@ const Sidebar = () => {
             data-bs-dismiss="offcanvas"
             data-bs-target="#sidebarMenu"
             aria-label="Close"
-          />
+          /> 
         </div>
         <div className="offcanvas-body d-md-flex flex-column p-0 pt-lg-3 overflow-y-auto">
           <ul className="nav flex-column">
@@ -75,7 +76,7 @@ const Sidebar = () => {
               <NavLink
                 className="nav-link d-flex align-items-center gap-2 active"
                 aria-current="page"
-                to="/dashboard"
+                to={`/dashboard/project/${projectId}`}
               >
                 <i className="bi bi-house-fill"></i>
                 Dashboard
@@ -84,7 +85,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to="/contact"
+                to={`/contact/project/${projectId}`}
               >
                 <i className="bi bi-person-lines-fill"></i>
                 Contacts
@@ -93,7 +94,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to="/call"
+                to={`/call/project/${projectId}`}
               >
                 <i className="bi bi-telephone"></i>
                 Calls
@@ -102,7 +103,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to="/deal"
+                to={`/deal/project/${projectId}`}
               >
                 <ThunderboltOutlined />
                 Deals
@@ -111,7 +112,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to="/task"
+                to={`/task/project/${projectId}`}
               >
                 <i className="bi bi-list-task"></i>
                 Tasks
@@ -121,7 +122,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to="/ticket"
+                to={`/ticket/project/${projectId}`}
               >
                 <TagsOutlined />
                 Tickets
@@ -130,7 +131,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to="/product"
+                to={`/product/project/${projectId}`}
               >
                 <i className="bi bi-boxes"></i>
                 Products
@@ -236,7 +237,7 @@ const Sidebar = () => {
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                to=""
+                to={`/setting/project/${projectId}`}
               >
                 <i className="bi bi-gear-wide-connected"></i>
                 Settings

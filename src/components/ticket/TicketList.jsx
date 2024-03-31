@@ -1,11 +1,12 @@
 import React from 'react';
 import { Table as AntTable, Space, Tag, Button } from 'antd';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useParams } from 'react-router-dom';
 import { EyeOutlined, UserAddOutlined, FacebookOutlined, InstagramOutlined, TikTokOutlined, GlobalOutlined, WhatsAppOutlined, TwitterOutlined } from '@ant-design/icons';
 
 const { Column } = AntTable;
 
 const TicketList = ({ tickets }) => {
+  const { projectId } = useParams();
   const rowSelection = {
     onChange: (selectedRowKeys, selectedRows) => {
       console.log(
@@ -78,7 +79,7 @@ const TicketList = ({ tickets }) => {
         render={(text, record) => (
           <Space size="middle">
             <Button type="primary" icon={<UserAddOutlined />} />
-            <NavLink to='/ticket/detail'>
+            <NavLink to={`/ticket/detail/${projectId}`}> 
               <Button type="danger" icon={<EyeOutlined />} />
             </NavLink>
           </Space>

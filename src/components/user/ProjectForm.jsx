@@ -6,7 +6,7 @@ import { setLoading } from "../../redux/loadersSlice";
 import { CreateProject } from "../../apicalls/projects";
 import toast from "react-hot-toast";
 
-const ProjectForm = React.forwardRef(({ reloadData }, ref) => {
+const ProjectForm = React.forwardRef(({ reloadData, project }, ref) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users);
   const [form] = Form.useForm();
