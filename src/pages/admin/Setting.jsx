@@ -22,7 +22,7 @@ const Setting = () => {
       try {
         dispatch(setLoading(true));
         const response = await GetProjectById(projectId);
-        console.log('Response:', response); // Log the response object
+        // console.log('Response:', response); 
         if (response.success && response.data && response.data.members) {
           setProject(response.data);
         } else {

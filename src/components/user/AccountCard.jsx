@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Button, Card, Col, Divider, Row } from "antd";
+import { Badge, Button, Card, Col, Divider, Row } from "antd";
 import { useNavigate } from "react-router-dom";
 import { setLoading } from "../../redux/loadersSlice";
 import { getDateFormat } from "../../utils/helpers";
@@ -57,15 +57,22 @@ const AccountCard = () => {
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
-                      <strong>Owner:</strong>{" "}
-                      {project.owner.firstName} {project.owner.lastName}
+                      <strong>Owner:</strong> {project.owner.firstName}{" "}
+                      {project.owner.lastName}
                     </p>
                   </Col>
                 </Row>
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
-                      <strong>Status:</strong> {project.status}
+                      <strong>Status:</strong>{" "}
+                      <Badge
+                        style={{
+                          backgroundColor: "#52c41a",
+                        }}
+                        className="site-badge-count-109"
+                        count={project?.status} // Pass the status as the count prop
+                      />
                     </p>
                   </Col>
                 </Row>
