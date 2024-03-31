@@ -28,7 +28,7 @@ const MembersList = ({ project, reloadData }) => {
   const dispatch = useDispatch();
   const handleShowModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
-  const params = useParams();
+  const { projectId } = useParams();
   const isOwner = project && project.owner && project.owner._id === user._id;
 
   // Function to delete a member
@@ -53,28 +53,31 @@ const MembersList = ({ project, reloadData }) => {
   };
 
   // Effect hook to fetch project data
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        dispatch(setLoading(true));
-        const response = await GetProjectById(params.id);
-        if (response.success) {
-          const currentUser = response.data.members.find(
-            (member) => member.user._id === user._id
-          );
-          setCurrentUserRole(currentUser.role);
-        } else {
-          throw new Error(response.message);
-        }
-        dispatch(setLoading(false));
-      } catch (error) {
-        dispatch(setLoading(false));
-        toast.error(error.message);
+// Fetch project data using projectId
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      dispatch(setLoading(true));
+      const response = await GetProjectById(projectId); // Use projectId directly
+      if (response.success) {
+        const currentUser = response.data.members.find(
+          (member) => member.user._id === user._id
+        );
+        setCurrentUserRole(currentUser.role);
+      } else {
+        throw new Error(response.message);
       }
-    };
+      dispatch(setLoading(false));
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
+  };
 
-    fetchData();
-  }, []);
+  fetchData();
+}, [dispatch, user]);
+
+
 
   // Define table columns
   const columns = [

@@ -3,6 +3,7 @@ import { Card, Row, Col } from 'antd';
 import { getDateFormat } from '../../utils/helpers';
 
 const UserDetailsCard = ({ project, currentUserRole}) => {
+  console.log("Project object:", project);
   return (
     <Card>
       <div>
