@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Table as AntTable, Button, Space, Modal, Select, Row, Col } from "antd";
+import {
+  Table as AntTable,
+  Button,
+  Space,
+  Modal,
+  Select,
+  Row,
+  Col,
+} from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
 import { NavLink, useParams } from "react-router-dom";
@@ -14,15 +22,11 @@ import { GetProjectById } from "../../apicalls/projects";
 const { Option } = Select;
 
 const Task = ({ task }) => {
-
-
-
   const [filters, setFilters] = useState({
     status: "all",
     assignedTo: "all",
     assignedBy: "all",
   });
-
 
   const { projectId } = useParams();
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
@@ -35,72 +39,70 @@ const Task = ({ task }) => {
   console.log("Project prop:", project);
   console.log("Project members:", project?.members);
 
-  const isEmployee =
-    project &&
-    project.members &&
-    project.members.find(
-      (member) =>
-        member.role.toLowerCase() === "employee" && member.user._id === user._id
-    );
+  // const isEmployee =
+  // project &&
+  // project.members &&
+  // project.members.find(
+  //   (member) =>
+  //     member.role.toLowerCase() === "employee" && member.user._id === user._id
+  // );
 
-    useEffect(() => {
-      const fetchData = async () => {
-          try {
-              dispatch(setLoading(true));
-              const projectResponse = await GetProjectById(projectId);
-              if (projectResponse.success) {
-                  setProject(projectResponse.data);
-              } else {
-                  throw new Error(projectResponse.message);
-              }
-              dispatch(setLoading(false));
-          } catch (error) {
-              dispatch(setLoading(false));
-              toast.error(error.message);
-          }
-      };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
 
-      fetchData();
+    fetchData();
   }, [dispatch, projectId]);
 
   useEffect(() => {
     if (project) {
-        getTasks();
+      getTasks();
     }
-}, [project, filters]); 
+  }, [project, filters]);
 
-const getTasks = async () => {
-  try {
+  const getTasks = async () => {
+    try {
       dispatch(setLoading(true));
       const response = await GetAllTasks({
-          project: project?._id,
-          ...filters,
+        project: project?._id,
+        ...filters,
       });
       dispatch(setLoading(false));
       if (response.success) {
-          setTasks(response.data);
+        setTasks(response.data);
       } else {
-          throw new Error(response.message);
+        throw new Error(response.message);
       }
-  } catch (error) {
+    } catch (error) {
       dispatch(setLoading(false));
       toast.error(error.message);
-  }
-};
-  
-  
-const handleAddTask = () => {
-  setShowAddTaskModal(true);
-};
- 
+    }
+  };
+
+  const handleAddTask = () => {
+    setShowAddTaskModal(true);
+  };
 
   const columns = [
-    { 
-      title: "Task Name", 
-      dataIndex: "taskName", 
-      render: (text, record) => record.taskName
+    {
+      title: "Task Name",
+      dataIndex: "taskName",
+      render: (text, record) => record.taskName,
     },
-    
+
     {
       title: "Assigned To",
       dataIndex: "assignedTo",
@@ -137,12 +139,10 @@ const handleAddTask = () => {
       ),
     },
   ];
-  
 
-
-  if (isEmployee) {
-    columns.pop();
-  }
+  // if (isEmployee) {
+  //   columns.pop();
+  // }
 
   const rowSelection = {
     type: "checkbox",
@@ -169,16 +169,15 @@ const handleAddTask = () => {
           <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
             <h1 className="h2">Task Module</h1>
             <div className="btn-toolbar mb-2 mb-md-0">
-              {!isEmployee && (
-                <Button
-                  type="primary"
-                  className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleAddTask}
-                >
-                  <PlusOutlined />
-                  Add Task
-                </Button>
-              )}
+              <Button
+                type="primary"
+                className="d-flex align-items-center gap-1 me-3"
+                onClick={handleAddTask}
+              >
+                <PlusOutlined />
+                Add Task
+              </Button>
+
               <Button
                 type="default"
                 className="dropdown-toggle d-flex align-items-center gap-1 me-3"
@@ -205,8 +204,8 @@ const handleAddTask = () => {
           </div>
 
           <AddTaskModal
-         showModal={showAddTaskModal}
-         handleClose={() => setShowAddTaskModal(false)}
+            showModal={showAddTaskModal}
+            handleClose={() => setShowAddTaskModal(false)}
             project={project}
             reloadData={getTasks}
             // task={task}
@@ -232,73 +231,69 @@ const handleAddTask = () => {
               </Button>,
             ]}
           >
-
             <Row>
               <Col span={12}>
-              <div>
-              <span>Status</span>
-              <Select
-                defaultValue="all"
-                style={{ width: 120 }}
-                onChange={(value) =>
-                  setFilters({ ...filters, status: value })
-                }
-              >
-                <Option value="all">All</Option>
-                <Option value="pending">Pending</Option>
-                <Option value="inprogress">In Progress</Option>
-                <Option value="completed">Completed</Option>
-              </Select>
-            </div>
-              </Col >
+                <div>
+                  <span>Status</span>
+                  <Select
+                    defaultValue="all"
+                    style={{ width: 120 }}
+                    onChange={(value) =>
+                      setFilters({ ...filters, status: value })
+                    }
+                  >
+                    <Option value="all">All</Option>
+                    <Option value="pending">Pending</Option>
+                    <Option value="inprogress">In Progress</Option>
+                    <Option value="completed">Completed</Option>
+                  </Select>
+                </div>
+              </Col>
               <Col span={12}>
-            <div>
-              <span>Assigned By</span>
-              <Select
-                defaultValue="all"
-                style={{ width: 120 }}
-                onChange={(value) =>
-                  setFilters({ ...filters, assignedBy: value })
-                }
-              >
-                <Option value="all">All</Option>
-                {project?.members
-                  ?.filter(
-                    (m) => m.role === "admin" || m.role === "owner"
-                  )
-                  .map((m) => (
-                    <Option key={m.user._id} value={m.user._id}>
-                      {m.user.firstName + " " + m.user.lastName}
-                    </Option>
-                  ))}
-              </Select>
-            </div>
-            </Col >
-
+                <div>
+                  <span>Assigned By</span>
+                  <Select
+                    defaultValue="all"
+                    style={{ width: 120 }}
+                    onChange={(value) =>
+                      setFilters({ ...filters, assignedBy: value })
+                    }
+                  >
+                    <Option value="all">All</Option>
+                    {project?.members
+                      ?.filter((m) => m.role === "admin" || m.role === "owner")
+                      .map((m) => (
+                        <Option key={m.user._id} value={m.user._id}>
+                          {m.user.firstName + " " + m.user.lastName}
+                        </Option>
+                      ))}
+                  </Select>
+                </div>
+              </Col>
             </Row>
-          
+
             <Row>
-            <Col span={12}>
-            <div className="mt-3">
-              <span>Assigned To</span>
-              <Select
-                defaultValue="all"
-                style={{ width: 120 }}
-                onChange={(value) =>
-                  setFilters({ ...filters, assignedTo: value })
-                }
-              >
-                <Option value="all">All</Option>
-                {project?.members
-                  ?.filter((m) => m.role === "employee")
-                  .map((m) => (
-                    <Option key={m.user._id} value={m.user._id}>
-                      {m.user.firstName + " " + m.user.lastName}
-                    </Option>
-                  ))}
-              </Select>
-            </div>
-            </Col >
+              <Col span={12}>
+                <div className="mt-3">
+                  <span>Assigned To</span>
+                  <Select
+                    defaultValue="all"
+                    style={{ width: 120 }}
+                    onChange={(value) =>
+                      setFilters({ ...filters, assignedTo: value })
+                    }
+                  >
+                    <Option value="all">All</Option>
+                    {project?.members
+                      ?.filter((m) => m.role === "employee")
+                      .map((m) => (
+                        <Option key={m.user._id} value={m.user._id}>
+                          {m.user.firstName + " " + m.user.lastName}
+                        </Option>
+                      ))}
+                  </Select>
+                </div>
+              </Col>
             </Row>
           </Modal>
         </main>

@@ -33,6 +33,7 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
   const [images, setImages] = useState([]);
   const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
+  const [assignedToId, setAssignedToId] = useState(null);
 
   useEffect(() => {
     if (task) {
@@ -61,13 +62,14 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
     fetchData();
   }, [dispatch, projectId]);
 
-  const validateEmail = () => {
-    if (project && project.members) {
-      const employeesInProject = project.members.filter(
-        (member) => member.role.toLowerCase() === "employee"
-      );
-      return employeesInProject.some(
-        (employee) => employee.user.email === email
+  const validateAssignedTo = () => {
+    if (projectMembers && assignedToId) {
+      return projectMembers.some(
+        (member) =>
+          member.user._id === assignedToId &&
+          (member.role === "owner" ||
+            member.role === "Admin" ||
+            member.role === "Employee")
       );
     }
     return false;
@@ -127,45 +129,40 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
   const onFinish = async (values) => {
     console.log("Form values:", values);
     try {
-      const { taskName, description } = values;
+      const { taskName, description, assignedTo } = values;
 
       if (!taskName) {
         throw new Error("Task name is required");
       }
 
-      if (project && project.members) {
-        const assignedToMember = project.members.find(
-          (member) => member.user.email === email
-        );
-        const assignedToUserId = assignedToMember.user._id;
+      if (!validateAssignedTo()) {
+        throw new Error("Invalid email or not a project member");
+      }
 
-        dispatch(setLoading(true));
+      dispatch(setLoading(true));
 
-        const response = await CreateTask({
-          taskName,
-          description,
-          project: project._id,
-          assignedTo: assignedToUserId,
-          assignedBy: user._id,
+      const response = await CreateTask({
+        taskName,
+        description,
+        project: project._id,
+        assignedTo,
+        assignedBy: user._id,
+      });
+
+      if (response.success) {
+        AddNotification({
+          title: `You have been assigned a new task in ${project.name}`,
+          user: assignedTo,
+          onClick: `/task/detail/${projectId}`,
+          description: description,
         });
 
-        if (response.success) {
-          AddNotification({
-            title: `You have been assigned a new task in ${project.name}`,
-            user: assignedToUserId,
-            onClick: `/task/detail/${projectId}`,
-            description: description,
-          });
+        reloadData();
+        toast.success(response.message);
 
-          reloadData();
-          toast.success(response.message);
-
-          handleClose();
-        } else {
-          toast.error(response.message);
-        }
+        handleClose();
       } else {
-        throw new Error("Project or project members not available");
+        toast.error(response.message);
       }
 
       dispatch(setLoading(false));
@@ -213,22 +210,27 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
                 label="Assign To"
                 name="assignedTo"
                 rules={[
-                  { required: true, message: "Please enter email!" },
+                  { required: true, message: "Please select a user!" },
                   {
                     validator: (_, value) =>
-                      validateEmail()
+                      validateAssignedTo()
                         ? Promise.resolve()
                         : Promise.reject(
-                            "Invalid email or not a project member"
+                            "Invalid user or not a project member with owner, admin, or employee role"
                           ),
                   },
                 ]}
               >
-                <Input
+                <Select
                   placeholder="Assign to"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                  onChange={(value) => setAssignedToId(value)} // Set the _id of the selected user
+                >
+                  {projectMembers?.map((member) => (
+                    <Option key={member.user._id} value={member.user._id}>
+                      {`${member.user.firstName} ${member.user.lastName}`}
+                    </Option>
+                  ))}
+                </Select>
               </Form.Item>
             </Col>
           </Row>
@@ -240,18 +242,16 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
                 name="status"
                 className="form-col"
               >
-                <Space wrap>
-                  <Select
-                    style={{ width: "170px" }}
-                    placeholder="Select a task status"
-                  >
-                    <Option value="Pending">Pending</Option>
-                    <Option value="Following up">Following up</Option>
-                    <Option value="In progress">In progress</Option>
-                    <Option value="Ticket Created">Task Cancelled</Option>
-                    <Option value="Closed Ticket">Task Completed</Option>
-                  </Select>
-                </Space>
+                <Select
+                  style={{ width: "170px" }}
+                  placeholder="Select a task status"
+                >
+                  <Option value="Pending">Pending</Option>
+                  <Option value="Following up">Following up</Option>
+                  <Option value="In progress">In progress</Option>
+                  <Option value="Ticket Created">Task Cancelled</Option>
+                  <Option value="Closed Ticket">Task Completed</Option>
+                </Select>
               </Form.Item>
             </Col>
             <Col span={12}>
