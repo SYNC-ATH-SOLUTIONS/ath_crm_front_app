@@ -1,57 +1,151 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Table as AntTable, Button, Space } from "antd";
+import { Table as AntTable, Button, Space, Modal, Select, Row, Col } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
 import { NavLink, useParams } from "react-router-dom";
+import { setLoading } from "../../redux/loadersSlice";
+import toast from "react-hot-toast";
+import { useDispatch, useSelector } from "react-redux";
+import { GetAllTasks } from "../../apicalls/task";
+import { getDateFormat } from "../../utils/helpers";
+import { GetProjectById } from "../../apicalls/projects";
 
-const Task = () => {
+const { Option } = Select;
+
+const Task = ({ task }) => {
+
+
+
+  const [filters, setFilters] = useState({
+    status: "all",
+    assignedTo: "all",
+    assignedBy: "all",
+  });
+
+
   const { projectId } = useParams();
-  const [showModal, setShowModal] = useState(false);
+  const [showAddTaskModal, setShowAddTaskModal] = useState(false);
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const { user } = useSelector((state) => state.users) || {};
+  const [tasks, setTasks] = useState([]);
+  const dispatch = useDispatch();
+  const [project, setProject] = useState(null);
+  const [currentUserRole, setCurrentUserRole] = useState("");
+  console.log("Project prop:", project);
+  console.log("Project members:", project?.members);
 
-  const handleShowModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
+  const isEmployee =
+    project &&
+    project.members &&
+    project.members.find(
+      (member) =>
+        member.role.toLowerCase() === "employee" && member.user._id === user._id
+    );
 
-  const tableData = [
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-    ["1,001", "John", "Doe", "Web", "Admin", "LAG", "NG"],
-  ];
+    useEffect(() => {
+      const fetchData = async () => {
+          try {
+              dispatch(setLoading(true));
+              const projectResponse = await GetProjectById(projectId);
+              if (projectResponse.success) {
+                  setProject(projectResponse.data);
+              } else {
+                  throw new Error(projectResponse.message);
+              }
+              dispatch(setLoading(false));
+          } catch (error) {
+              dispatch(setLoading(false));
+              toast.error(error.message);
+          }
+      };
+
+      fetchData();
+  }, [dispatch, projectId]);
+
+  useEffect(() => {
+    if (project) {
+        getTasks();
+    }
+}, [project, filters]); 
+
+const getTasks = async () => {
+  try {
+      dispatch(setLoading(true));
+      const response = await GetAllTasks({
+          project: project?._id,
+          ...filters,
+      });
+      dispatch(setLoading(false));
+      if (response.success) {
+          setTasks(response.data);
+      } else {
+          throw new Error(response.message);
+      }
+  } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+  }
+};
+  
+  
+const handleAddTask = () => {
+  setShowAddTaskModal(true);
+};
+ 
 
   const columns = [
-    { title: "#", dataIndex: "0" },
-    { title: "First Name", dataIndex: "1" },
-    { title: "Last Name", dataIndex: "2" },
-    { title: "Source", dataIndex: "3" },
-    { title: "Owner", dataIndex: "4" },
-    { title: "State", dataIndex: "5" },
-    { title: "Country", dataIndex: "6" },
+    { 
+      title: "Task Name", 
+      dataIndex: "taskName", 
+      render: (text, record) => record.taskName
+    },
+    
+    {
+      title: "Assigned To",
+      dataIndex: "assignedTo",
+      render: (text, record) =>
+        record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
+    },
+    {
+      title: "Assigned By",
+      dataIndex: "assignedBy",
+      render: (text, record) =>
+        record?.assignedBy?.firstName + " " + record?.assignedBy?.lastName,
+    },
+    {
+      title: "Assigned On",
+      dataIndex: "createdAt",
+      render: (text, record) => getDateFormat(text),
+    },
+
+    {
+      title: "Task Status",
+      dataIndex: "status",
+      render: (text, record) => record.status,
+    },
     {
       title: "Action",
       key: "action",
       render: () => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to={`/task/detail/${projectId}`}> 
+          <NavLink to={`/task/detail/${projectId}`}>
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
       ),
     },
   ];
+  
+
+
+  if (isEmployee) {
+    columns.pop();
+  }
 
   const rowSelection = {
+    type: "checkbox",
     onChange: (selectedRowKeys, selectedRows) => {
       console.log(
         `selectedRowKeys: ${selectedRowKeys}`,
@@ -61,65 +155,155 @@ const Task = () => {
     },
   };
 
+  useEffect(() => {
+    getTasks();
+  }, [filters]);
+
   return (
-    <>
-      <div className="container-fluid">
-        <div className="row">
-          <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
+    <div className="container-fluid">
+      <div className="row">
+        <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
           <Sidebar projectId={projectId} />
-          </div>
-          <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-            <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-              <h1 className="h2">Task Module</h1>
-              <div className="btn-toolbar mb-2 mb-md-0">
+        </div>
+        <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+          <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 className="h2">Task Module</h1>
+            <div className="btn-toolbar mb-2 mb-md-0">
+              {!isEmployee && (
                 <Button
                   type="primary"
                   className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleShowModal}
+                  onClick={handleAddTask}
                 >
                   <PlusOutlined />
                   Add Task
                 </Button>
-                <Button
-                  type="default"
-                  className="dropdown-toggle d-flex align-items-center gap-1 me-3"
-                >
-                  <i className="bi bi-person-lines-fill"></i>
-                  All Contacts
-                </Button>
-                <div className="btn-group me-2">
-                  <Button type="default">Import</Button>
-                  <Button type="default">Export</Button>
-                </div>
-                <Button
-                  type="default"
-                  className="dropdown-toggle d-flex align-items-center gap-1"
-                >
-                  <i className="bi bi-calendar3"></i>
-                  This week
-                </Button>
+              )}
+              <Button
+                type="default"
+                className="dropdown-toggle d-flex align-items-center gap-1 me-3"
+                onClick={() => setShowFilterModal(true)}
+              >
+                <i className="bi bi-list-task"></i>
+                Filter Task
+              </Button>
+              <div className="btn-group me-2">
+                <Button type="default">Import</Button>
+                <Button type="default">Export</Button>
               </div>
-              <AddTaskModal
-                showModal={showModal}
-                handleClose={handleCloseModal}
-              />
             </div>
+          </div>
 
-            <h2 className="mt-5">My Task</h2>
-            <div className="table-responsive">
-              <AntTable
-                columns={columns}
-                dataSource={tableData.map((row, index) => ({
-                  ...row,
-                  key: index.toString(),
-                }))}
-                rowSelection={rowSelection}
-              />
+          <h2 className="mt-5">My Task</h2>
+          <div className="table-responsive">
+            <AntTable
+              columns={columns}
+              project={projectId}
+              dataSource={tasks}
+              rowSelection={rowSelection}
+            />
+          </div>
+
+          <AddTaskModal
+         showModal={showAddTaskModal}
+         handleClose={() => setShowAddTaskModal(false)}
+            project={project}
+            reloadData={getTasks}
+            // task={task}
+          />
+
+          <Modal
+            title="Filter Options"
+            visible={showFilterModal}
+            onCancel={() => setShowFilterModal(false)}
+            footer={[
+              <Button
+                key="submit"
+                type="primary"
+                onClick={() => {
+                  setShowFilterModal(false);
+                  getTasks();
+                }}
+              >
+                Apply
+              </Button>,
+              <Button key="cancel" onClick={() => setShowFilterModal(false)}>
+                Cancel
+              </Button>,
+            ]}
+          >
+
+            <Row>
+              <Col span={12}>
+              <div>
+              <span>Status</span>
+              <Select
+                defaultValue="all"
+                style={{ width: 120 }}
+                onChange={(value) =>
+                  setFilters({ ...filters, status: value })
+                }
+              >
+                <Option value="all">All</Option>
+                <Option value="pending">Pending</Option>
+                <Option value="inprogress">In Progress</Option>
+                <Option value="completed">Completed</Option>
+              </Select>
             </div>
-          </main>
-        </div>
+              </Col >
+              <Col span={12}>
+            <div>
+              <span>Assigned By</span>
+              <Select
+                defaultValue="all"
+                style={{ width: 120 }}
+                onChange={(value) =>
+                  setFilters({ ...filters, assignedBy: value })
+                }
+              >
+                <Option value="all">All</Option>
+                {project?.members
+                  ?.filter(
+                    (m) => m.role === "admin" || m.role === "owner"
+                  )
+                  .map((m) => (
+                    <Option key={m.user._id} value={m.user._id}>
+                      {m.user.firstName + " " + m.user.lastName}
+                    </Option>
+                  ))}
+              </Select>
+            </div>
+            </Col >
+
+            </Row>
+          
+            <Row>
+            <Col span={12}>
+            <div className="mt-3">
+              <span>Assigned To</span>
+              <Select
+                defaultValue="all"
+                style={{ width: 120 }}
+                onChange={(value) =>
+                  setFilters({ ...filters, assignedTo: value })
+                }
+              >
+                <Option value="all">All</Option>
+                {project?.members
+                  ?.filter((m) => m.role === "employee")
+                  .map((m) => (
+                    <Option key={m.user._id} value={m.user._id}>
+                      {m.user.firstName + " " + m.user.lastName}
+                    </Option>
+                  ))}
+              </Select>
+            </div>
+            </Col >
+            </Row>
+          </Modal>
+        </main>
       </div>
-    </>
+    </div>
   );
 };
 

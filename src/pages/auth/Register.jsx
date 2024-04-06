@@ -21,7 +21,7 @@ const Register = () => {
       dispatch(setButtonLoading(false));
       if (response.success) {
         toast.success(response.message);
-        navigate("/account");
+        navigate("/login");
       } else {
         throw new Error(response.message);
       }
@@ -33,7 +33,7 @@ const Register = () => {
 
   useEffect(() => {
     if (localStorage.getItem("token")) {
-      navigate("/dashboard");
+      navigate("/login");
     }
   }, []);
 
@@ -42,20 +42,21 @@ const Register = () => {
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
-            <h1 className="display-4 fw-bold lh-1 text-body-emphasis mb-3">
-              Create your ATH account
+            <h1 className="display-5 fw-bold lh-1 text-body-emphasis mb-3">
+              Team Work
+              <br />
+              Make The Dream Work <small>✅</small>
             </h1>
             <p className="col-lg-10 fs-4">
-              Below is an example form built entirely with Bootstrap’s form
-              controls. Each required form group has a validation state that can
-              be triggered by attempting to submit the form without completing
-              it.
+              Create your ATH account
+              <br />
+              Build, Connect & GROW!
             </p>
           </div>
           <div className="col-md-10 mx-auto col-lg-5">
             <Form
               name="register-form"
-              className="p-4 p-md-5 border rounded-3 bg-body-tertiary"
+              className="p-4 p-md-5 border rounded-3 bg-body-transparent bg-transparent shadow"
               onFinish={onFinish}
             >
               <div className="form-floating mb-3">
@@ -108,15 +109,18 @@ const Register = () => {
                 </Form.Item>
               </div>
 
-              <div className="d-flex justify-content-center ">
-                <Button
-                  type="primary"
-                  className="btn-lg"
-                  loading={buttonLoading}
-                >
-                  {buttonLoading ? "loading" : "Register"}
-                </Button>
-              </div>
+              <Form.Item>
+                <div className="d-flex justify-content-center">
+                  <Button
+                    type="primary"
+                    htmlType="submit" // Add this attribute
+                    className="btn-lg"
+                    loading={buttonLoading}
+                  >
+                    {buttonLoading ? "loading" : "Register"}
+                  </Button>
+                </div>
+              </Form.Item>
 
               <hr className="my-4" />
               <div className="text-center mx-auto">

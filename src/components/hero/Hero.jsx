@@ -18,26 +18,24 @@ const Hero = () => {
               />
             </div>
             <div className="col-lg-6">
-              <h1 className="display-5 fw-bold text-body-emphasis lh-1 mb-5">
-                Digital Operations in one place!!
+              <h1 className="display-5 fw-bold text-body-emphasis mb-2">
+               One Team ~ One App 
               </h1>
               <p className="lead">
-                All in One CRM Software Application
-                <br />
-                Easy to use and easy to manage.
+              Digital Operations in one place!!
               </p>
               <div className="d-grid gap-2 d-md-flex justify-content-md-start">
                 <button
                   type="button"
                   className="btn btn-primary btn-lg px-4 me-md-2 shadow"
                 >
-                  Primary
+                  Learn More
                 </button>
                 <button
                   type="button"
                   className="btn btn-outline-secondary btn-lg px-4 shadow"
                 >
-                  Default
+                  Pricing
                 </button>
               </div>
             </div>

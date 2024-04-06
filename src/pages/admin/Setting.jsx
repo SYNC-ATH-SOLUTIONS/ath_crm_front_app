@@ -69,7 +69,7 @@ const Setting = () => {
           <ProjectSettingTab activeTab={activeTab} onChange={handleTabChange} />
           {activeTab === "projectsList" ? (
             <>
-              <ProjectList />
+              <ProjectList project={project} />
             </>
           ) : (
             <MembersList project={project} reloadData={reloadData} />

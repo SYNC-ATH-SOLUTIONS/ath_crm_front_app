@@ -113,7 +113,7 @@ useEffect(() => {
             okText="Yes"
             cancelText="No"
           >
-            <Button type="primary" icon={<DeleteOutlined />}>
+            <Button type="primary"  danger icon={<DeleteOutlined />}>
               Remove member
             </Button>
           </Popconfirm>
@@ -127,16 +127,17 @@ useEffect(() => {
     columns.pop();
   }
 
-  // Define row selection
-  const rowSelection = {
-    onChange: (selectedRowKeys, selectedRows) => {
-      console.log(
-        `selectedRowKeys: ${selectedRowKeys}`,
-        "selectedRows: ",
-        selectedRows
-      );
-    },
-  };
+ // Define row selection
+ const rowSelection = {
+  type: "checkbox", 
+  onChange: (selectedRowKeys, selectedRows) => {
+    console.log(
+      `selectedRowKeys: ${selectedRowKeys}`,
+      "selectedRows: ",
+      selectedRows
+    );
+  },
+};
 
   // Render component
   return (
@@ -198,16 +199,13 @@ useEffect(() => {
       {/* Team Members Table */}
       <h2 className="mt-5">Team Members</h2>
       <div className="table-responsive">
-        {project && project.members ? (
+      {project && project.members ? (
           <AntTable
             columns={columns}
-            dataSource={project.members.filter((member) => {
-              if (role === "") {
-                return true;
-              } else {
-                return member.role === role;
-              }
-            })}
+            dataSource={project.members.map((member, index) => ({
+              ...member,
+              key: index.toString(),
+            }))}
             rowSelection={rowSelection}
           />
         ) : (

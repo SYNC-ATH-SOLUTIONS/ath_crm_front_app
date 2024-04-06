@@ -42,19 +42,18 @@ const Login = () => {
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
-            <h1 className="display-4 fw-bold lh-1 text-body-emphasis mb-3">
-              Login to access your account
+            <h1 className="display-5 fw-bold lh-1 text-body-emphasis mb-3">
+            Welcome back!!🎉 
             </h1>
             <p className="col-lg-10 fs-4">
-              Below is an example form built entirely with Bootstrap’s form
-              controls. Each required form group has a validation state that can
-              be triggered by attempting to submit the form without completing
-              it.
+            Login to access your account.
+             <br />
+              Your team is waiting for you.
             </p>
           </div>
           <div className="col-md-10 mx-auto col-lg-5">
             <Form
-              className="p-4 p-md-5 border rounded-3 bg-body-tertiary"
+              className="p-4 p-md-5 border rounded-3 bg-body-transparent bg-transparent shadow"
               onFinish={onFinish}
             >
               <div className="form-floating mb-3">
@@ -80,7 +79,7 @@ const Login = () => {
                   type="primary"
                   className="btn-lg"
                   htmlType="submit"
-                  loading={buttonLoading}
+                  loading={buttonLoading} 
                 >
                 {buttonLoading ? "loading" : "Login"}
                 </Button>

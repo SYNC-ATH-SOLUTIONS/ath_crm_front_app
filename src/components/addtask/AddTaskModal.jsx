@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Modal,
   Form,
@@ -11,37 +11,168 @@ import {
   Row,
   Col,
 } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { setLoading } from "../../redux/loadersSlice";
+import { CreateTask, UploadImage } from "../../apicalls/task";
+import { useDispatch, useSelector } from "react-redux";
+import { AddNotification } from "../../apicalls/notifications";
+import toast from "react-hot-toast";
+import { useParams } from "react-router-dom";
+import { GetProjectById } from "../../apicalls/projects";
+import { getAntdFormInputRules } from "../../utils/helpers";
 
 const { Option } = Select;
 
-const AddTaskModal = ({ showModal, handleClose }) => {
-  const [currentStep, setCurrentStep] = useState(1);
+const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
+  const { projectId } = useParams();
   const [form] = Form.useForm();
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [email, setEmail] = useState("");
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.users) || {};
+  const [file, setFile] = useState(null);
+  const [images, setImages] = useState([]);
+  const [project, setProject] = useState(null);
+  const [projectMembers, setProjectMembers] = useState(null);
 
-  const handleNext = () => {
-    setCurrentStep(currentStep + 1);
+  useEffect(() => {
+    if (task) {
+      setImages(task.attachments || []);
+    }
+  }, [task]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+          setProjectMembers(projectResponse.data.members);
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
+
+    fetchData();
+  }, [dispatch, projectId]);
+
+  const validateEmail = () => {
+    if (project && project.members) {
+      const employeesInProject = project.members.filter(
+        (member) => member.role.toLowerCase() === "employee"
+      );
+      return employeesInProject.some(
+        (employee) => employee.user.email === email
+      );
+    }
+    return false;
   };
 
-  const handlePrev = () => {
-    setCurrentStep(currentStep - 1);
+  const uploadImage = async () => {
+    try {
+      if (!project) {
+        throw new Error("Project data is not available");
+      }
+      dispatch(setLoading(true));
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("taskId", task._id);
+      const response = await UploadImage(formData);
+      if (response.success) {
+        message.success(response.message);
+        setImages([...images, response.data]);
+        reloadData();
+      } else {
+        throw new Error(response.message);
+      }
+      dispatch(setLoading(false));
+    } catch (error) {
+      dispatch(setLoading(false));
+      message.error(error.message);
+    }
   };
 
-  const handleChange = (value) => {
-    console.log(`Selected: ${value}`);
+  const deleteImage = async (image) => {
+    try {
+      if (!project) {
+        throw new Error("Project data is not available");
+      }
+      dispatch(setLoading(true));
+      const attachments = images.filter((img) => img !== image);
+      // UpdateTask function needs to be implemented in apicalls/task.js
+      // const response = await UpdateTask({
+      //   ...task,
+      //   attachments,
+      // });
+      const response = { success: true, message: "Image deleted successfully" };
+      if (response.success) {
+        message.success(response.message);
+        setImages(attachments);
+        reloadData();
+      } else {
+        throw new Error(response.message);
+      }
+      dispatch(setLoading(false));
+    } catch (error) {
+      message.error(error.message);
+      dispatch(setLoading(false));
+    }
   };
 
-  const onFinish = (values) => {
-    // Implement your logic to handle form submission
+  const onFinish = async (values) => {
     console.log("Form values:", values);
-  };
+    try {
+      const { taskName, description } = values;
 
-  const handleImageChange = (info) => {
-    if (info.file.status === "done") {
-      setSelectedImage(info.file.originFileObj);
-    } else if (info.file.status === "error") {
-      message.error("Image upload failed.");
+      if (!taskName) {
+        throw new Error("Task name is required");
+      }
+
+      if (project && project.members) {
+        const assignedToMember = project.members.find(
+          (member) => member.user.email === email
+        );
+        const assignedToUserId = assignedToMember.user._id;
+
+        dispatch(setLoading(true));
+
+        const response = await CreateTask({
+          taskName,
+          description,
+          project: project._id,
+          assignedTo: assignedToUserId,
+          assignedBy: user._id,
+        });
+
+        if (response.success) {
+          AddNotification({
+            title: `You have been assigned a new task in ${project.name}`,
+            user: assignedToUserId,
+            onClick: `/task/detail/${projectId}`,
+            description: description,
+          });
+
+          reloadData();
+          toast.success(response.message);
+
+          handleClose();
+        } else {
+          toast.error(response.message);
+        }
+      } else {
+        throw new Error("Project or project members not available");
+      }
+
+      dispatch(setLoading(false));
+    } catch (error) {
+      console.error("Error:", error);
+      dispatch(setLoading(false));
+      toast.error(error.message);
     }
   };
 
@@ -50,262 +181,135 @@ const AddTaskModal = ({ showModal, handleClose }) => {
       title="Add Task"
       visible={showModal}
       onCancel={handleClose}
-      footer={null}
+      footer={[
+        <Button key="back" onClick={handleClose}>
+          Cancel
+        </Button>,
+        <Button key="submit" type="primary" onClick={() => form.submit()}>
+          Save Changes
+        </Button>,
+      ]}
     >
       <Form
         form={form}
         onFinish={onFinish}
-        className={`form-step-${currentStep}`}
         labelCol={{ span: 24 }} // Set labelCol to occupy the full width
       >
-        {currentStep === 1 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Task ID</span>}
-                  name="taskId"
-                  className="form-col"
-                >
-                  <Input
-                    type="text"
-                    placeholder="Task ID"
+        <>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Task Name</span>}
+                name="taskName"
+                className="form-col"
+                rules={[{ required: true, message: "Please enter task name!" }]}
+              >
+                <Input placeholder="Task Name" style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label="Assign To"
+                name="assignedTo"
+                rules={[
+                  { required: true, message: "Please enter email!" },
+                  {
+                    validator: (_, value) =>
+                      validateEmail()
+                        ? Promise.resolve()
+                        : Promise.reject(
+                            "Invalid email or not a project member"
+                          ),
+                  },
+                ]}
+              >
+                <Input
+                  placeholder="Assign to"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Task Status</span>}
+                name="status"
+                className="form-col"
+              >
+                <Space wrap>
+                  <Select
                     style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
+                    placeholder="Select a task status"
+                  >
+                    <Option value="Pending">Pending</Option>
+                    <Option value="Following up">Following up</Option>
+                    <Option value="In progress">In progress</Option>
+                    <Option value="Ticket Created">Task Cancelled</Option>
+                    <Option value="Closed Ticket">Task Completed</Option>
+                  </Select>
+                </Space>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={
+                  <span style={{ fontSize: "12px" }}>Task Description</span>
+                }
+                name="description"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter task description!",
+                  },
+                  ...getAntdFormInputRules,
+                ]}
+              >
+                <Input.TextArea rows={4} placeholder="Enter your text here" />
+              </Form.Item>
+            </Col>
+          </Row>
 
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Task Name</span>}
-                  name="name"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter task name!" },
-                  ]}
-                >
-                  <Input placeholder="Task Name" style={{ width: "170px" }} />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Select Contact</span>
-                  }
-                  name="contactName"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please choose a contact!" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Choose Contact"
-                      onChange={handleChange}
-                      options={[
-                        { value: "Mr A", label: "Mr A" },
-                        { value: "Miss B", label: "Miss B" },
-                        { value: "Mrs ABC", label: "Mrs ABC" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Task Type</span>}
-                  name="taskType"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please select call type!" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select Task Type"
-                      onChange={handleChange}
-                      options={[
-                        { value: "Message", label: "Message" },
-                        { value: "Call", label: "Call" },
-                        {
-                          value: "Customer feedback",
-                          label: "Customer feedback",
-                        },
-                        { value: "In person", label: "In Person" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Asign To</span>}
-                  name="asignTo"
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select user!",
-                    },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Asign Task"
-                      onChange={handleNext}
-                      options={[
-                        { value: "John", label: "John" },
-                        { value: "Mary", label: "Mary" },
-                        { value: "Ade", label: "Ade" },
-                        { value: "Bimbo", label: "Bimbo" },
-                        { value: "Bella", label: "Bella" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Project</span>}
-                  name="project"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please select a project" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select a project"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Project A", label: "Project A" },
-                        { value: "Project B", label: "Project B" },
-                        { value: "Project C", label: "Project C" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item className="form-col">
-                  <Button type="primary" onClick={handleNext}>
-                    Next
-                  </Button>
-                </Form.Item>
-              </Col>
-            </Row>
-          </>
-        )}
-        {currentStep === 2 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Assigned By</span>}
-                  name="assignBy"
-                  className="form-col"
-                >
-                  <Input
-                    type="text"
-                    placeholder="Assigned by"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Task Status</span>}
-                  name="status"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please select a task status!" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select a task status"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Following up", label: "Following up" },
-                        { value: "Pending", label: "Pending" },
-                        { value: "In progress", label: "In progress" },
-                        { value: "Ticket Created", label: "Task Cancled" },
-                        { value: "Closed Ticket", label: "Task Completed" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Task Description</span>
-                  }
-                  name="description"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter task description",
-                    },
-                  ]}
-                >
-                  <Input.TextArea rows={4} placeholder="Enter your text here" />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
+          <Row>
+            <Col span={16}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Attachments</span>}
+                disabled={!task}
               >
+                <div>
+                  {images.map((image) => {
+                    return (
+                      <span key={image}>
+                        <img
+                          src={image}
+                          alt="Selected"
+                          style={{ maxWidth: "50%", marginTop: "10px" }}
+                        />
+                        <DeleteOutlined onClick={() => deleteImage(image)} />
+                      </span>
+                    );
+                  })}
+                </div>
                 <Upload
-                  showUploadList={false}
+                  showUploadList={true}
                   beforeUpload={() => false}
-                  onChange={handleImageChange}
+                  onChange={(info) => {
+                    setFile(info.file);
+                  }}
                 >
-                  <Button icon={<PlusOutlined />} />
-                </Upload>
-                {selectedImage && (
-                  <img
-                    src={URL.createObjectURL(selectedImage)}
-                    alt="Selected"
-                    style={{ maxWidth: "100%", marginTop: "10px" }}
+                  <Button
+                    icon={<PlusOutlined />}
+                    onClick={uploadImage}
+                    disabled={!file}
                   />
-                )}
+                </Upload>
               </Form.Item>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Button type="default" onClick={handlePrev}>
-                  Previous
-                </Button>
-              </Col>
-
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                  Save Changes
-                </Button>
-              </Col>
-            </Row>
-          </>
-        )}
+            </Col>
+          </Row>
+        </>
       </Form>
     </Modal>
   );

@@ -12,10 +12,16 @@ const Home = () => {
   return (
     <>
       <Navbar />
-      
+
+      <div className=" mb-5 mt-5">
       <Hero />
 
+      </div>
+      
+    
+      <div className=" mb-5 mt-5">
       <Features />
+      </div>
 
       <Reviews />
 
