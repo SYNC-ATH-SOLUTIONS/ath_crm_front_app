@@ -140,10 +140,6 @@ const Task = ({ task }) => {
     },
   ];
 
-  // if (isEmployee) {
-  //   columns.pop();
-  // }
-
   const rowSelection = {
     type: "checkbox",
     onChange: (selectedRowKeys, selectedRows) => {
@@ -221,7 +217,7 @@ const Task = ({ task }) => {
                 type="primary"
                 onClick={() => {
                   setShowFilterModal(false);
-                  getTasks();
+                  getTasks(); // Fetch tasks with updated filters
                 }}
               >
                 Apply
@@ -261,13 +257,18 @@ const Task = ({ task }) => {
                   >
                     <Option value="all">All</Option>
                     {project?.members
-                      ?.filter((m) => m.role === "admin" || m.role === "owner")
+                      ?.filter((m) =>
+                        ["owner", "admin", "employee"].includes(
+                          m.role.toLowerCase()
+                        )
+                      )
                       .map((m) => (
                         <Option key={m.user._id} value={m.user._id}>
                           {m.user.firstName + " " + m.user.lastName}
                         </Option>
                       ))}
                   </Select>
+                  {console.log("Assigned By options:", project?.members)}
                 </div>
               </Col>
             </Row>
@@ -285,13 +286,18 @@ const Task = ({ task }) => {
                   >
                     <Option value="all">All</Option>
                     {project?.members
-                      ?.filter((m) => m.role === "employee")
+                      ?.filter((m) =>
+                        ["owner", "admin", "employee"].includes(
+                          m.role.toLowerCase()
+                        )
+                      )
                       .map((m) => (
                         <Option key={m.user._id} value={m.user._id}>
                           {m.user.firstName + " " + m.user.lastName}
                         </Option>
                       ))}
                   </Select>
+                  {console.log("Assigned To options:", project?.members)}
                 </div>
               </Col>
             </Row>
