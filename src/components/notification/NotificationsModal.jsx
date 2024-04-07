@@ -1,10 +1,13 @@
 import React, { useEffect } from 'react';
-import { Modal, message } from 'antd';
+import { Modal, message, Button, List, Typography, Space } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
 import moment from 'moment';
 import { SetNotifications } from '../../redux/usersSlice';
 import { MarkNotificationAsRead, DeleteAllNotifications } from '../../apicalls/notifications';
 import { setLoading } from '../../redux/loadersSlice';
+import { DeleteOutlined } from '@ant-design/icons';
+
+const { Text } = Typography;
 
 const NotificationsModal = ({ showNotifications, setShowNotifications, navigate }) => {
   const { notifications } = useSelector((state) => state.users);
@@ -52,47 +55,43 @@ const NotificationsModal = ({ showNotifications, setShowNotifications, navigate 
       onCancel={() => setShowNotifications(false)}
       centered
       footer={null}
-      width={1000}
-      // Adjust any other modal configurations as needed
+      width={600} // Adjust the width as needed
     >
-      <div className="flex flex-col gap-5 mt-5">
+      <Space direction="vertical" style={{ width: '100%' }}>
         {notifications.length > 0 ? (
-          <div className="flex justify-end">
-            <span
-              className="text-[15px] underline cursor-pointer"
-              onClick={deleteAllNotifications}
-            >
-              Delete All
-            </span>
-          </div>
+          <Space align="end">
+            <Button type="text" onClick={deleteAllNotifications} icon={<DeleteOutlined />} danger>
+              Clear Notifications
+            </Button>
+          </Space>
         ) : (
           <div className="flex justify-center">
-            <span className="text-[15px]">No Notifications</span>
+            <Text>No Notifications</Text>
           </div>
         )}
-        {notifications.map(notification => (
-          <div
-            key={notification.id}
-            className="flex justify-between items-end border border-solid p-2 rounded cursor-pointer"
-            onClick={() => {
-              setShowNotifications(false);
-              navigate(notification.onClick);
-            }}
-          >
-            <div className="flex flex-col">
-              <span className="text-md font-semibold text-gray-700">
-                {notification.title}
-              </span>
-              <span className="text-sm">{notification.description}</span>
-            </div>
-            <div>
-              <span className="text-sm">
-                {moment(notification.createdAt).fromNow()}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+        <List
+          itemLayout="horizontal"
+          dataSource={notifications}
+          renderItem={(item) => (
+            <List.Item
+              key={item.id}
+              onClick={() => {
+                setShowNotifications(false);
+                navigate(item.onClick);
+              }}
+              className="cursor-pointer"
+            >
+              <List.Item.Meta
+                title={<Text strong>{item.title}</Text>}
+                description={item.description}
+              />
+              <div>
+                <Text type="secondary">{moment(item.createdAt).fromNow()}</Text>
+              </div>
+            </List.Item>
+          )}
+        />
+      </Space>
     </Modal>
   );
 };

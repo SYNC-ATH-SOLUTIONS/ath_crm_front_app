@@ -151,10 +151,11 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
 
       if (response.success) {
         AddNotification({
-          title: `You have been assigned a new task in ${project.name}`,
+          title: `You have been assigned a new task "${taskName}" in ${project.name}`, // Modify title here
           user: assignedTo,
           onClick: `/task/detail/${projectId}`,
           description: description,
+          taskName: taskName, // Pass taskName as a property
         });
 
         reloadData();

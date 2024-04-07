@@ -39,13 +39,6 @@ const Task = ({ task }) => {
   console.log("Project prop:", project);
   console.log("Project members:", project?.members);
 
-  // const isEmployee =
-  // project &&
-  // project.members &&
-  // project.members.find(
-  //   (member) =>
-  //     member.role.toLowerCase() === "employee" && member.user._id === user._id
-  // );
 
   useEffect(() => {
     const fetchData = async () => {

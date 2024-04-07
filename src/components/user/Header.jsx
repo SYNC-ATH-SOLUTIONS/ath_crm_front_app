@@ -222,6 +222,7 @@ const Header = ({ showNotifications, setShowNotifications }) => {
             showNotifications={showNotifications}
             setShowNotifications={setShowNotifications}
             reloadNotifications={getNotifications}
+            navigate={navigate}
           />
         )}
       </>
