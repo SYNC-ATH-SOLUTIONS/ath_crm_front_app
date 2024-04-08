@@ -67,7 +67,6 @@ const Header = ({ showNotifications, setShowNotifications }) => {
 
   const openNotification = () => {
     setShowNotifications(true);
-    // toast.success("Click on Notification");
   };
 
   const confirm = () => {
@@ -177,7 +176,7 @@ const Header = ({ showNotifications, setShowNotifications }) => {
               aria-label="Toggle notifications"
             ></button>
 
-<Button className="btn-sm px-2 mt-2 btn btn-light">
+            <Button className="btn-sm px-2 mt-2 btn btn-light">
               {user?.firstName}
               <Badge
                 count={

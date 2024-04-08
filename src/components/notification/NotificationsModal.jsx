@@ -1,15 +1,22 @@
-import React, { useEffect } from 'react';
-import { Modal, message, Button, List, Typography, Space } from 'antd';
-import { useDispatch, useSelector } from 'react-redux';
-import moment from 'moment';
-import { SetNotifications } from '../../redux/usersSlice';
-import { MarkNotificationAsRead, DeleteAllNotifications } from '../../apicalls/notifications';
-import { setLoading } from '../../redux/loadersSlice';
-import { DeleteOutlined } from '@ant-design/icons';
+import React, { useEffect } from "react";
+import { Modal, message, Button, List, Typography, Space } from "antd";
+import { useDispatch, useSelector } from "react-redux";
+import moment from "moment";
+import { SetNotifications } from "../../redux/usersSlice";
+import {
+  MarkNotificationAsRead,
+  DeleteAllNotifications,
+} from "../../apicalls/notifications";
+import { setLoading } from "../../redux/loadersSlice";
+import { DeleteOutlined } from "@ant-design/icons";
 
 const { Text } = Typography;
 
-const NotificationsModal = ({ showNotifications, setShowNotifications, navigate }) => {
+const NotificationsModal = ({
+  showNotifications,
+  setShowNotifications,
+  navigate,
+}) => {
   const { notifications } = useSelector((state) => state.users);
   const dispatch = useDispatch();
 
@@ -57,16 +64,21 @@ const NotificationsModal = ({ showNotifications, setShowNotifications, navigate 
       footer={null}
       width={600} // Adjust the width as needed
     >
-      <Space direction="vertical" style={{ width: '100%' }}>
+      <Space direction="vertical" style={{ width: "100%" }}>
         {notifications.length > 0 ? (
           <Space align="end">
-            <Button type="text" onClick={deleteAllNotifications} icon={<DeleteOutlined />} danger>
+            <Button
+              type="text"
+              onClick={deleteAllNotifications}
+              icon={<DeleteOutlined />}
+              danger
+            >
               Clear Notifications
             </Button>
           </Space>
         ) : (
           <div className="flex text-center">
-            <Text className='text-center'>No Notifications</Text>
+            <Text className="text-center">No Notifications</Text>
           </div>
         )}
         <List
@@ -74,11 +86,11 @@ const NotificationsModal = ({ showNotifications, setShowNotifications, navigate 
           dataSource={notifications}
           renderItem={(item) => (
             <List.Item
-              key={item.id}
+              key={item._id}
               onClick={() => {
                 setShowNotifications(false);
                 navigate(item.onClick);
-              }}
+                                }}
               className="cursor-pointer"
             >
               <List.Item.Meta
