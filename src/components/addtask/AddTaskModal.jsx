@@ -13,7 +13,7 @@ import {
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { setLoading } from "../../redux/loadersSlice";
-import { CreateTask, UploadImage } from "../../apicalls/task";
+import { CreateTask, DeleteImage, UploadImage } from "../../apicalls/task";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import toast from "react-hot-toast";
@@ -80,10 +80,17 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
       if (!project) {
         throw new Error("Project data is not available");
       }
+  
+      if (!task) {
+        // Handle the case when task is not available
+        console.log("Task data is not available");
+        return; // Exit the function or show a message to the user
+      }
+  
       dispatch(setLoading(true));
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("taskId", task._id);
+      formData.append("taskId", task._id); // Pass taskId in the request body
       const response = await UploadImage(formData);
       if (response.success) {
         message.success(response.message);
@@ -98,27 +105,27 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
       message.error(error.message);
     }
   };
+  
+  
 
   const deleteImage = async (image) => {
     try {
       if (!project) {
         throw new Error("Project data is not available");
       }
+      
       dispatch(setLoading(true));
-      const attachments = images.filter((img) => img !== image);
-      // UpdateTask function needs to be implemented in apicalls/task.js
-      // const response = await UpdateTask({
-      //   ...task,
-      //   attachments,
-      // });
-      const response = { success: true, message: "Image deleted successfully" };
+      
+      const response = await DeleteImage(task._id, image);
+  
       if (response.success) {
         message.success(response.message);
-        setImages(attachments);
+        setImages(images.filter((img) => img !== image));
         reloadData();
       } else {
         throw new Error(response.message);
       }
+  
       dispatch(setLoading(false));
     } catch (error) {
       message.error(error.message);
@@ -130,17 +137,20 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
     console.log("Form values:", values);
     try {
       const { taskName, description, assignedTo } = values;
-
+  
       if (!taskName) {
         throw new Error("Task name is required");
       }
-
+  
       if (!validateAssignedTo()) {
         throw new Error("Invalid email or not a project member");
       }
-
+  
       dispatch(setLoading(true));
-
+  
+      // Call uploadImage function here to upload images before creating the task
+      await uploadImage();
+  
       const response = await CreateTask({
         taskName,
         description,
@@ -148,7 +158,7 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
         assignedTo,
         assignedBy: user._id,
       });
-
+  
       if (response.success) {
         AddNotification({
           title: `You have been assigned a new task "${taskName}" in ${project.name}`, // Modify title here
@@ -157,15 +167,15 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
           description: description,
           taskName: taskName, // Pass taskName as a property
         });
-
+  
         reloadData();
         toast.success(response.message);
-
+  
         handleClose();
       } else {
         toast.error(response.message);
       }
-
+  
       dispatch(setLoading(false));
     } catch (error) {
       console.error("Error:", error);
@@ -173,6 +183,7 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
       toast.error(error.message);
     }
   };
+  
 
   return (
     <Modal
@@ -278,7 +289,6 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
             <Col span={16}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Attachments</span>}
-                disabled={!task}
               >
                 <div>
                   {images.map((image) => {
@@ -301,11 +311,7 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
                     setFile(info.file);
                   }}
                 >
-                  <Button
-                    icon={<PlusOutlined />}
-                    onClick={uploadImage}
-                    disabled={!file}
-                  />
+                  <Button icon={<PlusOutlined />} onClick={uploadImage} />
                 </Upload>
               </Form.Item>
             </Col>

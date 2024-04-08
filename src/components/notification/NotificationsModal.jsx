@@ -65,8 +65,8 @@ const NotificationsModal = ({ showNotifications, setShowNotifications, navigate 
             </Button>
           </Space>
         ) : (
-          <div className="flex justify-center">
-            <Text>No Notifications</Text>
+          <div className="flex text-center">
+            <Text className='text-center'>No Notifications</Text>
           </div>
         )}
         <List

@@ -11,11 +11,11 @@ import {
 } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useParams, Link } from "react-router-dom"; // Import Link
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { GetAllTasks } from "../../apicalls/task";
+import { GetAllTasks, GetTaskById } from "../../apicalls/task";
 import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
 
@@ -27,7 +27,6 @@ const Task = ({ task }) => {
     assignedTo: "all",
     assignedBy: "all",
   });
-
   const { projectId } = useParams();
   const [showAddTaskModal, setShowAddTaskModal] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
@@ -36,9 +35,6 @@ const Task = ({ task }) => {
   const dispatch = useDispatch();
   const [project, setProject] = useState(null);
   const [currentUserRole, setCurrentUserRole] = useState("");
-  console.log("Project prop:", project);
-  console.log("Project members:", project?.members);
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -95,7 +91,6 @@ const Task = ({ task }) => {
       dataIndex: "taskName",
       render: (text, record) => record.taskName,
     },
-
     {
       title: "Assigned To",
       dataIndex: "assignedTo",
@@ -113,7 +108,6 @@ const Task = ({ task }) => {
       dataIndex: "createdAt",
       render: (text, record) => getDateFormat(text),
     },
-
     {
       title: "Task Status",
       dataIndex: "status",
@@ -122,10 +116,10 @@ const Task = ({ task }) => {
     {
       title: "Action",
       key: "action",
-      render: () => (
+      render: (_, record) => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to={`/task/detail/${projectId}`}>
+          <NavLink to={`/task/detail/${projectId}/${record._id}`}>
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
@@ -182,7 +176,7 @@ const Task = ({ task }) => {
             </div>
           </div>
 
-          <h2 className="mt-5">My Task</h2>
+          <h2 className="mt-5">All Task</h2>
           <div className="table-responsive">
             <AntTable
               columns={columns}

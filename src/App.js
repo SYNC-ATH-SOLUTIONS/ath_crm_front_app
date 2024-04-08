@@ -140,7 +140,7 @@ const App = () => {
           />
 
           <Route
-            path="/task/detail/:projectId"
+            path="/task/detail/:projectId/:taskId"
             element={
               <ProtectedRoutes>
                 <TaskDetails />
