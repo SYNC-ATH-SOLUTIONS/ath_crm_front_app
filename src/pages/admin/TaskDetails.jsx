@@ -23,9 +23,6 @@ const TaskDetails = () => {
 
   useEffect(() => {
     fetchTaskDetails();
-  }, []);
-
-  useEffect(() => {
     fetchProjectMembers();
   }, []);
 
@@ -33,14 +30,13 @@ const TaskDetails = () => {
     try {
       const response = await GetTaskById(taskId);
       if (response.success) {
+        console.log("Task details:", response.data); // Log task details
         setTask(response.data);
-        setAssignedToName(response.data.assignedTo.name);
-        setAssignedByName(response.data.assignedBy.name);
       } else {
         throw new Error(response.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      console.error("Error fetching task details:", error);
     }
   };
 
@@ -102,9 +98,6 @@ const TaskDetails = () => {
 
   const shouldShowDeleteButton = () => {
     // Show delete button if user is owner or admin, or if user is employee and task is assigned to them
-    console.log("projectMembers:", projectMembers);
-    console.log("user:", user);
-    console.log("task:", task);
     return isOwnerOrAdmin() || isEmployeeAndAssignedToCurrentUser();
   };
 
@@ -242,18 +235,13 @@ const TaskDetails = () => {
                           <Row>
                             <Col span={24}>
                               <Form.Item
-                                label={
-                                  <span style={{ fontSize: "12px" }}>
-                                    Task Images
-                                  </span>
-                                }
+                                label="Task Images"
                                 className="form-col"
                               >
                                 <div
                                   style={{ display: "flex", flexWrap: "wrap" }}
                                 >
-                                  {task &&
-                                    task.attachments &&
+                                  {task.attachments &&
                                     task.attachments.map((image, index) => (
                                       <Image
                                         key={index}

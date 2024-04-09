@@ -13,7 +13,7 @@ import {
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { setLoading } from "../../redux/loadersSlice";
-import {UpdateTask, UploadImage } from "../../apicalls/task";
+import {UpdateTask} from "../../apicalls/task";
 import { getAntdFormInputRules } from "../../utils/helpers";
 import { useParams } from "react-router-dom";
 import { AddNotification } from "../../apicalls/notifications";
@@ -59,7 +59,7 @@ const EditTaskModal = ({ showModal, handleClose, reloadData, task, }) => {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("taskId", task._id);
-      const response = await UploadImage(formData);
+      const response = await (formData);
       if (response.success) {
         message.success(response.message);
         setImages([...images, response.data]);

@@ -191,9 +191,8 @@ const Task = ({ task }) => {
             handleClose={() => setShowAddTaskModal(false)}
             project={project}
             reloadData={getTasks}
-            // task={task}
+            initialTask={task} // Pass initialTask here instead of task
           />
-
           <Modal
             title="Filter Options"
             visible={showFilterModal}
@@ -255,7 +254,7 @@ const Task = ({ task }) => {
                         </Option>
                       ))}
                   </Select>
-                  {console.log("Assigned By options:", project?.members)}
+                  {/* {console.log("Assigned By options:", project?.members)} */}
                 </div>
               </Col>
             </Row>
@@ -284,7 +283,7 @@ const Task = ({ task }) => {
                         </Option>
                       ))}
                   </Select>
-                  {console.log("Assigned To options:", project?.members)}
+                  {/* {console.log("Assigned To options:", project?.members)} */}
                 </div>
               </Col>
             </Row>

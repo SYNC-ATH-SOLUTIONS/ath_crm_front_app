@@ -15,9 +15,6 @@ export const UpdateTask = async (task) =>
 export const DeleteTask = async (id) =>
   apiRequest("post", "/api/tasks/delete-task", { _id: id });
 
-export const UploadImage = async (payload) => {
-  return apiRequest("post", "/api/tasks/upload-image", payload);
-};
 
 export const DeleteImage = async (taskId, imageUrl) =>
   apiRequest("post", "/api/tasks/delete-image", { taskId, imageUrl });

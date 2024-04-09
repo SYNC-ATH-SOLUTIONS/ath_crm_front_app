@@ -7,13 +7,12 @@ import {
   Button,
   Upload,
   message,
-  Space,
   Row,
   Col,
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { setLoading } from "../../redux/loadersSlice";
-import { CreateTask, DeleteImage, UploadImage } from "../../apicalls/task";
+import { CreateTask, DeleteImage } from "../../apicalls/task";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import toast from "react-hot-toast";
@@ -23,24 +22,23 @@ import { getAntdFormInputRules } from "../../utils/helpers";
 
 const { Option } = Select;
 
-const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
+const AddTaskModal = ({  handleClose, reloadData, initialTask, showModal }) => {
   const { projectId, taskId } = useParams();
   const [form] = Form.useForm();
-  const [email, setEmail] = useState("");
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
-  const [file, setFile] = useState(null);
-  const [images, setImages] = useState([]);
   const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
   const [assignedToId, setAssignedToId] = useState(null);
   const navigate = useNavigate();
+  const [files, setFiles] = useState([]);
+  const [images, setImages] = useState([]);
 
   useEffect(() => {
-    if (task) {
-      setImages(task.attachments || []);
+    if (initialTask) {
+      setImages(initialTask.attachments || []);
     }
-  }, [task]);
+  }, [initialTask]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -76,102 +74,64 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
     return false;
   };
 
-  const uploadImage = async () => {
-    try {
-      if (!project) {
-        throw new Error("Project data is not available");
-      }
+  // const deleteImage = async (index) => {
+  //   try {
+  //     const response = await DeleteImage(taskId, images[index]); // Fixed DeleteImage function call
+  //     if (response.success) {
+  //       message.success(response.message);
+  //       setImages(images.filter((_, i) => i !== index));
+  //       reloadData();
+  //     } else {
+  //       throw new Error(response.message);
+  //     }
+  //   } catch (error) {
+  //     message.error(error.message);
+  //   }
+  // };
 
-      if (!task) {
-        // Handle the case when task is not available
-        console.log("Task data is not available");
-        return; // Exit the function or show a message to the user
-      }
 
-      dispatch(setLoading(true));
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("taskId", task._id); // Pass taskId in the request body
-      const response = await UploadImage(formData);
-      if (response.success) {
-        message.success(response.message);
-        setImages([...images, response.data]);
-        reloadData();
-      } else {
-        throw new Error(response.message);
-      }
-      dispatch(setLoading(false));
-    } catch (error) {
-      dispatch(setLoading(false));
-      message.error(error.message);
-    }
-  };
-
-  const deleteImage = async (image) => {
-    try {
-      if (!project) {
-        throw new Error("Project data is not available");
-      }
-
-      dispatch(setLoading(true));
-
-      const response = await DeleteImage(task._id, image);
-
-      if (response.success) {
-        message.success(response.message);
-        setImages(images.filter((img) => img !== image));
-        reloadData();
-      } else {
-        throw new Error(response.message);
-      }
-
-      dispatch(setLoading(false));
-    } catch (error) {
-      message.error(error.message);
-      dispatch(setLoading(false));
-    }
+  const deleteImage = (index) => {
+    const newImages = [...images];
+    newImages.splice(index, 1);
+    setImages(newImages);
   };
 
   const onFinish = async (values) => {
-    console.log("Form values:", values);
     try {
-      const { taskName, description, assignedTo } = values;
-
-      if (!taskName) {
-        throw new Error("Task name is required");
-      }
-
-      if (!validateAssignedTo()) {
-        throw new Error("Invalid email or not a project member");
-      }
-
       dispatch(setLoading(true));
 
-      // Call uploadImage function here to upload images before creating the task
-      await uploadImage();
+      const { taskName, description, assignedTo, status } = values;
 
-      const response = await CreateTask({
-        taskName,
-        description,
-        project: project._id,
-        assignedTo,
-        assignedBy: user._id,
+      let taskId = null;
+      if (initialTask) {
+        taskId = initialTask._id;
+      }
+
+      const formData = new FormData();
+      formData.append("taskName", taskName);
+      formData.append("description", description);
+      formData.append("project", project._id);
+      formData.append("assignedTo", assignedTo);
+      formData.append("assignedBy", user._id);
+      formData.append("taskId", taskId);
+
+      files.forEach((file, index) => {
+        formData.append(`files`, file.originFileObj); // Use originFileObj to append File object
       });
+
+      const response = await CreateTask(formData);
 
       if (response.success) {
         AddNotification({
           title: `You have been assigned a new task "${taskName}" in ${project.name}`,
           user: assignedTo,
-          onClick: `/task/detail/${projectId}/${response.data._id}`, // Update onClick URL
+          onClick: `/task/detail/${projectId}/${response.data._id}`,
           description: description,
           taskName: taskName,
         });
 
-        navigate(`/task/detail/${projectId}/${response.data._id}`);
-
         reloadData();
         toast.success(response.message);
-
         handleClose();
       } else {
         toast.error(response.message);
@@ -235,7 +195,7 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
               >
                 <Select
                   placeholder="Assign to"
-                  onChange={(value) => setAssignedToId(value)} // Set the _id of the selected user
+                  onChange={(value) => setAssignedToId(value)}
                 >
                   {projectMembers?.map((member) => (
                     <Option key={member.user._id} value={member.user._id}>
@@ -291,27 +251,28 @@ const AddTaskModal = ({ handleClose, reloadData, task, showModal }) => {
                 label={<span style={{ fontSize: "12px" }}>Attachments</span>}
               >
                 <div>
-                  {images.map((image) => {
-                    return (
-                      <span key={image}>
-                        <img
-                          src={image}
-                          alt="Selected"
-                          style={{ maxWidth: "50%", marginTop: "10px" }}
-                        />
-                        <DeleteOutlined onClick={() => deleteImage(image)} />
-                      </span>
-                    );
-                  })}
+                  {images.map((image, index) => (
+                    <span key={index}>
+                      <img
+                        src={image}
+                        alt="Selected"
+                        style={{ maxWidth: "50%", marginTop: "10px" }}
+                      />
+                    <DeleteOutlined onClick={() => deleteImage(index)} />
+                    </span>
+                  ))}
                 </div>
                 <Upload
-                  showUploadList={true}
-                  beforeUpload={() => false}
+                  name="files" // Ensure this matches the field name expected by the backend
+                  showUploadList={false}
                   onChange={(info) => {
-                    setFile(info.file);
+                    const fileList = info.fileList;
+                    setFiles(fileList); // Update the files state
+                    setImages(fileList.map((file) => URL.createObjectURL(file.originFileObj))); // Use originFileObj for preview URL 
                   }}
+                  multiple={true} // Allow multiple file uploads
                 >
-                  <Button icon={<PlusOutlined />} onClick={uploadImage} />
+                  <Button icon={<PlusOutlined />} />
                 </Upload>
               </Form.Item>
             </Col>
