@@ -22,7 +22,7 @@ import { getAntdFormInputRules } from "../../utils/helpers";
 
 const { Option } = Select;
 
-const AddTaskModal = ({  handleClose, reloadData, initialTask, showModal }) => {
+const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const { projectId, taskId } = useParams();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
@@ -73,22 +73,6 @@ const AddTaskModal = ({  handleClose, reloadData, initialTask, showModal }) => {
     }
     return false;
   };
-
-  // const deleteImage = async (index) => {
-  //   try {
-  //     const response = await DeleteImage(taskId, images[index]); // Fixed DeleteImage function call
-  //     if (response.success) {
-  //       message.success(response.message);
-  //       setImages(images.filter((_, i) => i !== index));
-  //       reloadData();
-  //     } else {
-  //       throw new Error(response.message);
-  //     }
-  //   } catch (error) {
-  //     message.error(error.message);
-  //   }
-  // };
-
 
   const deleteImage = (index) => {
     const newImages = [...images];
@@ -258,7 +242,7 @@ const AddTaskModal = ({  handleClose, reloadData, initialTask, showModal }) => {
                         alt="Selected"
                         style={{ maxWidth: "50%", marginTop: "10px" }}
                       />
-                    <DeleteOutlined onClick={() => deleteImage(index)} />
+                      <DeleteOutlined onClick={() => deleteImage(index)} />
                     </span>
                   ))}
                 </div>
@@ -268,7 +252,11 @@ const AddTaskModal = ({  handleClose, reloadData, initialTask, showModal }) => {
                   onChange={(info) => {
                     const fileList = info.fileList;
                     setFiles(fileList); // Update the files state
-                    setImages(fileList.map((file) => URL.createObjectURL(file.originFileObj))); // Use originFileObj for preview URL 
+                    setImages(
+                      fileList.map((file) =>
+                        URL.createObjectURL(file.originFileObj)
+                      )
+                    ); // Use originFileObj for preview URL
                   }}
                   multiple={true} // Allow multiple file uploads
                 >

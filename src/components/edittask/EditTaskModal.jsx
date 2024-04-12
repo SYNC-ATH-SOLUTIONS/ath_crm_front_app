@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Modal,
   Form,
@@ -6,254 +6,238 @@ import {
   Select,
   Button,
   Upload,
-  message,
   Space,
   Row,
   Col,
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { setLoading } from "../../redux/loadersSlice";
-import {UpdateTask} from "../../apicalls/task";
+import { UpdateTask } from "../../apicalls/task";
 import { getAntdFormInputRules } from "../../utils/helpers";
 import { useParams } from "react-router-dom";
-import { AddNotification } from "../../apicalls/notifications";
-import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
+import { AddNotification } from "../../apicalls/notifications";
+import { setLoading } from "../../redux/loadersSlice";
+import toast from "react-hot-toast";
 
 const { Option } = Select;
 
-const EditTaskModal = ({ showModal, handleClose, reloadData, task, }) => {
-  const [currentStep, setCurrentStep] = useState(1);
+const EditTaskModal = ({
+  showModal,
+  handleClose,
+  reloadData,
+  task,
+  projectMembers,
+  project,
+}) => {
   const [form] = Form.useForm();
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [file, setFile] = useState(null);
+  const { projectId, taskId } = useParams();
+  const { user } = useSelector((state) => state.users);
+  const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
-  const [project, setProject] = useState(null);
-  const [projectMembers, setProjectMembers] = useState(null);
+  // const [project, setProject] = useState(null);
+  // const [projectMembers, setProjectMembers] = useState(null);
   const [assignedToId, setAssignedToId] = useState(null);
 
-  const handleNext = () => {
-    setCurrentStep(currentStep + 1);
-  };
+  useEffect(() => {
+    if (task) {
+      // Set initial values of the form fields when task is available
+      form.setFieldsValue({
+        taskName: task.taskName,
+        assignedTo: task.assignedTo,
+        status: task.status,
+        description: task.description,
+      });
+      setImages(task.attachments || []); // Display original images
+    }
+  }, [task, form]);
 
-  const handlePrev = () => {
-    setCurrentStep(currentStep - 1);
-  };
-
-  const handleChange = (value) => {
-    console.log(`Selected: ${value}`);
-  };
-
-  const onFinish = (values) => {
-    // Implement your logic to handle form submission
-    console.log("Form values:", values);
-  };
-
-  const uploadImage = async () => {
+  const onFinish = async (values) => {
     try {
-      if (!project) {
-        throw new Error("Project data is not available");
-      }
       dispatch(setLoading(true));
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("taskId", task._id);
-      const response = await (formData);
+      const updatedTask = {
+        ...task,
+        ...values,
+        updatedBy: user._id,
+      };
+      const response = await UpdateTask(updatedTask);
       if (response.success) {
-        message.success(response.message);
-        setImages([...images, response.data]);
+        toast.success(response.message);
+        if (project) {
+          await AddNotification({
+            title: `Task "${task.taskName}" in ${project.name} has been updated by ${task.assignedBy.firstName} ${task.assignedBy.lastName} to ${values.status}`,
+            user: task.assignedTo,
+            onClick: `/task/detail/${projectId}/${response.data._id}`,
+            description: values.description,
+            taskName: values.taskName,
+          });
+        }
+
         reloadData();
+        handleClose(); // Close modal after successful update
       } else {
         throw new Error(response.message);
       }
       dispatch(setLoading(false));
     } catch (error) {
       dispatch(setLoading(false));
-      message.error(error.message);
+      toast.error(error.message);
     }
   };
 
-
-    const validateAssignedTo = () => {
+  const validateAssignedTo = () => {
     if (projectMembers && assignedToId) {
       return projectMembers.some(
         (member) =>
           member.user._id === assignedToId &&
-          (member.role === "owner" ||
-            member.role === "Admin" ||
-            member.role === "Employee")
+          ["owner", "Admin", "Employee"].includes(member.role)
       );
     }
     return false;
   };
 
-  const deleteImage = async (image) => {
-    try {
-      if (!project) {
-        throw new Error("Project data is not available");
-      }
-      dispatch(setLoading(true));
-      const attachments = images.filter((img) => img !== image);
-      // UpdateTask function needs to be implemented in apicalls/task.js
-      // const response = await UpdateTask({
-      //   ...task,
-      //   attachments,
-      // });
-      const response = { success: true, message: "Image deleted successfully" };
-      if (response.success) {
-        message.success(response.message);
-        setImages(attachments);
-        reloadData();
-      } else {
-        throw new Error(response.message);
-      }
-      dispatch(setLoading(false));
-    } catch (error) {
-      message.error(error.message);
-      dispatch(setLoading(false));
-    }
-  };
-
   return (
     <Modal
-    title="Add Task"
-    visible={showModal}
-    onCancel={handleClose}
-    footer={[
-      <Button key="back" onClick={handleClose}>
-        Cancel
-      </Button>,
-      <Button key="submit" type="primary" onClick={() => form.submit()}>
-        Save Changes
-      </Button>,
-    ]}
-  >
-    <Form
-      form={form}
-      onFinish={onFinish}
-      labelCol={{ span: 24 }} // Set labelCol to occupy the full width
+      title="Edit Task"
+      visible={showModal}
+      onCancel={handleClose}
+      footer={[
+        <Button key="back" onClick={handleClose}>
+          Cancel
+        </Button>,
+        <Button key="submit" type="primary" onClick={() => form.submit()}>
+          Save Changes
+        </Button>,
+      ]}
     >
-      <>
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label={<span style={{ fontSize: "12px" }}>Task Name</span>}
-              name="taskName"
-              className="form-col"
-              rules={[{ required: true, message: "Please enter task name!" }]}
-            >
-              <Input placeholder="Task Name" style={{ width: "170px" }} />
-            </Form.Item>
-          </Col>
-
-          <Col span={12}>
-            <Form.Item
-              label="Assign To"
-              name="assignedTo"
-              rules={[
-                { required: true, message: "Please select a user!" },
-                {
-                  validator: (_, value) =>
-                    validateAssignedTo()
-                      ? Promise.resolve()
-                      : Promise.reject(
-                          "Invalid user or not a project member with owner, admin, or employee role"
-                        ),
-                },
-              ]}
-            >
-              <Select
-                placeholder="Assign to"
-                onChange={(value) => setAssignedToId(value)} // Set the _id of the selected user
+      <Form form={form} onFinish={onFinish} labelCol={{ span: 24 }}>
+        <>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Task Name</span>}
+                name="taskName"
+                className="form-col"
+                rules={[{ required: true, message: "Please enter task name!" }]}
               >
-                {projectMembers?.map((member) => (
-                  <Option key={member.user._id} value={member.user._id}>
-                    {`${member.user.firstName} ${member.user.lastName}`}
-                  </Option>
-                ))}
-              </Select>
-            </Form.Item>
-          </Col>
-        </Row>
+                <Input placeholder="Task Name" style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
 
-        <Row>
-          <Col span={12}>
-            <Form.Item
-              label={<span style={{ fontSize: "12px" }}>Task Status</span>}
-              name="status"
-              className="form-col"
-            >
-              <Select
-                style={{ width: "170px" }}
-                placeholder="Select a task status"
+            <Col span={12}>
+              <Form.Item
+                label="Assign To"
+                name="assignedTo"
+                rules={[
+                  { required: true, message: "Please select a user!" },
+                  {
+                    validator: (_, value) =>
+                      validateAssignedTo()
+                        ? Promise.resolve()
+                        : Promise.reject(
+                            "Invalid user or not a project member with owner, admin, or employee role"
+                          ),
+                  },
+                ]}
               >
-                <Option value="Pending">Pending</Option>
-                <Option value="Following up">Following up</Option>
-                <Option value="In progress">In progress</Option>
-                <Option value="Ticket Created">Task Cancelled</Option>
-                <Option value="Closed Ticket">Task Completed</Option>
-              </Select>
-            </Form.Item>
-          </Col>
-          <Col span={12}>
-            <Form.Item
-              label={
-                <span style={{ fontSize: "12px" }}>Task Description</span>
-              }
-              name="description"
-              rules={[
-                {
-                  required: true,
-                  message: "Please enter task description!",
-                },
-                ...getAntdFormInputRules,
-              ]}
-            >
-              <Input.TextArea rows={4} placeholder="Enter your text here" />
-            </Form.Item>
-          </Col>
-        </Row>
+                <Select
+                  placeholder="Assign to"
+                  onChange={(value) => setAssignedToId(value)}
+                  disabled
+                >
+                  {projectMembers?.map((member) => (
+                    <Option key={member.user._id} value={member.user._id}>
+                      {`${member.user.firstName} ${member.user.lastName}`}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
 
-        <Row>
-          <Col span={16}>
-            <Form.Item
-              label={<span style={{ fontSize: "12px" }}>Attachments</span>}
-              disabled={!task}
-            >
-              <div>
-                {images.map((image) => {
-                  return (
-                    <span key={image}>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Task Status</span>}
+                name="status"
+                className="form-col"
+              >
+                <Select
+                  style={{ width: "170px" }}
+                  placeholder="Select a task status"
+                >
+                  <Option value="Pending">Pending</Option>
+                  <Option value="Following up">Following up</Option>
+                  <Option value="In progress">In progress</Option>
+                  <Option value="Ticket Created">Task Cancelled</Option>
+                  <Option value="Closed Ticket">Task Completed</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                label={
+                  <span style={{ fontSize: "12px" }}>Task Description</span>
+                }
+                name="description"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter task description!",
+                  },
+                  ...getAntdFormInputRules,
+                ]}
+              >
+                <Input.TextArea rows={4} placeholder="Enter your text here" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col span={16}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Attachments</span>}
+                disabled={!task}
+              >
+                <div>
+                  {images.map((image, index) => (
+                    <span key={index}>
                       <img
                         src={image}
                         alt="Selected"
                         style={{ maxWidth: "50%", marginTop: "10px" }}
                       />
-                      <DeleteOutlined onClick={() => deleteImage(image)} />
+                      <DeleteOutlined
+                        onClick={() =>
+                          setImages(images.filter((_, i) => i !== index))
+                        }
+                      />
                     </span>
-                  );
-                })}
-              </div>
-              <Upload
-                showUploadList={true}
-                beforeUpload={() => false}
-                onChange={(info) => {
-                  setFile(info.file);
-                }}
-              >
-                <Button
-                  icon={<PlusOutlined />}
-                  onClick={uploadImage}
-                  disabled={!file}
-                />
-              </Upload>
-            </Form.Item>
-          </Col>
-        </Row>
-      </>
-    </Form>
-  </Modal>
+                  ))}
+                </div>
+                <Upload
+                  name="files"
+                  showUploadList={false}
+                  beforeUpload={() => false}
+                  onChange={(info) => {
+                    const fileList = info.fileList;
+                    setFiles(fileList); // Update the files state
+                    setImages(
+                      fileList.map((file) =>
+                        URL.createObjectURL(file.originFileObj)
+                      )
+                    ); // Use originFileObj for preview URL
+                  }}
+                  multiple={true}
+                >
+                  <Button icon={<PlusOutlined />} />
+                </Upload>
+              </Form.Item>
+            </Col>
+          </Row>
+        </>
+      </Form>
+    </Modal>
   );
 };
 

@@ -233,7 +233,7 @@ const Task = ({ task }) => {
               </Col>
               <Col span={12}>
                 <div>
-                  <span>Assigned By</span>
+                  <span>Created By</span>
                   <Select
                     defaultValue="all"
                     style={{ width: 120 }}

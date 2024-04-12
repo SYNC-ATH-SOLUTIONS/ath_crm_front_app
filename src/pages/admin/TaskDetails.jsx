@@ -1,3 +1,5 @@
+// TaskDetails.jsx
+
 import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
 import { Button, Card, Col, Input, Popconfirm, Row, Image, Form } from "antd";
@@ -8,6 +10,7 @@ import { GetTaskById, DeleteTask } from "../../apicalls/task";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
+import moment from "moment";
 
 const TaskDetails = () => {
   const [showModal, setShowModal] = useState(false);
@@ -16,7 +19,7 @@ const TaskDetails = () => {
   const handleCloseModal = () => setShowModal(false);
   const { user } = useSelector((state) => state.users) || {};
   const [task, setTask] = useState(null);
-  const [projectMembers, setProjectMembers] = useState([]);
+  const [projectMembers, setProjectMembers] = useState([]); // Initialize projectMembers state
   const [assignedToName, setAssignedToName] = useState(null);
   const [assignedByName, setAssignedByName] = useState(null);
   const navigate = useNavigate();
@@ -137,6 +140,9 @@ const TaskDetails = () => {
               <EditTaskModal
                 showModal={showModal}
                 handleClose={handleCloseModal}
+                reloadData={fetchTaskDetails} // Pass reload function to update task details after edit
+                task={task} // Pass current task details to modal for editing
+                projectMembers={projectMembers} // Pass projectMembers to the modal
               />
             </div>
 
@@ -214,7 +220,7 @@ const TaskDetails = () => {
                               <Form.Item
                                 label={
                                   <span style={{ fontSize: "12px" }}>
-                                    Assigned By:
+                                    Created By:
                                   </span>
                                 }
                                 className="form-col"
@@ -232,6 +238,65 @@ const TaskDetails = () => {
                               </Form.Item>
                             </Col>
                           </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Task Status
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={task.status} readOnly />
+                              </Form.Item>
+                            </Col>
+                            {/* <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Updated By:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    task && task.updatedBy
+                                      ? task.updatedBy.firstName +
+                                        " " +
+                                        task.updatedBy.lastName
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col> */}
+
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Last updated at:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    task && task.updatedAt
+                                      ? moment(task.updatedAt).format(
+                                          "MMMM Do YYYY, h:mm:ss a"
+                                        )
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
                           <Row>
                             <Col span={24}>
                               <Form.Item
