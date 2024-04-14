@@ -1,51 +1,140 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Table as AntTable, Button, Space } from "antd";
-import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
+import {
+  Table as AntTable,
+  Button,
+  Space,
+  Modal,
+  Select,
+  Row,
+  Col,
+} from "antd";
+import {
+  PlusOutlined,
+  UserAddOutlined,
+  EyeOutlined,
+} from "@ant-design/icons";
 import AddContactModal from "../../components/addcontact/AddContactModal";
-import { NavLink } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
+import { setLoading } from "../../redux/loadersSlice";
+import toast from "react-hot-toast";
+import { useDispatch, useSelector } from "react-redux";
+import { GetAllContacts } from "../../apicalls/contact";
+import { getDateFormat } from "../../utils/helpers";
+import { GetProjectById } from "../../apicalls/projects";
 
-const Contact = () => {
+const { Option } = Select;
+
+const Contact = ({ contact }) => {
+  const [filters, setFilters] = useState({
+    gender: "all",
+    assignedTo: "all",
+    createdBy: "all",
+  });
   const { projectId } = useParams();
   const [showModal, setShowModal] = useState(false);
+  const [project, setProject] = useState(null);
+  const dispatch = useDispatch();
+  const [contacts, setContacts] = useState([]);
+  const [showAddContactModal, setShowAddContactModal] = useState(false);
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const { user } = useSelector((state) => state.users) || {};
 
-  const handleShowModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
 
-  const tableData = [
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    ["1,002", "Jane", "Doe", "Referral", "Manager", "NY", "US"],
-    // ... (other rows)
-  ];
+    fetchData();
+  }, [dispatch, projectId]);
+
+  useEffect(() => {
+    if (project) {
+      getContacts();
+    }
+  }, [project, filters]);
+
+  const getContacts = async () => {
+    try {
+      dispatch(setLoading(true));
+      const response = await GetAllContacts({
+        project: project?._id,
+        ...filters,
+      });
+      dispatch(setLoading(false));
+      if (response.success) {
+        setContacts(response.data);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
+  };
+
+  const handleAddContact = () => {
+    setShowAddContactModal(true);
+  };
 
   const columns = [
-    { title: "#", dataIndex: "0" },
-    { title: "First Name", dataIndex: "1" },
-    { title: "Last Name", dataIndex: "2" },
-    { title: "Source", dataIndex: "3" },
-    { title: "Owner", dataIndex: "4" },
-    { title: "State", dataIndex: "5" },
-    { title: "Country", dataIndex: "6" },
+    {
+      title: "First Name",
+      dataIndex: "contactFirstName",
+      render: (text, record) => record.contactFirstName,
+    },
+    {
+      title: "Assigned To",
+      dataIndex: "assignedTo",
+      render: (text, record) =>
+        record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
+    },
+    {
+      title: "Owner",
+      dataIndex: "createdBy",
+      render: (text, record) =>
+        record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
+    },
+    {
+      title: "Assigned On",
+      dataIndex: "createdAt",
+      render: (text, record) => getDateFormat(text),
+    },
+    {
+      title: "Source",
+      dataIndex: "contactSource",
+      render: (text, record) => record.contactSource,
+    },
+    {
+      title: "Phone",
+      dataIndex: "phoneNumbers",
+      render: (text, record) => record.contactSource,
+    },
+    {
+      title: "Email",
+      dataIndex: "contactEmail",
+      render: (text, record) => record.contactEmail,
+    },
     {
       title: "Action",
       key: "action",
-      render: () => (
+      render: (_, record) => (
         <Space size="middle">
           <Button type="primary" icon={<UserAddOutlined />} />
-          <NavLink to={`/contact/detail/${projectId}`}> 
-            <span>
-              {" "}
-              <Button type="danger" icon={<EyeOutlined />} />
-            </span>
+          <NavLink to={`/contact/detail/${projectId}/${record._id}`}>
+            <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
       ),
@@ -53,6 +142,7 @@ const Contact = () => {
   ];
 
   const rowSelection = {
+    type: "checkbox",
     onChange: (selectedRowKeys, selectedRows) => {
       console.log(
         `selectedRowKeys: ${selectedRowKeys}`,
@@ -62,12 +152,16 @@ const Contact = () => {
     },
   };
 
+  useEffect(() => {
+    getContacts();
+  }, [filters]);
+
   return (
     <>
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-          <Sidebar projectId={projectId} />
+            <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -76,7 +170,7 @@ const Contact = () => {
                 <Button
                   type="primary"
                   className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleShowModal}
+                  onClick={handleAddContact}
                 >
                   <PlusOutlined />
                   Add Contact
@@ -84,40 +178,131 @@ const Contact = () => {
                 <Button
                   type="default"
                   className="dropdown-toggle d-flex align-items-center gap-1 me-3"
+                  onClick={() => setShowFilterModal(true)}
                 >
-                  <i className="bi bi-person-lines-fill"></i>
-                  All Contacts
+                  <i className="bi bi-list-task"></i>
+                  Filter Contacts
                 </Button>
+
                 <div className="btn-group me-2">
                   <Button type="default">Import</Button>
                   <Button type="default">Export</Button>
                 </div>
-                <Button
-                  type="default"
-                  className="dropdown-toggle d-flex align-items-center gap-1"
-                >
-                  <i className="bi bi-calendar3"></i>
-                  This week
-                </Button>
               </div>
-              <AddContactModal
-                showModal={showModal}
-                handleClose={handleCloseModal}
-              />
             </div>
-
-            <h2 className="mt-5">My Contact</h2>
-
+            <h2 className="mt-5">All Contact</h2>
             <div className="table-responsive">
               <AntTable
                 columns={columns}
-                dataSource={tableData.map((row, index) => ({
-                  ...row,
-                  key: index.toString(),
-                }))}
+                project={projectId}
+                dataSource={contacts}
                 rowSelection={rowSelection}
               />
             </div>
+            <AddContactModal
+              showModal={showAddContactModal}
+              handleClose={() => setShowAddContactModal(false)}
+              project={project}
+              reloadData={getContacts}
+              initailContact={contact}
+            />
+            <Modal
+              title="Filter Options"
+              visible={showFilterModal}
+              onCancel={() => setShowFilterModal(false)}
+              footer={[
+                <Button
+                  key="submit"
+                  type="primary"
+                  onClick={() => {
+                    setShowFilterModal(false);
+                    getContacts(); // Fetch tasks with updated filters
+                  }}
+                >
+                  Apply
+                </Button>,
+                <Button
+                  key="cancel"
+                  onClick={() => setShowFilterModal(false)}
+                >
+                  Cancel
+                </Button>,
+              ]}
+            >
+              <Row>
+                <Col span={12}>
+                  <div>
+                    <span>Gender</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, gender: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      <Option value="male">Male</Option>
+                      <Option value="female">Female</Option>
+                      <Option value="other">Other</Option>
+                    </Select>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div>
+                    <span>Created By</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, assignedBy: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      {project?.members
+                        ?.filter((m) =>
+                          ["owner", "admin", "employee"].includes(
+                            m.role.toLowerCase()
+                          )
+                        )
+                        .map((m) => (
+                          <Option key={m.user._id} value={m.user._id}>
+                            {m.user.firstName + " " + m.user.lastName}
+                          </Option>
+                        ))}
+                    </Select>
+                    {/* {console.log("Assigned By options:", project?.members)} */}
+                  </div>
+                </Col>
+              </Row>
+              <Row>
+                <Col span={12}>
+                  <div className="mt-3">
+                    <span>Assigned To</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, assignedTo: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      {project?.members
+                        ?.filter((m) =>
+                          ["owner", "admin", "employee"].includes(
+                            m.role.toLowerCase()
+                          )
+                        )
+                        .map((m) => (
+                          <Option key={m.user._id} value={m.user._id}>
+                            {m.user.firstName + " " + m.user.lastName}
+                          </Option>
+                        ))}
+                    </Select>
+                    {/* {console.log("Assigned To options:", project?.members)} */}
+                  </div>
+                </Col>
+              </Row>
+            </Modal>
           </main>
         </div>
       </div>

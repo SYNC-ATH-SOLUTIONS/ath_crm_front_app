@@ -120,8 +120,8 @@ const TaskDetails = () => {
                   className="d-flex align-items-center gap-1 me-3"
                   onClick={handleShowModal}
                 >
-                  <EditOutlined />
-                  Edit Task
+                  <EditOutlined /> 
+                  Update Task
                 </Button>
                 {shouldShowDeleteButton() && (
                   <Popconfirm

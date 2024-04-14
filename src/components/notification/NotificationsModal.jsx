@@ -81,7 +81,7 @@ const NotificationsModal = ({
             <Text className="text-center">No Notifications</Text>
           </div>
         )}
-        <List
+        <List 
           itemLayout="horizontal"
           dataSource={notifications}
           renderItem={(item) => (

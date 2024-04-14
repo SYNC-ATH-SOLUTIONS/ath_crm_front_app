@@ -18,6 +18,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
+import { GetProjectById } from "../../apicalls/projects";
 
 const { Option } = Select;
 
@@ -37,7 +38,7 @@ const EditTaskModal = ({
   const dispatch = useDispatch();
   // const [project, setProject] = useState(null);
   // const [projectMembers, setProjectMembers] = useState(null);
-  const [assignedToId, setAssignedToId] = useState(null);
+  // const [assignedToId, setAssignedToId] = useState(null);
 
   useEffect(() => {
     if (task) {
@@ -52,6 +53,9 @@ const EditTaskModal = ({
     }
   }, [task, form]);
 
+
+
+
   const onFinish = async (values) => {
     try {
       dispatch(setLoading(true));
@@ -63,6 +67,8 @@ const EditTaskModal = ({
       const response = await UpdateTask(updatedTask);
       if (response.success) {
         toast.success(response.message);
+
+        // Use existing user IDs to send notifications
         if (project) {
           await AddNotification({
             title: `Task "${task.taskName}" in ${project.name} has been updated by ${task.assignedBy.firstName} ${task.assignedBy.lastName} to ${values.status}`,
@@ -85,20 +91,9 @@ const EditTaskModal = ({
     }
   };
 
-  const validateAssignedTo = () => {
-    if (projectMembers && assignedToId) {
-      return projectMembers.some(
-        (member) =>
-          member.user._id === assignedToId &&
-          ["owner", "Admin", "Employee"].includes(member.role)
-      );
-    }
-    return false;
-  };
-
   return (
     <Modal
-      title="Edit Task"
+      title="Update Task"
       visible={showModal}
       onCancel={handleClose}
       footer={[
@@ -126,38 +121,6 @@ const EditTaskModal = ({
 
             <Col span={12}>
               <Form.Item
-                label="Assign To"
-                name="assignedTo"
-                rules={[
-                  { required: true, message: "Please select a user!" },
-                  {
-                    validator: (_, value) =>
-                      validateAssignedTo()
-                        ? Promise.resolve()
-                        : Promise.reject(
-                            "Invalid user or not a project member with owner, admin, or employee role"
-                          ),
-                  },
-                ]}
-              >
-                <Select
-                  placeholder="Assign to"
-                  onChange={(value) => setAssignedToId(value)}
-                  disabled
-                >
-                  {projectMembers?.map((member) => (
-                    <Option key={member.user._id} value={member.user._id}>
-                      {`${member.user.firstName} ${member.user.lastName}`}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row>
-            <Col span={12}>
-              <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Task Status</span>}
                 name="status"
                 className="form-col"
@@ -169,11 +132,14 @@ const EditTaskModal = ({
                   <Option value="Pending">Pending</Option>
                   <Option value="Following up">Following up</Option>
                   <Option value="In progress">In progress</Option>
-                  <Option value="Ticket Created">Task Cancelled</Option>
-                  <Option value="Closed Ticket">Task Completed</Option>
+                  <Option value="Task Cancelled">Task Cancelled</Option>
+                  <Option value="Task Completed">Task Completed</Option>
                 </Select>
               </Form.Item>
             </Col>
+          </Row>
+
+          <Row>
             <Col span={12}>
               <Form.Item
                 label={
