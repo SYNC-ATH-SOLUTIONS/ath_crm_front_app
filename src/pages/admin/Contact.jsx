@@ -9,11 +9,7 @@ import {
   Row,
   Col,
 } from "antd";
-import {
-  PlusOutlined,
-  UserAddOutlined,
-  EyeOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddContactModal from "../../components/addcontact/AddContactModal";
 import { NavLink, useParams } from "react-router-dom";
 import { setLoading } from "../../redux/loadersSlice";
@@ -71,7 +67,7 @@ const Contact = ({ contact }) => {
       dispatch(setLoading(true));
       const response = await GetAllContacts({
         project: project?._id,
-        ...filters,
+        gender: filters.gender !== "all" ? [filters.gender] : undefined, // Filter by gender if not "all"
       });
       dispatch(setLoading(false));
       if (response.success) {
@@ -96,16 +92,30 @@ const Contact = ({ contact }) => {
       render: (text, record) => record.contactFirstName,
     },
     {
-      title: "Assigned To",
-      dataIndex: "assignedTo",
-      render: (text, record) =>
-        record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
+      title: "Last Name",
+      dataIndex: "contactLasttName",
+      render: (text, record) => record.contactLastName,
+    },
+    {
+      title: "Gender",
+      dataIndex: "gender",
+      render: (text, record) => {
+        // Parse the gender value as JSON to remove the square brackets and double quotes
+        const genderValue = JSON.parse(record.gender[0]);
+        return genderValue;
+      },
     },
     {
       title: "Owner",
       dataIndex: "createdBy",
       render: (text, record) =>
         record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
+    },
+    {
+      title: "Assigned To",
+      dataIndex: "assignedTo",
+      render: (text, record) =>
+        record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
     },
     {
       title: "Assigned On",
@@ -120,8 +130,25 @@ const Contact = ({ contact }) => {
     {
       title: "Phone",
       dataIndex: "phoneNumbers",
-      render: (text, record) => record.contactSource,
+      render: (phoneNumbers, record) => {
+        // Parse the inner array of phone numbers
+        const parsedPhoneNumbers = phoneNumbers.map((numString) =>
+          JSON.parse(numString)
+        );
+
+        // Display only the first phone number if it exists
+        if (
+          parsedPhoneNumbers &&
+          parsedPhoneNumbers.length > 0 &&
+          parsedPhoneNumbers[0].length > 0
+        ) {
+          return parsedPhoneNumbers[0][0];
+        } else {
+          return "";
+        }
+      },
     },
+
     {
       title: "Email",
       dataIndex: "contactEmail",
@@ -221,10 +248,7 @@ const Contact = ({ contact }) => {
                 >
                   Apply
                 </Button>,
-                <Button
-                  key="cancel"
-                  onClick={() => setShowFilterModal(false)}
-                >
+                <Button key="cancel" onClick={() => setShowFilterModal(false)}>
                   Cancel
                 </Button>,
               ]}

@@ -11,11 +11,11 @@ import {
 } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
-import { NavLink, useParams} from "react-router-dom"; // Import Link
+import { NavLink, useParams } from "react-router-dom"; // Import Link
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { GetAllTasks,} from "../../apicalls/task";
+import { GetAllTasks } from "../../apicalls/task";
 import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
 

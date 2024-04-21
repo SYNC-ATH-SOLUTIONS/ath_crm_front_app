@@ -28,7 +28,7 @@ const { Option } = Select;
 const AddContactModal = ({
   showModal,
   reloadData,
-  initialContact, 
+  initialContact,
   handleClose,
 }) => {
   const { projectId, contactId } = useParams();
@@ -123,7 +123,7 @@ const AddContactModal = ({
       formData.append("occupation", occupation);
       formData.append("location[state]", state);
       formData.append("location[country]", country);
-      
+
       formData.append(
         "phoneNumbers",
         JSON.stringify([phoneNumbers, additionalPhoneNumbers])
@@ -140,10 +140,10 @@ const AddContactModal = ({
 
       if (response.success) {
         AddNotification({
-          title: `You have been assigned a new contact "${contactFirstName}" in ${project.name}`,
+          title: `You have been assigned a new contact "${contactFirstName} ${contactLastName}" in ${project.name}`,
           user: assignedTo,
           onClick: `/contact/detail/${projectId}/${response.data._id}`,
-          description: phoneNumbers,
+          description: `Please reach out to the contact via ${phoneNumbers}`,
           contactFirstName: contactFirstName,
         });
 
@@ -232,7 +232,7 @@ const AddContactModal = ({
                 initialValue={["male", "female", "others"]} // Set initial value as array
               >
                 <Select
-                  mode="multiple" // Enable multiple selection
+                  // mode="multiple" // Enable multiple selection
                   style={{ width: "170px" }}
                   placeholder="Gender"
                   options={[
@@ -248,7 +248,7 @@ const AddContactModal = ({
           <Row>
             <Col span={12}>
               <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Customer Email</span>}
+                label={<span style={{ fontSize: "12px" }}>Email Address</span>}
                 name="contactEmail"
                 className="form-col"
                 rules={[
@@ -362,7 +362,28 @@ const AddContactModal = ({
           </Row>
 
           <Row>
-            <Col span={32}>
+
+          <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Occupation</span>}
+                name="occupation" // Corrected name
+                className="form-col"
+                rules={[
+                  {
+                    required: true,
+                    message: "Occupation is required",
+                  },
+                ]}
+              >
+                <Input.TextArea
+                  rows={4}
+                  placeholder="Enter contact occupation"
+                  style={{ width: "400px" }}
+                />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Address</span>}
                 name="contactAddress" // Corrected name

@@ -120,7 +120,7 @@ const TaskDetails = () => {
                   className="d-flex align-items-center gap-1 me-3"
                   onClick={handleShowModal}
                 >
-                  <EditOutlined /> 
+                  <EditOutlined />
                   Update Task
                 </Button>
                 {shouldShowDeleteButton() && (
@@ -250,29 +250,20 @@ const TaskDetails = () => {
                                 className="form-col"
                               >
                                 <Input value={task.status} readOnly />
+                                {task.updatedBy && (
+                                  <span
+                                    style={{
+                                      fontSize: "12px",
+                                      marginLeft: "10px",
+                                    }}
+                                  >
+                                    Updated by: {task.updatedBy.firstName}{" "}
+                                    {task.updatedBy.lastName}
+                                  </span>
+                                )}
                               </Form.Item>
                             </Col>
-                            {/* <Col span={12}>
-                              <Form.Item
-                                label={
-                                  <span style={{ fontSize: "12px" }}>
-                                    Updated By:
-                                  </span>
-                                }
-                                className="form-col"
-                              >
-                                <Input
-                                  value={
-                                    task && task.updatedBy
-                                      ? task.updatedBy.firstName +
-                                        " " +
-                                        task.updatedBy.lastName
-                                      : "N/A"
-                                  }
-                                  readOnly
-                                />
-                              </Form.Item>
-                            </Col> */}
+                          
 
                             <Col span={12}>
                               <Form.Item

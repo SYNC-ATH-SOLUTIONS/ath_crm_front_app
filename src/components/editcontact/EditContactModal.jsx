@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Modal,
   Form,
@@ -11,34 +11,90 @@ import {
   Row,
   Col,
 } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { UpdateContact } from "../../apicalls/contact";
+import { getAntdFormInputRules } from "../../utils/helpers";
+import { useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { AddNotification } from "../../apicalls/notifications";
+import { setLoading } from "../../redux/loadersSlice";
+import toast from "react-hot-toast";
+import { GetProjectById } from "../../apicalls/projects";
+import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
 
 const { Option } = Select;
 
-const EditContactModal = ({ showModal, handleClose }) => {
-  const [currentStep, setCurrentStep] = useState(1);
+const EditContactModal = ({
+  showModal,
+  handleClose,
+  reloadData,
+  contact,
+  projectMembers,
+  project,
+}) => {
   const [form] = Form.useForm();
-  const [selectedImage, setSelectedImage] = useState(null);
+  const { projectId, contactId } = useParams();
+  const { user } = useSelector((state) => state.users);
+  const [files, setFiles] = useState([]);
+  const [images, setImages] = useState([]);
+  const dispatch = useDispatch();
+  const [country, setCountry] = useState("");
+  const [state, setState] = useState("");
 
-  const handleNext = () => {
-    setCurrentStep(currentStep + 1);
-  };
-
-  const handlePrev = () => {
-    setCurrentStep(currentStep - 1);
-  };
-
-  const handleImageChange = (info) => {
-    if (info.file.status === "done") {
-      setSelectedImage(info.file.originFileObj);
-    } else if (info.file.status === "error") {
-      message.error("Image upload failed.");
+  useEffect(() => {
+    if (contact) {
+      form.setFieldsValue({
+        contactFirstName: contact.contactFirstName || '',
+        contactLastName: contact.contactLastName || '',
+        contactSource: contact.contactSource || '',
+        gender: contact.gender || '',
+        contactEmail: contact.contactEmail || '',
+        contactAddress: contact.contactAddress || '',
+        occupation: contact.occupation || '',
+        phoneNumbers: contact.phoneNumbers || '',
+        additionalPhoneNumbers: contact.additionalPhoneNumbers || '',
+        assignedTo: contact.assignedTo || '',
+        location: {
+          state: contact.location.state || '',
+          country: contact.location.country || '',
+        },
+      });
+      setImages(contact.attachments || []);
+      setCountry(contact.location.country || '');
+      setState(contact.location.state || '');
     }
-  };
+  }, [form, contact]);
 
-  const onFinish = (values) => {
-    // Implement your logic to handle form submission
-    console.log("Form values:", values);
+  const onFinish = async (values) => {
+    try {
+      dispatch(setLoading(true));
+      const updatedContact = {
+        ...contact,
+        ...values,
+        updatedBy: user._id,
+      };
+      const response = await UpdateContact(updatedContact);
+      if (response.success) {
+        toast.success(response.message);
+        if (project) {
+          await AddNotification({
+            title: `Contact "${contact.contactName}" in ${project.name} has been updated by ${contact.createdBy.firstName} ${contact.assignedBy.lastName} to ${values.status}`,
+            user: contact.assignedTo,
+            onClick: `/contact/detail/${projectId}/${response.data._id}`,
+            description: values.description,
+            taskName: values.taskName,
+          });
+        }
+        reloadData();
+        handleClose();
+      } else {
+        throw new Error(response.message);
+      }
+      dispatch(setLoading(false));
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
   };
 
   return (
@@ -46,235 +102,226 @@ const EditContactModal = ({ showModal, handleClose }) => {
       title="Edit Contact"
       visible={showModal}
       onCancel={handleClose}
-      footer={null}
+      footer={[
+        <Button key="back" onClick={handleClose}>
+          Cancel
+        </Button>,
+        <Button key="submit" type="primary" onClick={() => form.submit()}>
+          Save Changes
+        </Button>,
+      ]}
     >
       <Form
         form={form}
         onFinish={onFinish}
-        className={`form-step-${currentStep}`}
-        labelCol={{ span: 24 }} // Set labelCol to occupy the full width
+        labelCol={{ span: 24 }}
       >
-        {currentStep === 1 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>First Name</span>}
-                  name="contactName"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter first name" },
-                  ]}
-                >
-                  <Input style={{ width: "170px" }} />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Last Name</span>}
-                  name="contactName"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter last name" },
-                  ]}
-                >
-                  <Input style={{ width: "170px" }} />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Source</span>}
-                  name="contact"
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select contact source!",
-                    },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Contact source"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Internal Sales", label: "Internal Sales" },
-                        { value: "Facebook", label: "Facebook" },
-                        { value: "Instagram", label: "Instagram" },
-                        { value: "X App", label: "X App" },
-                        { value: "Website", label: "Website" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Gender</span>}
-                  name="gender"
-                  className="form-col"
-                  rules={[{ required: true, message: "Please select gender" }]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Gender"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Male", label: "Male" },
-                        { value: "Female", label: "Female" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item className="form-col">
-                  <Button type="primary" onClick={handleNext}>
-                    Next
-                  </Button>
-                </Form.Item>
-              </Col>
-            </Row>
-          </>
-        )}
-        {currentStep === 2 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Customer Email</span>
-                  }
-                  name="customerEmail"
-                  className="form-col"
-                  rules={[
-                    {
-                      type: "email",
-                      message: "Please enter a valid email address!",
-                    },
-                    {
-                      required: true,
-                      message: "Please enter customer email!",
-                    },
-                  ]}
-                >
-                  <Input
-                    type="email"
-                    placeholder="Email"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Phone number</span>}
-                  name="PhoneNumber"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter phone number!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Phone Number"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>State</span>}
-                  name={["address", "State"]}
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "State is required",
-                    },
-                  ]}
-                >
-                  <Select
-                    placeholder="Select State"
-                    style={{
-                      width: "170px",
-                    }}
-                  >
-                    <Option value="Lagos">Lagos</Option>
-                    <Option value="Abuja">Abuja</Option>
-                    <Option value="Uyo">Uyo</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Address</span>}
-                  name={["address", "street"]}
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Street is required",
-                    },
-                  ]}
-                >
-                  <Input
-                    style={{
-                      width: "170px",
-                    }}
-                    placeholder="Input street"
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Form.Item label="Upload Image">
-                <Upload
-                  showUploadList={false}
-                  beforeUpload={() => false}
-                  onChange={handleImageChange}
-                >
-                  <Button icon={<PlusOutlined />} />
-                </Upload>
-                {selectedImage && (
-                  <img
-                    src={URL.createObjectURL(selectedImage)}
-                    alt="Selected"
-                    style={{ maxWidth: "100%", marginTop: "10px" }}
-                  />
-                )}
+        <>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>First Name</span>}
+                name="contactFirstName"
+                className="form-col"
+                rules={[{ required: true, message: "Please enter first name" }]}
+              >
+                <Input style={{ width: "170px" }} />
               </Form.Item>
-            </Row>
+            </Col>
 
-            <Row>
-              <Col span={12}>
-                <Button type="default" onClick={handlePrev}>
-                  Previous
-                </Button>
-              </Col>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Last Name</span>}
+                name="contactLastName"
+                className="form-col"
+                rules={[{ required: true, message: "Please enter last name" }]}
+              >
+                <Input style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
+          </Row>
 
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                  Save Changes
-                </Button>
-              </Col>
-            </Row>
-          </>
-        )}
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Source</span>}
+                name="contactSource"
+                className="form-col"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select contact source!",
+                  },
+                ]}
+              >
+                <Input style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Gender</span>}
+                name="gender"
+                className="form-col"
+                rules={[{ required: true, message: "Please select a gender" }]}
+                initialValue={["male", "female", "others"]}
+              >
+                <Select
+                  style={{ width: "170px" }}
+                  placeholder="Gender"
+                  options={[
+                    { value: "male", label: "Male" },
+                    { value: "female", label: "Female" },
+                    { value: "others", label: "Others" },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Email Address</span>}
+                name="contactEmail"
+                className="form-col"
+                rules={[
+                  {
+                    type: "email",
+                    message: "Please enter a valid email address!",
+                  },
+                  {
+                    required: true,
+                    message: "Please enter customer email!",
+                  },
+                ]}
+              >
+                <Input
+                  type="email"
+                  placeholder="Email"
+                  style={{ width: "170px" }}
+                />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Phone number</span>}
+                name="phoneNumbers"
+                className="form-col"
+                rules={[
+                  { required: true, message: "Please enter phone number!" },
+                ]}
+              >
+                <Input placeholder="Phone Number" style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Country</span>}
+                name={["location", "country"]}
+                className="form-col"
+                rules={[{ required: true, message: "Country is required" }]}
+              >
+                <CountryDropdown
+                  value={country}
+                  onChange={(val) => setCountry(val)}
+                  priorityOptions={["US", "GB", "CA"]}
+                  style={{ width: "170px" }}
+                />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>State</span>}
+                name={["location", "state"]}
+                className="form-col"
+                rules={[{ required: true, message: "State is required" }]}
+              >
+                <RegionDropdown
+                  country={country}
+                  value={state}
+                  onChange={(val) => setState(val)}
+                  style={{ width: "170px" }}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            label={<span style={{ fontSize: "12px" }}>Address</span>}
+            name="contactAddress"
+            className="form-col"
+            rules={[{ required: true, message: "Please enter address!" }]}
+          >
+            <Input.TextArea
+              placeholder="Address"
+              style={{ width: "380px" }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={<span style={{ fontSize: "12px" }}>Occupation</span>}
+            name="occupation"
+            className="form-col"
+            rules={[
+              { required: true, message: "Please enter customer occupation!" },
+            ]}
+          >
+            <Input placeholder="Occupation" style={{ width: "380px" }} />
+          </Form.Item>
+
+          <Form.Item
+            label={<span style={{ fontSize: "12px" }}>Additional Phone Numbers</span>}
+            name="additionalPhoneNumbers"
+            className="form-col"
+          >
+            <Input.TextArea
+              placeholder="Additional Phone Numbers"
+              style={{ width: "380px" }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Contact Images" className="form-col">
+            <Upload
+              multiple
+              fileList={files}
+              onChange={({ fileList }) => {
+                setFiles(fileList);
+                form.setFieldsValue({ attachments: fileList });
+              }}
+              beforeUpload={(file) => {
+                setFiles([...files, file]);
+                return false;
+              }}
+            >
+              <Button icon={<PlusOutlined />} />
+            </Upload>
+            <Space direction="vertical">
+              {images.map((image, index) => (
+                <Space align="baseline" key={index}>
+                  <img
+                    src={image}
+                    alt="contact"
+                    style={{ width: "100px", height: "100px" }}
+                  />
+                  <Button
+                    icon={<DeleteOutlined />}
+                    onClick={() => {
+                      const newImages = [...images];
+                      newImages.splice(index, 1);
+                      setImages(newImages);
+                    }}
+                  />
+                </Space>
+              ))}
+            </Space>
+          </Form.Item>
+        </>
       </Form>
     </Modal>
   );
