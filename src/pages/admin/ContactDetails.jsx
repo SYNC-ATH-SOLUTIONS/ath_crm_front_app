@@ -326,7 +326,7 @@ const ContactDetails = () => {
                                 <Input
                                   value={
                                     contact && contact.phoneNumbers
-                                      ? JSON.parse(contact.phoneNumbers)[0] // Parse the first phone number
+                                      ? contact.phoneNumbers[0] // Access the first phone number directly
                                       : "N/A"
                                   }
                                   readOnly
@@ -344,8 +344,10 @@ const ContactDetails = () => {
                               >
                                 <Input
                                   value={
-                                    contact && contact.phoneNumbers
-                                      ? JSON.parse(contact.phoneNumbers)[1] // Parse the second phone number (Work Number)
+                                    contact &&
+                                    contact.phoneNumbers &&
+                                    contact.phoneNumbers.length > 1
+                                      ? contact.phoneNumbers[1] // Access the second phone number directly
                                       : "N/A"
                                   }
                                   readOnly

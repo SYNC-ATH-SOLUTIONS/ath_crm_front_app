@@ -44,36 +44,48 @@ const EditContactModal = ({
   useEffect(() => {
     if (contact) {
       form.setFieldsValue({
-        contactFirstName: contact.contactFirstName || '',
-        contactLastName: contact.contactLastName || '',
-        contactSource: contact.contactSource || '',
-        gender: contact.gender || '',
-        contactEmail: contact.contactEmail || '',
-        contactAddress: contact.contactAddress || '',
-        occupation: contact.occupation || '',
-        phoneNumbers: contact.phoneNumbers || '',
-        additionalPhoneNumbers: contact.additionalPhoneNumbers || '',
-        assignedTo: contact.assignedTo || '',
+        contactFirstName: contact.contactFirstName || "",
+        contactLastName: contact.contactLastName || "",
+        contactSource: contact.contactSource || "",
+        gender: contact.gender || "",
+        contactEmail: contact.contactEmail || "",
+        contactAddress: contact.contactAddress || "",
+        occupation: contact.occupation || "",
+        phoneNumbers: contact.phoneNumbers[0] || "", // Set the first phone number
+        additionalPhoneNumbers: contact.phoneNumbers[1] || "", // Set the second phone number
+        assignedTo: contact.assignedTo || "",
         location: {
-          state: contact.location.state || '',
-          country: contact.location.country || '',
+          state: contact.location.state || "",
+          country: contact.location.country || "",
         },
       });
       setImages(contact.attachments || []);
-      setCountry(contact.location.country || '');
-      setState(contact.location.state || '');
+      setCountry(contact.location.country || "");
+      setState(contact.location.state || "");
     }
   }, [form, contact]);
 
   const onFinish = async (values) => {
     try {
       dispatch(setLoading(true));
+      const { phoneNumbers, additionalPhoneNumbers, ...restValues } = values;
+
+      const updatedValues = {
+        ...restValues,
+        phoneNumbers,
+        additionalPhoneNumbers: additionalPhoneNumbers
+          .split("\n")
+          .filter(Boolean), // Split additional phone numbers by newline and remove empty strings
+      };
+
       const updatedContact = {
         ...contact,
-        ...values,
+        ...updatedValues,
         updatedBy: user._id,
       };
+
       const response = await UpdateContact(updatedContact);
+
       if (response.success) {
         toast.success(response.message);
         if (project) {
@@ -111,11 +123,7 @@ const EditContactModal = ({
         </Button>,
       ]}
     >
-      <Form
-        form={form}
-        onFinish={onFinish}
-        labelCol={{ span: 24 }}
-      >
+      <Form form={form} onFinish={onFinish} labelCol={{ span: 24 }}>
         <>
           <Row>
             <Col span={12}>
@@ -258,10 +266,7 @@ const EditContactModal = ({
             className="form-col"
             rules={[{ required: true, message: "Please enter address!" }]}
           >
-            <Input.TextArea
-              placeholder="Address"
-              style={{ width: "380px" }}
-            />
+            <Input.TextArea placeholder="Address" style={{ width: "380px" }} />
           </Form.Item>
 
           <Form.Item
@@ -276,7 +281,9 @@ const EditContactModal = ({
           </Form.Item>
 
           <Form.Item
-            label={<span style={{ fontSize: "12px" }}>Additional Phone Numbers</span>}
+            label={
+              <span style={{ fontSize: "12px" }}>Additional Phone Numbers</span>
+            }
             name="additionalPhoneNumbers"
             className="form-col"
           >

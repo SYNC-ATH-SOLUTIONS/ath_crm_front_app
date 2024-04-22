@@ -97,7 +97,6 @@ const AddContactModal = ({
       const {
         contactFirstName,
         contactLastName,
-        gender,
         contactEmail,
         contactAddress,
         contactSource,
@@ -131,10 +130,8 @@ const AddContactModal = ({
       formData.append("location[state]", state);
       formData.append("location[country]", country);
 
-      formData.append(
-        "phoneNumbers",
-        JSON.stringify([phoneNumbers, additionalPhoneNumbers])
-      ); // Combine primary and additional phone numbers
+      formData.append("phoneNumbers", phoneNumbers); // Append primary phone number
+      formData.append("phoneNumbers", additionalPhoneNumbers); // Append additional phone number
       formData.append("assignedTo", assignedTo);
       formData.append("createdBy", user._id);
       formData.append("contactId", contactId);

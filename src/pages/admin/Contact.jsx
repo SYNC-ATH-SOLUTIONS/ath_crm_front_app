@@ -129,24 +129,14 @@ const Contact = ({ contact }) => {
       title: "Phone",
       dataIndex: "phoneNumbers",
       render: (phoneNumbers, record) => {
-        // Parse the inner array of phone numbers
-        const parsedPhoneNumbers = phoneNumbers.map((numString) =>
-          JSON.parse(numString)
-        );
+        // Extract the first phone number without JSON parsing
+        const firstPhoneNumber = phoneNumbers[0]
+          ? phoneNumbers[0].replace(/[$$$$"]/g, "").split(",")[0]
+          : "";
 
-        // Display only the first phone number if it exists
-        if (
-          parsedPhoneNumbers &&
-          parsedPhoneNumbers.length > 0 &&
-          parsedPhoneNumbers[0].length > 0
-        ) {
-          return parsedPhoneNumbers[0][0];
-        } else {
-          return "";
-        }
+        return firstPhoneNumber || "";
       },
     },
-
     {
       title: "Email",
       dataIndex: "contactEmail",
