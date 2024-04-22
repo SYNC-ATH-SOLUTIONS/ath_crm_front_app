@@ -192,11 +192,11 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input.TextArea
-                                  rows={4}
+                                <Input
+                                
                                   value={contact.contactLastName}
                                   readOnly
-                                  style={{ width: "400px" }}
+                                
                                 />
                               </Form.Item>
                             </Col>
@@ -307,11 +307,11 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input.TextArea
-                                  rows={4}
+                                <Input
+                              
                                   value={contact.contactEmail}
                                   readOnly
-                                  style={{ width: "400px" }}
+                                 
                                 />
                               </Form.Item>
                             </Col>

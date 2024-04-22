@@ -322,14 +322,11 @@ const AddContactModal = ({
           <Row>
             <Col span={12}>
               <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Mobile number</span>}
+                label={<span style={{ fontSize: "12px" }}>Work Phone</span>}
                 name="additionalPhoneNumbers"
                 className="form-col"
               >
-                <Input
-                  placeholder="Additional Phone Number"
-                  style={{ width: "170px" }}
-                />
+                <Input placeholder="Work Phone" style={{ width: "170px" }} />
               </Form.Item>
             </Col>
 
@@ -376,15 +373,14 @@ const AddContactModal = ({
                   },
                 ]}
               >
-                <Input.TextArea
-                  rows={4}
+                <Input
                   placeholder="Enter contact occupation"
-                  style={{ width: "400px" }}
+                  style={{ width: "170px" }}
                 />
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            <Col span={32}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Address</span>}
                 name="contactAddress" // Corrected name

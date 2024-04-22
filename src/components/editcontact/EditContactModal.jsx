@@ -260,6 +260,40 @@ const EditContactModal = ({
             </Col>
           </Row>
 
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Occupation</span>}
+                name="occupation"
+                className="form-col"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter customer occupation!",
+                  },
+                ]}
+              >
+                <Input placeholder="Occupation" style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label={
+                  <span style={{ fontSize: "12px" }}>
+                    Work Phone
+                  </span>
+                }
+                name="additionalPhoneNumbers"
+                className="form-col"
+              >
+                <Input
+                  placeholder="Work Phone"
+                  style={{ width: "170px" }}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
           <Form.Item
             label={<span style={{ fontSize: "12px" }}>Address</span>}
             name="contactAddress"
@@ -267,30 +301,6 @@ const EditContactModal = ({
             rules={[{ required: true, message: "Please enter address!" }]}
           >
             <Input.TextArea placeholder="Address" style={{ width: "380px" }} />
-          </Form.Item>
-
-          <Form.Item
-            label={<span style={{ fontSize: "12px" }}>Occupation</span>}
-            name="occupation"
-            className="form-col"
-            rules={[
-              { required: true, message: "Please enter customer occupation!" },
-            ]}
-          >
-            <Input placeholder="Occupation" style={{ width: "380px" }} />
-          </Form.Item>
-
-          <Form.Item
-            label={
-              <span style={{ fontSize: "12px" }}>Additional Phone Numbers</span>
-            }
-            name="additionalPhoneNumbers"
-            className="form-col"
-          >
-            <Input.TextArea
-              placeholder="Additional Phone Numbers"
-              style={{ width: "380px" }}
-            />
           </Form.Item>
 
           <Form.Item label="Contact Images" className="form-col">
