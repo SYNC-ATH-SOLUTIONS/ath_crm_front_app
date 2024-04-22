@@ -111,7 +111,11 @@ const ContactDetails = () => {
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-              <h1 className="h2">Mr A</h1>
+              <h1 className="h2">
+                {contact
+                  ? `${contact.contactFirstName} ${contact.contactLastName}`
+                  : "Contact Name"}
+              </h1>
               <div className="btn-toolbar mb-2 mb-md-0 justify-content-end">
                 <Button
                   type="primary"
@@ -224,7 +228,7 @@ const ContactDetails = () => {
                               <Form.Item
                                 label={
                                   <span style={{ fontSize: "12px" }}>
-                                    Created By:
+                                    Contact Owner:
                                   </span>
                                 }
                                 className="form-col"
