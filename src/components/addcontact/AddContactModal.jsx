@@ -107,6 +107,13 @@ const AddContactModal = ({
         assignedTo,
       } = values;
 
+      const selectedGender = values.gender[0]; // Get the selected gender value from the form
+      const genderMap = {
+        male: "male",
+        female: "female",
+        others: "others",
+      };
+
       let contactId = null;
       if (initialContact) {
         contactId = initialContact._id;
@@ -116,7 +123,7 @@ const AddContactModal = ({
       formData.append("contactFirstName", contactFirstName);
       formData.append("contactLastName", contactLastName);
       formData.append("contactSource", contactSource);
-      formData.append("gender", JSON.stringify(gender));
+      formData.append("gender", genderMap[selectedGender]); // Map selected value to enum value and append to form data
       formData.append("contactEmail", contactEmail);
       formData.append("contactAddress", contactAddress);
       formData.append("project", project._id);
@@ -225,14 +232,11 @@ const AddContactModal = ({
 
             <Col span={12}>
               <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Gender</span>}
+                label="Gender"
                 name="gender"
-                className="form-col"
                 rules={[{ required: true, message: "Please select a gender" }]}
-                initialValue={["male", "female", "others"]} // Set initial value as array
               >
                 <Select
-                  // mode="multiple" // Enable multiple selection
                   style={{ width: "170px" }}
                   placeholder="Gender"
                   options={[
@@ -240,6 +244,7 @@ const AddContactModal = ({
                     { value: "female", label: "Female" },
                     { value: "others", label: "Others" },
                   ]}
+                  onChange={(value) => form.setFieldsValue({ gender: [value] })} // Set the selected value in form values
                 />
               </Form.Item>
             </Col>
@@ -362,8 +367,7 @@ const AddContactModal = ({
           </Row>
 
           <Row>
-
-          <Col span={12}>
+            <Col span={12}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Occupation</span>}
                 name="occupation" // Corrected name

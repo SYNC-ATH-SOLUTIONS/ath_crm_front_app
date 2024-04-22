@@ -100,9 +100,7 @@ const Contact = ({ contact }) => {
       title: "Gender",
       dataIndex: "gender",
       render: (text, record) => {
-        // Parse the gender value as JSON to remove the square brackets and double quotes
-        const genderValue = JSON.parse(record.gender[0]);
-        return genderValue;
+        return record.gender;
       },
     },
     {

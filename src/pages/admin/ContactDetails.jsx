@@ -136,13 +136,12 @@ const ContactDetails = () => {
                 )}
               </div>
               <EditContactModal
-  showModal={showModal}
-  handleClose={handleCloseModal}
-  reloadData={fetchContactDetails}
-  contact={contact}
-  projectMembers={projectMembers}
-/>
-
+                showModal={showModal}
+                handleClose={handleCloseModal}
+                reloadData={fetchContactDetails}
+                contact={contact}
+                projectMembers={projectMembers}
+              />
             </div>
 
             <div className="container">
@@ -174,7 +173,10 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={contact.contactFirstName} readOnly />
+                                <Input
+                                  value={contact.contactFirstName}
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -291,6 +293,7 @@ const ContactDetails = () => {
                                 <Input value={contact.gender} readOnly />
                               </Form.Item>
                             </Col>
+
                             <Col span={12}>
                               <Form.Item
                                 label={
@@ -320,7 +323,14 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={contact.phoneNumbers} readOnly />
+                                <Input
+                                  value={
+                                    contact && contact.phoneNumbers
+                                      ? JSON.parse(contact.phoneNumbers)[0] // Parse the first phone number
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -332,11 +342,13 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input.TextArea
-                                  rows={4}
-                                  value={contact.additionalPhoneNumbers}
+                                <Input
+                                  value={
+                                    contact && contact.phoneNumbers
+                                      ? JSON.parse(contact.phoneNumbers)[1] // Parse the second phone number (Work Number)
+                                      : "N/A"
+                                  }
                                   readOnly
-                                  style={{ width: "400px" }}
                                 />
                               </Form.Item>
                             </Col>
@@ -352,7 +364,14 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={contact.state} readOnly />
+                                <Input
+                                  value={
+                                    contact && contact.location
+                                      ? contact.location.state
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -364,11 +383,13 @@ const ContactDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input.TextArea
-                                  rows={4}
-                                  value={contact.country}
+                                <Input
+                                  value={
+                                    contact && contact.location
+                                      ? contact.location.country
+                                      : "N/A"
+                                  }
                                   readOnly
-                                  style={{ width: "400px" }}
                                 />
                               </Form.Item>
                             </Col>
