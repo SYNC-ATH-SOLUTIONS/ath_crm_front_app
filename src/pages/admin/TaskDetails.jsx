@@ -12,7 +12,7 @@ import { useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import moment from "moment";
 
-const TaskDetails = () => {
+const TaskDetails = ({images}) => {
   const [showModal, setShowModal] = useState(false);
   const { taskId, projectId } = useParams();
   const handleShowModal = () => setShowModal(true);
@@ -20,8 +20,6 @@ const TaskDetails = () => {
   const { user } = useSelector((state) => state.users) || {};
   const [task, setTask] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]); // Initialize projectMembers state
-  const [assignedToName, setAssignedToName] = useState(null);
-  const [assignedByName, setAssignedByName] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -263,7 +261,6 @@ const TaskDetails = () => {
                                 )}
                               </Form.Item>
                             </Col>
-                          
 
                             <Col span={12}>
                               <Form.Item

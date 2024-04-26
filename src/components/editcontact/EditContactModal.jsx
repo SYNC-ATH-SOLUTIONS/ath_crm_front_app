@@ -6,34 +6,31 @@ import {
   Select,
   Button,
   Upload,
-  message,
-  Space,
   Row,
   Col,
+  Space,
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { UpdateContact } from "../../apicalls/contact";
-import { getAntdFormInputRules } from "../../utils/helpers";
+// import { getAntdFormInputRules } from "../../utils/helpers";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
-import { GetProjectById } from "../../apicalls/projects";
 import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
 
-const { Option } = Select;
+// const { Option } = Select;
 
 const EditContactModal = ({
   showModal,
   handleClose,
   reloadData,
   contact,
-  projectMembers,
   project,
 }) => {
   const [form] = Form.useForm();
-  const { projectId, contactId } = useParams();
+  const { projectId } = useParams();
   const { user } = useSelector((state) => state.users);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
@@ -112,7 +109,7 @@ const EditContactModal = ({
   return (
     <Modal
       title="Edit Contact"
-      visible={showModal}
+      open={showModal}
       onCancel={handleClose}
       footer={[
         <Button key="back" onClick={handleClose}>
@@ -155,12 +152,6 @@ const EditContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Source</span>}
                 name="contactSource"
                 className="form-col"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select contact source!",
-                  },
-                ]}
               >
                 <Input style={{ width: "170px" }} />
               </Form.Item>
@@ -171,7 +162,6 @@ const EditContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Gender</span>}
                 name="gender"
                 className="form-col"
-                rules={[{ required: true, message: "Please select a gender" }]}
                 initialValue={["male", "female", "others"]}
               >
                 <Select
@@ -232,7 +222,6 @@ const EditContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Country</span>}
                 name={["location", "country"]}
                 className="form-col"
-                rules={[{ required: true, message: "Country is required" }]}
               >
                 <CountryDropdown
                   value={country}
@@ -248,7 +237,6 @@ const EditContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>State</span>}
                 name={["location", "state"]}
                 className="form-col"
-                rules={[{ required: true, message: "State is required" }]}
               >
                 <RegionDropdown
                   country={country}
@@ -266,12 +254,6 @@ const EditContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Occupation</span>}
                 name="occupation"
                 className="form-col"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please enter customer occupation!",
-                  },
-                ]}
               >
                 <Input placeholder="Occupation" style={{ width: "170px" }} />
               </Form.Item>
@@ -279,18 +261,11 @@ const EditContactModal = ({
 
             <Col span={12}>
               <Form.Item
-                label={
-                  <span style={{ fontSize: "12px" }}>
-                    Work Phone
-                  </span>
-                }
+                label={<span style={{ fontSize: "12px" }}>Work Phone</span>}
                 name="additionalPhoneNumbers"
                 className="form-col"
               >
-                <Input
-                  placeholder="Work Phone"
-                  style={{ width: "170px" }}
-                />
+                <Input placeholder="Work Phone" style={{ width: "170px" }} />
               </Form.Item>
             </Col>
           </Row>
@@ -298,7 +273,6 @@ const EditContactModal = ({
             label={<span style={{ fontSize: "12px" }}>Address</span>}
             name="contactAddress"
             className="form-col"
-            rules={[{ required: true, message: "Please enter address!" }]}
           >
             <Input.TextArea placeholder="Address" style={{ width: "380px" }} />
           </Form.Item>

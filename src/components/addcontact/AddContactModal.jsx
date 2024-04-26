@@ -1,26 +1,14 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Button,
-  Upload,
-  message,
-  Space,
-  Row,
-  Col,
-} from "antd";
+import { Modal, Form, Input, Select, Button, Upload, Row, Col } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { setLoading } from "../../redux/loadersSlice";
 import { CreateContact } from "../../apicalls/contact";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { GetProjectById } from "../../apicalls/projects";
-import { getAntdFormInputRules } from "../../utils/helpers";
-import CountryRegionSelector from "react-country-region-selector";
+// import { getAntdFormInputRules } from "../../utils/helpers";
 import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
 
 const { Option } = Select;
@@ -31,14 +19,13 @@ const AddContactModal = ({
   initialContact,
   handleClose,
 }) => {
-  const { projectId, contactId } = useParams();
+  const { projectId} = useParams();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
   const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
   const [assignedToId, setAssignedToId] = useState(null);
-  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
   const [country, setCountry] = useState("");
@@ -169,7 +156,7 @@ const AddContactModal = ({
   return (
     <Modal
       title="Add Contact"
-      visible={showModal}
+      open={showModal}
       onCancel={handleClose}
       footer={[
         <Button key="back" onClick={handleClose}>
@@ -216,23 +203,13 @@ const AddContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Source</span>}
                 name="contactSource"
                 className="form-col"
-                rules={[
-                  {
-                    required: true,
-                    message: "Please select contact source!",
-                  },
-                ]}
               >
                 <Input style={{ width: "170px" }} />
               </Form.Item>
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                label="Gender"
-                name="gender"
-                rules={[{ required: true, message: "Please select a gender" }]}
-              >
+              <Form.Item label="Gender" name="gender">
                 <Select
                   style={{ width: "170px" }}
                   placeholder="Gender"
@@ -292,7 +269,6 @@ const AddContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Country</span>}
                 name={["location", "country"]} // Update the name to match the nested field directly
                 className="form-col"
-                rules={[{ required: true, message: "Country is required" }]}
               >
                 <CountryDropdown
                   value={country}
@@ -307,7 +283,6 @@ const AddContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>State</span>}
                 name={["location", "state"]} // Update the name to match the nested field directly
                 className="form-col"
-                rules={[{ required: true, message: "State is required" }]}
               >
                 <RegionDropdown
                   country={country}
@@ -366,12 +341,6 @@ const AddContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Occupation</span>}
                 name="occupation" // Corrected name
                 className="form-col"
-                rules={[
-                  {
-                    required: true,
-                    message: "Occupation is required",
-                  },
-                ]}
               >
                 <Input
                   placeholder="Enter contact occupation"
@@ -385,12 +354,6 @@ const AddContactModal = ({
                 label={<span style={{ fontSize: "12px" }}>Address</span>}
                 name="contactAddress" // Corrected name
                 className="form-col"
-                rules={[
-                  {
-                    required: true,
-                    message: "Address is required",
-                  },
-                ]}
               >
                 <Input.TextArea
                   rows={4}

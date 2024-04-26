@@ -81,13 +81,13 @@ const Header = ({ showNotifications, setShowNotifications }) => {
     <div className="conatiner">
       <header className="navbar sticky-top bg-dark shadow" data-bs-theme="dark">
         <NavLink className="fw-bold text-decoration-none text-light" to="/">
-          <img
-            src="/assets/img/athlogo.png"
-            alt=""
-            className="img-fluid rounded-circle"
-            style={{ width: "40px", height: "40px" }}
-          />
-          <span> CRM </span>
+        <img
+              src="/assets/img/athbrand.png"
+              alt=""
+              className="img-fluid rounded-circle"
+              style={{ width: "80px", height: "80px" }}
+            />
+          {/* <span> CRM </span> */}
         </NavLink>
 
         {/* Off-canvas button for smaller screens */}

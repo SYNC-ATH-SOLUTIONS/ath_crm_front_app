@@ -1,22 +1,12 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Button,
-  Upload,
-  message,
-  Row,
-  Col,
-} from "antd";
+import { Modal, Form, Input, Select, Button, Upload, Row, Col } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { setLoading } from "../../redux/loadersSlice";
 import { CreateTask, DeleteImage } from "../../apicalls/task";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import toast from "react-hot-toast";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { GetProjectById } from "../../apicalls/projects";
 import { getAntdFormInputRules } from "../../utils/helpers";
 
@@ -30,7 +20,6 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
   const [assignedToId, setAssignedToId] = useState(null);
-  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
 
@@ -78,6 +67,9 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
     const newImages = [...images];
     newImages.splice(index, 1);
     setImages(newImages);
+    // Update the files state to exclude the deleted image
+    const newFiles = files.filter((_, i) => i !== index);
+    setFiles(newFiles);
   };
 
   const onFinish = async (values) => {
@@ -132,7 +124,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   return (
     <Modal
       title="Add Task"
-      visible={showModal}
+      open={showModal}
       onCancel={handleClose}
       footer={[
         <Button key="back" onClick={handleClose}>

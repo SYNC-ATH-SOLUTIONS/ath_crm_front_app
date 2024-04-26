@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  Modal,
-  Form,
-  Input,
-  Select,
-  Button,
-  Upload,
-  Space,
-  Row,
-  Col,
-} from "antd";
+import { Modal, Form, Input, Select, Button, Upload, Row, Col } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { UpdateTask } from "../../apicalls/task";
 import { getAntdFormInputRules } from "../../utils/helpers";
@@ -18,7 +8,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
-import { GetProjectById } from "../../apicalls/projects";
 
 const { Option } = Select;
 
@@ -27,18 +16,14 @@ const EditTaskModal = ({
   handleClose,
   reloadData,
   task,
-  projectMembers,
   project,
 }) => {
   const [form] = Form.useForm();
-  const { projectId, taskId } = useParams();
+  const { projectId } = useParams();
   const { user } = useSelector((state) => state.users);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
-  // const [project, setProject] = useState(null);
-  // const [projectMembers, setProjectMembers] = useState(null);
-  // const [assignedToId, setAssignedToId] = useState(null);
 
   useEffect(() => {
     if (task) {
@@ -52,9 +37,6 @@ const EditTaskModal = ({
       setImages(task.attachments || []); // Display original images
     }
   }, [task, form]);
-
-
-
 
   const onFinish = async (values) => {
     try {
@@ -91,10 +73,21 @@ const EditTaskModal = ({
     }
   };
 
+  const deleteImage = (index) => {
+    const newImages = [...images];
+    newImages.splice(index, 1);
+    setImages(newImages);
+    // Update the files state to exclude the deleted image
+    const newFiles = files.filter((_, i) => i !== index);
+    setFiles(newFiles);
+  };
+
+  
+
   return (
     <Modal
       title="Update Task"
-      visible={showModal}
+      open={showModal}
       onCancel={handleClose}
       footer={[
         <Button key="back" onClick={handleClose}>
@@ -173,11 +166,7 @@ const EditTaskModal = ({
                         alt="Selected"
                         style={{ maxWidth: "50%", marginTop: "10px" }}
                       />
-                      <DeleteOutlined
-                        onClick={() =>
-                          setImages(images.filter((_, i) => i !== index))
-                        }
-                      />
+                      <DeleteOutlined onClick={() => deleteImage(index)} />
                     </span>
                   ))}
                 </div>
@@ -187,12 +176,12 @@ const EditTaskModal = ({
                   beforeUpload={() => false}
                   onChange={(info) => {
                     const fileList = info.fileList;
+                    // Concatenate the new images with the existing ones
+                    const newImages = fileList.map((file) =>
+                      URL.createObjectURL(file.originFileObj)
+                    );
+                    setImages([...images, ...newImages]);
                     setFiles(fileList); // Update the files state
-                    setImages(
-                      fileList.map((file) =>
-                        URL.createObjectURL(file.originFileObj)
-                      )
-                    ); // Use originFileObj for preview URL
                   }}
                   multiple={true}
                 >

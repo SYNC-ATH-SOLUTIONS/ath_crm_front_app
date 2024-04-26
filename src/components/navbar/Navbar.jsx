@@ -15,12 +15,12 @@ const Navbar = () => {
         <div className="container-fluid">
           <NavLink className="fw-bold text-decoration-none text-light" to="/">
             <img
-              src="/assets/img/athlogo.png"
+              src="/assets/img/athbrand.png"
               alt=""
               className="img-fluid rounded-circle"
-              style={{ width: "60px", height: "auto" }}
+              style={{ width: "80px", height: "80px" }}
             />
-            <span> CRM </span>
+            {/* <span> CRM </span> */}
           </NavLink>
 
           <button
@@ -41,7 +41,12 @@ const Navbar = () => {
           >
             <div className="offcanvas-header">
               <h5 className="offcanvas-title" id="offcanvasNavbar2Label">
-                Offcanvas
+              <img
+              src="/assets/img/athbrand.png"
+              alt=""
+              className="img-fluid rounded-circle"
+              style={{ width: "80px", height: "80px" }}
+            />
               </h5>
               <button
                 type="button"
@@ -52,7 +57,7 @@ const Navbar = () => {
             </div>
             <div className="offcanvas-body">
               <ul className="navbar-nav justify-content-end flex-grow-1 pe-3">
-                <li className="nav-item">
+                {/* <li className="nav-item">
                   <NavLink
                     className="nav-link active"
                     aria-current="page"
@@ -60,18 +65,18 @@ const Navbar = () => {
                   >
                     Home
                   </NavLink>
-                </li>
-                <li className="nav-item">
+                </li> */}
+                {/* <li className="nav-item">
                   <NavLink className="nav-link" to="#">
                     About
                   </NavLink>
-                </li>
-                <li className="nav-item">
+                </li> */}
+                {/* <li className="nav-item">
                   <NavLink className="nav-link" to="#">
                     Pricing
                   </NavLink>
-                </li>
-                <li className="nav-item dropdown">
+                </li> */}
+                {/* <li className="nav-item dropdown">
                   <NavLink
                     className="nav-link dropdown-toggle"
                     to="#"
@@ -126,7 +131,7 @@ const Navbar = () => {
                       </NavLink>
                     </li>
                   </ul>
-                </li>
+                </li> */}
                 {user ? (
                   <div className="d-flex mt-3 mt-lg-0">
                     <NavLink className="" to="/account">

@@ -54,13 +54,13 @@ const Sidebar = () => {
       >
         <div className="offcanvas-header">
           <NavLink className="fw-bold text-decoration-none text-dark" to="/">
-            <img
-              src="/assets/img/athlogo.png"
+          <img
+              src="/assets/img/athbrand.png"
               alt=""
               className="img-fluid rounded-circle"
-              style={{ width: "40px", height: "40px" }}
+              style={{ width: "80px", height: "80px" }}
             />
-            <span> CRM </span>
+            {/* <span> CRM </span> */}
           </NavLink>
           <button
             type="button"
