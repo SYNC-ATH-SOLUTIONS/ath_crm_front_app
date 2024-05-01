@@ -1,13 +1,13 @@
 import axios from "axios";
 
-export const apiRequest = async ( method, url, payload ) => {
+export const apiRequest = async (method, endpoint, payload) => {
   try {
     const response = await axios({
       method,
-      url,
+      url: `${process.env.REACT_APP_API}${endpoint}`,
       data: payload,
       headers: {
-        authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
     });
     return response.data;

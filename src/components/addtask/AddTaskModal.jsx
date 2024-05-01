@@ -18,8 +18,11 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
   const [project, setProject] = useState(null);
+  const [contact, setContact] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
+  const [projectContacts, setProjectContacts] = useState(null);
   const [assignedToId, setAssignedToId] = useState(null);
+  const [contactId, setContactId] = useState(null);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
 
@@ -63,6 +66,16 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
     return false;
   };
 
+  const validateContact = () => {
+    if (projectContacts && contactId) {
+      return projectContacts.some(
+        (contact) =>
+          contact._id === contactId && contact.contactEmail === "contactEmail"
+      );
+    }
+    return false;
+  };
+
   const deleteImage = (index) => {
     const newImages = [...images];
     newImages.splice(index, 1);
@@ -87,6 +100,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
       formData.append("taskName", taskName);
       formData.append("description", description);
       formData.append("project", project._id);
+      formData.append("contact", contact._id);
       formData.append("assignedTo", assignedTo);
       formData.append("assignedBy", user._id);
       formData.append("taskId", taskId);
@@ -202,6 +216,38 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
                 </Select>
               </Form.Item>
             </Col>
+
+            <Col span={12}>
+              <Form.Item
+                label="Contact"
+                name="contact"
+                rules={[
+                  { required: true, message: "Please select a contect!" },
+                  {
+                    validator: (_, value) =>
+                      validateContact()
+                        ? Promise.resolve()
+                        : Promise.reject(
+                            "Invalid contact or not a project contact"
+                          ),
+                  },
+                ]}
+              >
+                <Select
+                  placeholder="Select contact"
+                  onChange={(value) => setContactId(value)}
+                >
+                  {projectContacts?.map((contact) => (
+                    <Option key={contact._id} value={contact._id}>
+                      {`${contact.contactFirstName} ${contact.contactLastName} ${contact.contactEmail}`}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row>
             <Col span={12}>
               <Form.Item
                 label={
@@ -219,10 +265,8 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
                 <Input.TextArea rows={4} placeholder="Enter your text here" />
               </Form.Item>
             </Col>
-          </Row>
 
-          <Row>
-            <Col span={16}>
+            <Col span={12}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Attachments</span>}
               >
