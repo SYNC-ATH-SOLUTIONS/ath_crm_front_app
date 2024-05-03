@@ -11,8 +11,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import moment from "moment";
+import { GetContactById } from "../../apicalls/contact";
 
-const TaskDetails = ({images}) => {
+const TaskDetails = ({ images }) => {
   const [showModal, setShowModal] = useState(false);
   const { taskId, projectId } = useParams();
   const handleShowModal = () => setShowModal(true);
@@ -21,6 +22,7 @@ const TaskDetails = ({images}) => {
   const [task, setTask] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]); // Initialize projectMembers state
   const navigate = useNavigate();
+  const [contact, setContact] = useState(null);
 
   useEffect(() => {
     fetchTaskDetails();
@@ -31,8 +33,16 @@ const TaskDetails = ({images}) => {
     try {
       const response = await GetTaskById(taskId);
       if (response.success) {
-        console.log("Task details:", response.data); // Log task details
         setTask(response.data);
+        // Fetch contact details once task details are fetched
+        if (response.data.contact) {
+          const contactResponse = await GetContactById(response.data.contact);
+          if (contactResponse.success) {
+            setContact(contactResponse.data);
+          } else {
+            throw new Error(contactResponse.message);
+          }
+        }
       } else {
         throw new Error(response.message);
       }
@@ -279,6 +289,43 @@ const TaskDetails = ({images}) => {
                                         )
                                       : "N/A"
                                   }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Contact Name:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    contact
+                                      ? `${contact.contactFirstName} ${contact.contactLastName}`
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Contact Email:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={contact ? contact.contactEmail : "N/A"}
                                   readOnly
                                 />
                               </Form.Item>
