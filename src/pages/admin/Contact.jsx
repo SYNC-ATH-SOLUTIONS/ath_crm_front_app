@@ -65,9 +65,25 @@ const Contact = ({ contact }) => {
   const getContacts = async () => {
     try {
       dispatch(setLoading(true));
+      let filtersToSend = { project: project?._id };
+  
+      // Handle filtering logic for createdBy field
+      if (filters.createdBy !== "all") {
+        filtersToSend.createdBy = filters.createdBy;
+      }
+  
+      // Include filters for gender and assignedTo if they are not "all"
+      if (filters.gender !== "all") {
+        filtersToSend.gender = filters.gender;
+      }
+  
+      if (filters.assignedTo !== "all") {
+        filtersToSend.assignedTo = filters.assignedTo;
+      }
+  
       const response = await GetAllContacts({
         project: project?._id,
-        gender: filters.gender !== "all" ? [filters.gender] : undefined, // Filter by gender if not "all"
+        filters: filtersToSend,
       });
       dispatch(setLoading(false));
       if (response.success) {
@@ -80,6 +96,8 @@ const Contact = ({ contact }) => {
       toast.error(error.message);
     }
   };
+  
+  
 
   const handleAddContact = () => {
     setShowAddContactModal(true);
@@ -93,7 +111,7 @@ const Contact = ({ contact }) => {
     },
     {
       title: "Last Name",
-      dataIndex: "contactLasttName",
+      dataIndex: "contactLastName",
       render: (text, record) => record.contactLastName,
     },
     {
@@ -265,8 +283,8 @@ const Contact = ({ contact }) => {
                     <Select
                       defaultValue="all"
                       style={{ width: 120 }}
-                      onChange={(value) =>
-                        setFilters({ ...filters, assignedBy: value })
+                      onChange={
+                        (value) => setFilters({ ...filters, createdBy: value }) // Corrected to createdBy
                       }
                     >
                       <Option value="all">All</Option>

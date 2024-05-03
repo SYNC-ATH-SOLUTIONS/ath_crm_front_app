@@ -114,29 +114,29 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const onFinish = async (values) => {
     try {
       dispatch(setLoading(true));
-
+  
       const { taskName, description, assignedTo, status } = values;
-
+  
       let taskId = null;
       if (initialTask) {
         taskId = initialTask._id;
       }
-
+  
       const formData = new FormData();
       formData.append("taskName", taskName);
       formData.append("description", description);
-      formData.append("project", project._id);
-      formData.append("contact", contact._id);
+      formData.append("project", project ? project._id : ''); // Add conditional check here
+      formData.append("contact", contactId);
       formData.append("assignedTo", assignedTo);
       formData.append("assignedBy", user._id);
       formData.append("taskId", taskId);
-
+  
       files.forEach((file, index) => {
         formData.append(`files`, file.originFileObj); // Use originFileObj to append File object
       });
-
+  
       const response = await CreateTask(formData);
-
+  
       if (response.success) {
         AddNotification({
           title: `You have been assigned a new task "${taskName}" in ${project.name}`,
@@ -145,14 +145,14 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
           description: description,
           taskName: taskName,
         });
-
+  
         reloadData();
         toast.success(response.message);
         handleClose();
       } else {
         toast.error(response.message);
       }
-
+  
       dispatch(setLoading(false));
     } catch (error) {
       console.error("Error:", error);
@@ -160,6 +160,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
       toast.error(error.message);
     }
   };
+  
 
   return (
     <Modal
