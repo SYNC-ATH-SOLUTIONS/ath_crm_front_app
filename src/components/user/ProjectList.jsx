@@ -62,23 +62,29 @@ const ProjectList = () => {
     }
   };
 
-  const onDelete = async (id) => {
-    try {
-      dispatch(setLoading(true));
-      const response = await DeleteProject(id);
-      if (response.success) {
-        toast.success(response.message);
-        getData();
-        navigate("/account");
-      } else {
-        throw new Error(response.error);
-      }
-      dispatch(setLoading(false));
-    } catch (error) {
-      toast.error(error.message);
-      dispatch(setLoading(false));
-    }
+  const clearProjectCreatedStatus = () => {
+    localStorage.removeItem('projectCreated');
   };
+
+
+ const onDelete = async (id) => {
+  try {
+    dispatch(setLoading(true));
+    const response = await DeleteProject(id);
+    if (response.success) {
+      toast.success(response.message);
+      getData();
+      navigate("/account");
+      clearProjectCreatedStatus(); // Call the function to clear the projectCreated status from local storage
+    } else {
+      throw new Error(response.error);
+    }
+    dispatch(setLoading(false));
+  } catch (error) {
+    toast.error(error.message);
+    dispatch(setLoading(false));
+  }
+};
 
   React.useEffect(() => {
     getData();

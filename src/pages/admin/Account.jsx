@@ -12,26 +12,28 @@ const Account = () => {
   const { user } = useSelector((state) => state.users);
 
   const [modalVisible, setModalVisible] = useState(false);
+  const [projectCreated, setProjectCreated] = useState(false);
   const [activeTab, setActiveTab] = useState("account");
   const formRef = useRef(null); // Define formRef using useRef
 
   const showModal = () => {
     setModalVisible(true);
   };
+
   const handleOk = () => {
     formRef.current
       .validateFields()
       .then((values) => {
-        formRef.current.submit(); // Submit the form
-         setModalVisible(false);
+        formRef.current.submit();
         console.log("Form values:", values);
-        
+        setProjectCreated(true);
+        localStorage.setItem('projectCreated', 'true'); // Store projectCreated status in local storage
+        setModalVisible(false);
       })
       .catch((errorInfo) => {
         console.log("Validation failed:", errorInfo);
       });
   };
-  
 
   const handleCancel = () => {
     setModalVisible(false);
@@ -55,40 +57,42 @@ const Account = () => {
             <ProfileTab activeTab={activeTab} onChange={handleTabChange} />
             {activeTab === "account" ? (
               <>
-                <AccountCard />
-                <div className="col">
-                  <Card
-                    className="card"
-                    hoverable
-                    onClick={showModal}
-                    style={{
-                      width: "100%",
-                      textAlign: "center",
-                      marginTop: "40px",
-                    }}
-                  >
-                    <PlusOutlined
-                      style={{
-                        fontSize: "42px",
-                        cursor: "pointer",
-                        color: "blue",
-                      }}
-                    />
-                    <p>Create New Project</p>
-                  </Card>
-                </div>
-                <Modal
-                  title="Add Project"
-                  visible={modalVisible}
-                  onOk={handleOk}
-                  onCancel={handleCancel}
-                >
-                  <ProjectForm ref={formRef} reloadData={reloadData} />
-                </Modal>
-              </>
-            ) : (
-              <UserProfile />
-            )}
+  <AccountCard />
+{!projectCreated && localStorage.getItem('projectCreated') !== 'true' && (
+  <div className="col">
+    <Card
+      className="card"
+      hoverable
+      onClick={showModal}
+      style={{
+        width: "100%",
+        textAlign: "center",
+        marginTop: "40px",
+      }}
+    >
+      <PlusOutlined
+        style={{
+          fontSize: "42px",
+          cursor: "pointer",
+          color: "blue",
+        }}
+      />
+      <p>Create New Project</p>
+    </Card>
+  </div>
+)}
+  <Modal
+    title="Add Project"
+    visible={modalVisible}
+    onOk={handleOk}
+    onCancel={handleCancel}
+  >
+    <ProjectForm ref={formRef} reloadData={reloadData} />
+  </Modal>
+</>
+) : (
+  <UserProfile />
+)}
           </main>
         </div>
       </div>

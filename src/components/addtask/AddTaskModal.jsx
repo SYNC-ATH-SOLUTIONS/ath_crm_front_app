@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import { GetProjectById } from "../../apicalls/projects";
 import { getAntdFormInputRules } from "../../utils/helpers";
+import { GetAllContacts } from "../../apicalls/contact";
 
 const { Option } = Select;
 
@@ -25,6 +26,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const [contactId, setContactId] = useState(null);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
+  
 
   useEffect(() => {
     if (initialTask) {
@@ -52,6 +54,30 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
 
     fetchData();
   }, [dispatch, projectId]);
+
+  useEffect(() => {
+    if (project) {
+      getContacts();
+    }
+  }, [project]);
+
+  const getContacts = async () => {
+    try {
+      dispatch(setLoading(true));
+      const response = await GetAllContacts({
+        project: project?._id,
+      });
+      dispatch(setLoading(false));
+      if (response.success) {
+        setProjectContacts(response.data);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
+  };
 
   const validateAssignedTo = () => {
     if (projectMembers && assignedToId) {
@@ -218,32 +244,24 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
             </Col>
 
             <Col span={12}>
-              <Form.Item
-                label="Contact"
-                name="contact"
-                rules={[
-                  { required: true, message: "Please select a contect!" },
-                  {
-                    validator: (_, value) =>
-                      validateContact()
-                        ? Promise.resolve()
-                        : Promise.reject(
-                            "Invalid contact or not a project contact"
-                          ),
-                  },
-                ]}
-              >
-                <Select
-                  placeholder="Select contact"
-                  onChange={(value) => setContactId(value)}
-                >
-                  {projectContacts?.map((contact) => (
-                    <Option key={contact._id} value={contact._id}>
-                      {`${contact.contactFirstName} ${contact.contactLastName} ${contact.contactEmail}`}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
+            <Form.Item
+  label="Contact"
+  name="contact"
+  rules={[
+    { required: true, message: "Please select a contact!" },
+  ]}
+>
+  <Select
+    placeholder="Select contact"
+    onChange={(value) => setContactId(value)}
+  >
+    {projectContacts?.map((contact) => (
+      <Option key={contact._id} value={contact._id}>
+        {`${contact.contactFirstName} ${contact.contactLastName} ${contact.contactEmail}`}
+      </Option>
+    ))}
+  </Select>
+</Form.Item>
             </Col>
           </Row>
 
