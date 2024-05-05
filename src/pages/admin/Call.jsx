@@ -1,172 +1,202 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Table as AntTable, Button, Space } from "antd";
+import {
+  Table as AntTable,
+  Button,
+  Space,
+  Modal,
+  Select,
+  Row,
+  Col,
+} from "antd";
 import {
   PlusOutlined,
-  UserAddOutlined,
-  EyeOutlined, 
+  EyeOutlined,
   PhoneOutlined,
 } from "@ant-design/icons";
 import AddCallModal from "../../components/addcall/AddCallModal";
-import { NavLink } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setLoading } from "../../redux/loadersSlice";
+import { GetProjectById } from "../../apicalls/projects";
+import toast from "react-hot-toast";
+import { GetAllCalls } from "../../apicalls/call";
+import { getDateFormat } from "../../utils/helpers";
 
-const Call = () => {
+const { Option } = Select;
+
+const Call = ({ call }) => {
+  const [filters, setFilters] = useState({
+    callStatus: "all",
+    callOutcome: "all",
+    callType: "all",
+    createdBy: "all",
+  });
+
   const { projectId } = useParams();
-  const [showModal, setShowModal] = useState(false);
+  const [project, setProject] = useState(null);
+  const [calls, setCalls] = useState([]);
+  const [showAddCallModal, setShowAddCallModal] = useState(false);
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const dispatch = useDispatch();
 
-  const handleShowModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
 
-  const tableData = [
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Inbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Outbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Inbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Missed",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Missed",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Outbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Missed",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Missed",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Outbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Missed",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Inbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Inbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-    [
-      "1,001",
-      "John",
-      "Doe",
-      "Web",
-      "Admin",
-      "Inbound",
-      "04:30:11",
-      "+234 816 456 7890",
-    ],
-  ];
+  
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        // console.log("Fetched project data:", projectResponse.data);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
+  
+    fetchData();
+  }, [dispatch, projectId]);
+
+  useEffect(() => {
+    if (project) {
+      // console.log("Project data changed:", project);
+      getCalls();
+    }
+  }, [project, filters]);
+
+  const getCalls = async () => {
+    try {
+      dispatch(setLoading(true));
+      let filtersToSend = { project: project?._id };
+
+      if (filters.createdBy !== "all") {
+        filtersToSend.createdBy = filters.createdBy;
+      }
+
+      if (filters.callStatus !== "all") {
+        filtersToSend.callStatus = filters.callStatus;
+      }
+
+         if (filters.callType !== "all") {
+        filtersToSend.callType = filters.callType;
+      }
+
+      if (filters.callOutcome !== "all") {
+        filtersToSend.callOutcome = filters.callOutcome;
+      }
+
+      console.log("Fetching calls with filters:", filters);
+      
+      const response = await GetAllCalls({
+        project: project?._id,
+        filters: filtersToSend,
+      });
+      dispatch(setLoading(false));
+      if (response.success) {
+        // console.log("Fetched calls data:", response.data);
+        setCalls(response.data);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
+  };
+
+  const handleAddCall = () => {
+    setShowAddCallModal(true);
+  };
+
+  
   const columns = [
-    { title: "#", dataIndex: "0" },
-    { title: "First Name", dataIndex: "1" },
-    { title: "Last Name", dataIndex: "2" },
-    { title: "Source", dataIndex: "3" },
-    { title: "Owner", dataIndex: "4" },
-    { title: "Call Type", dataIndex: "5" },
-    { title: "Call Duration", dataIndex: "6" },
-    { title: "Phone Number", dataIndex: "6" },
+    {
+      title: "Contact",
+      dataIndex: "contact",
+      render: (contact) => {
+        if (contact && contact.contactFirstName && contact.contactLastName) {
+          return `${contact.contactFirstName} ${contact.contactLastName}`;
+        } else {
+          return "N/A"; // Or handle the case when contact data is not available
+        }
+      },
+    },
+    
+    {
+      title: "Call Type",
+      dataIndex: "callType",
+      render: (text, record) => record.callType,
+
+    },
+    {
+      title: "Call Outcome",
+      dataIndex: "callOutcome",
+      render: (text, record) => record.callOutcome,
+    },
+    {
+      title: "Call Status",
+      dataIndex: "callStatus",
+      render: (text, record) => record.callStatus,
+    },
+    {
+      title: "Time of Call",
+      dataIndex: "timeOfCall",
+      render: (text, record) => getDateFormat(text, "time"),
+    },
+    {
+      title: "Call Duration",
+      dataIndex: "callDuration",
+      render: (text, record) => getDateFormat(text, "time"),
+    },
+    {
+      title: "Owner",
+      dataIndex: "createdBy",
+      render: (text, record) =>
+        record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
+    },
+    {
+      title: "Created On",
+      dataIndex: "createdAt",
+      render: (text, record) => getDateFormat(text,  "datetime"),
+    },
+    {
+      title: "Call Start Time",
+      dataIndex: "callStartTime",
+      render: (callStartTime) => getDateFormat(callStartTime,  "time"),
+    },
+    {
+      title: "Call End Time",
+      dataIndex: "callEndTime",
+      render: (callEndTime) => getDateFormat(callEndTime, "time"),
+    },
+    {
+      title: "Phone",
+      dataIndex: "contact",
+      render: (contact) => {
+        if (contact && contact.phoneNumbers && contact.phoneNumbers.length > 0) {
+          // Extract the first phone number without JSON parsing
+          const firstPhoneNumber = contact.phoneNumbers[0];
+          return firstPhoneNumber;
+        } else {
+          return "N/A"; // Or any other appropriate value
+        }
+      },
+    },
+
     {
       title: "Action",
       key: "action",
-      render: () => (
+      render: (_, record) => (
         <Space size="middle">
-          <Button type="primary" icon={<UserAddOutlined />} />
           <Button type="primary" icon={<PhoneOutlined />} />
-          <NavLink to={`/call/detail/${projectId}`}> 
+          <NavLink to={`/call/detail/${projectId}/${record._id}`}>
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
@@ -175,6 +205,7 @@ const Call = () => {
   ];
 
   const rowSelection = {
+    type: "checkbox",
     onChange: (selectedRowKeys, selectedRows) => {
       console.log(
         `selectedRowKeys: ${selectedRowKeys}`,
@@ -184,13 +215,18 @@ const Call = () => {
     },
   };
 
+  useEffect(() => {
+    // console.log("Filters changed, fetching calls...");
+    getCalls();
+  }, [filters]);
+  
+
   return (
     <>
-
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-          <Sidebar projectId={projectId} />
+            <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
@@ -199,7 +235,7 @@ const Call = () => {
                 <Button
                   type="primary"
                   className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleShowModal}
+                  onClick={handleAddCall}
                 >
                   <PlusOutlined />
                   Log Call
@@ -207,41 +243,143 @@ const Call = () => {
                 <Button
                   type="default"
                   className="dropdown-toggle d-flex align-items-center gap-1 me-3"
+                  onClick={() => setShowFilterModal(true)}
                 >
                   <i className="bi bi-person-lines-fill"></i>
-                  All Contacts
+                  Filter Calls
                 </Button>
                 <div className="btn-group me-2">
                   <Button type="default">Import</Button>
                   <Button type="default">Export</Button>
                 </div>
-                <Button
-                  type="default"
-                  className="dropdown-toggle d-flex align-items-center gap-1"
-                >
-                  <i className="bi bi-calendar3"></i>
-                  This week
-                </Button>
               </div>
             </div>
-            <AddCallModal
-              showModal={showModal}
-              handleClose={handleCloseModal}
-            />
-       
-
-            <h2 className="mt-5">My Call Log</h2>
-
+            <h2 className="mt-5">All Calls</h2>
             <div className="table-responsive">
               <AntTable
                 columns={columns}
-                dataSource={tableData.map((row, index) => ({
-                  ...row,
-                  key: index.toString(),
-                }))}
+                project={projectId}
+                dataSource={calls}
                 rowSelection={rowSelection}
               />
             </div>
+
+            <AddCallModal
+              showModal={showAddCallModal}
+              handleClose={() => setShowAddCallModal(false)}
+              project={project}
+              reloadData={getCalls}
+              initialCall={call}
+            />
+
+            <Modal
+              title="Filter Options"
+              visible={showFilterModal}
+              onCancel={() => setShowFilterModal(false)}
+              footer={[
+                <Button
+                  key="submit"
+                  type="primary"
+                  onClick={() => {
+                    setShowFilterModal(false);
+                    getCalls(); // Fetch tasks with updated filters
+                  }}
+                >
+                  Apply
+                </Button>,
+                <Button key="cancel" onClick={() => setShowFilterModal(false)}>
+                  Cancel
+                </Button>,
+              ]}
+            >
+              <Row>
+                <Col span={12}>
+                  <div>
+                    <span>Call Status</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, callStatus: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      <Option value="Following up">Following up</Option>
+                      <Option value="Pending">Pending</Option>
+                      <Option value="In progress">In progress</Option>
+                      <Option value="Call completed">Call completed</Option>
+                    </Select>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div>
+                    <span>Created By</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, createdBy: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      {project?.members
+                        ?.filter((m) =>
+                          ["owner", "admin", "employee"].includes(
+                            m.role.toLowerCase()
+                          )
+                        )
+                        .map((m) => (
+                          <Option key={m.user._id} value={m.user._id}>
+                            {m.user.firstName + " " + m.user.lastName}
+                          </Option>
+                        ))}
+                    </Select>
+                    {/* {console.log("Assigned By options:", project?.members)} */}
+                  </div>
+                </Col>
+              </Row>
+
+              <Row>
+                <Col span={12}>
+                  <div>
+                    <span>Call Outcome</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, callOutcome: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      <Option value="Not Reachable">Not Reachable</Option>
+                      <Option value="Call Back">Call Back</Option>
+                      <Option value="Call Drop">Call Drop</Option>
+                      <Option value="Canceled">Canceled</Option>
+                      <Option value="Bad Network">Bad Network</Option>
+                      <Option value="Wrong Number">Wrong Number</Option>
+                    </Select>
+                  </div>
+                </Col>
+
+                <Col span={12}>
+                  <div>
+                    <span>Call Type</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: 120 }}
+                      onChange={(value) =>
+                        setFilters({ ...filters, callType: value })
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      <Option value="inbound">Inbound Calls</Option>
+                      <Option value="outbound">Outbound Calls</Option>
+                      <Option value="Missed">Missed Calls</Option>
+                    </Select>
+                  </div>
+                </Col>
+              </Row>
+            </Modal>
           </main>
         </div>
       </div>

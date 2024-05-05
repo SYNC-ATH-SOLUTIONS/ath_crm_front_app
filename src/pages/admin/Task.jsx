@@ -64,9 +64,26 @@ const Task = ({ task }) => {
   const getTasks = async () => {
     try {
       dispatch(setLoading(true));
+      let filtersToSend = { project: project?._id };
+  
+      // Handle filtering logic for createdBy field
+      if (filters.assignedBy !== "all") {
+        filtersToSend.assignedBy = filters.assignedBy;
+      }
+  
+      // Include filters for gender and assignedTo if they are not "all"
+      if (filters.status !== "all") {
+        filtersToSend.status = filters.status;
+      }
+  
+      if (filters.assignedTo !== "all") {
+        filtersToSend.assignedTo = filters.assignedTo;
+      }
+
+
       const response = await GetAllTasks({
         project: project?._id,
-        ...filters,
+        filters: filtersToSend,
       });
       dispatch(setLoading(false));
       if (response.success) {
@@ -105,7 +122,7 @@ const Task = ({ task }) => {
     {
       title: "Assigned On",
       dataIndex: "createdAt",
-      render: (text, record) => getDateFormat(text),
+      render: (text, record) => getDateFormat(text,  "datetime"),
     },
     {
       title: "Task Status",

@@ -95,7 +95,7 @@ const AddContactModal = ({
 
       const selectedGender = values.gender[0]; // Get the selected gender value from the form
       const genderMap = {
-        male: "male",
+        male: "male", 
         female: "female",
         others: "others",
       };

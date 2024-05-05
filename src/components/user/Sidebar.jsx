@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Popconfirm, Button } from "antd";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -11,6 +11,14 @@ const Sidebar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users);
+
+  const [disabledItem, setDisabledItem] = useState(null);
+
+  const handleClick = (itemId) => {
+    setDisabledItem(itemId);
+  };
+
+
 
   const getUser = async () => {
     try {
@@ -141,39 +149,64 @@ const Sidebar = () => {
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
                 href="#"
+                onClick={() => handleClick("socials")}
+                style={{ color: disabledItem === "socials" ? "#999" : "" }}
               >
                 <i className="bi bi-chat-quote"></i>
                 Socials
+                {disabledItem === "socials" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
-            <li className="nav-item">
+
+          <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'meetings' ? 'disabled' : ''}`}
+                href={disabledItem === 'meetings' ? '#' : undefined}
+                onClick={() => handleClick("meetings")}
+                style={{ pointerEvents: disabledItem === 'meetings' ? 'none' : 'auto', color: disabledItem === 'meetings' ? '#999' : '' }}
               >
                 <i className="bi bi-people"></i>
                 Meetings
+                {disabledItem === "meetings" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
-            <li className="nav-item">
+
+
+          <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'reports' ? 'disabled' : ''}`}
+                href={disabledItem === 'reports' ? '#' : undefined}
+                onClick={() => handleClick("reports")}
+                style={{ pointerEvents: disabledItem === 'reports' ? 'none' : 'auto', color: disabledItem === 'reports' ? '#999' : '' }}
               >
-                <i className="bi bi-graph-up"></i>
+                  <i className="bi bi-graph-up"></i>
                 Reports
+                {disabledItem === "reports" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
+
             <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'marketplace' ? 'disabled' : ''}`}
+                href={disabledItem === 'marketplace' ? '#' : undefined}
+                onClick={() => handleClick("marketplace")}
+                style={{ pointerEvents: disabledItem === 'marketplace' ? 'none' : 'auto', color: disabledItem === 'marketplace' ? '#999' : '' }}
               >
-                <i className="bi bi-puzzle"></i>
+                     <i className="bi bi-puzzle"></i>
                 Marketplace
+                {disabledItem === "marketplace" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
+    
+    
+
+           
+
+
           </ul>
+
+
+          
           <h6 className="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-body-secondary text-uppercase">
             <span>Saved reports</span>
             <NavLink
@@ -185,42 +218,62 @@ const Sidebar = () => {
             </NavLink>
           </h6>
           <ul className="nav flex-column mb-auto">
-            <li className="nav-item">
+
+          <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'currentmonth' ? 'disabled' : ''}`}
+                href={disabledItem === 'currentmonth' ? '#' : undefined}
+                onClick={() => handleClick("currentmonth")}
+                style={{ pointerEvents: disabledItem === 'currentmonth' ? 'none' : 'auto', color: disabledItem === 'currentmonth' ? '#999' : '' }}
               >
-                <i className="bi bi-file-earmark-text"></i>
+                    <i className="bi bi-file-earmark-text"></i>
                 Current month
+                {disabledItem === "currentmonth" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
+
+
             <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'lastquarter' ? 'disabled' : ''}`}
+                href={disabledItem === 'lastquarter' ? '#' : undefined}
+                onClick={() => handleClick("lastquarter")}
+                style={{ pointerEvents: disabledItem === 'lastquarter' ? 'none' : 'auto', color: disabledItem === 'lastquarter' ? '#999' : '' }}
               >
-                <i className="bi bi-file-earmark-text"></i>
+                  <i className="bi bi-file-earmark-text"></i>
                 Last quarter
+                {disabledItem === "lastquarter" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
+
             <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'socialengagement' ? 'disabled' : ''}`}
+                href={disabledItem === 'socialengagement' ? '#' : undefined}
+                onClick={() => handleClick("socialengagement")}
+                style={{ pointerEvents: disabledItem === 'socialengagement' ? 'none' : 'auto', color: disabledItem === 'socialengagement' ? '#999' : '' }}
               >
-                <i className="bi bi-file-earmark-text"></i>
+                   <i className="bi bi-file-earmark-text"></i>
                 Social engagement
+                {disabledItem === "socialengagement" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
+    
+    
             <li className="nav-item">
               <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+                className={`nav-link d-flex align-items-center gap-2 ${disabledItem === 'year-end' ? 'disabled' : ''}`}
+                href={disabledItem === 'year-end' ? '#' : undefined}
+                onClick={() => handleClick("year-end")}
+                style={{ pointerEvents: disabledItem === 'year-end' ? 'none' : 'auto', color: disabledItem === 'year-end' ? '#999' : '' }}
               >
-                <i className="bi bi-file-earmark-text"></i>
+                  <i className="bi bi-file-earmark-text"></i>
                 Year-end sale
+                {disabledItem === "year-end" && <span style={{ fontSize: '0.8em' }}> - Coming Soon</span>}
               </NavLink>
             </li>
+          
+          
           </ul>
           <hr className="my-3" />
           <ul className="nav flex-column mb-auto">

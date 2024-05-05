@@ -19,7 +19,6 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
   const [project, setProject] = useState(null);
-  const [contact, setContact] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
   const [projectContacts, setProjectContacts] = useState(null);
   const [assignedToId, setAssignedToId] = useState(null);
@@ -92,15 +91,15 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
     return false;
   };
 
-  const validateContact = () => {
-    if (projectContacts && contactId) {
-      return projectContacts.some(
-        (contact) =>
-          contact._id === contactId && contact.contactEmail === "contactEmail"
-      );
-    }
-    return false;
-  };
+  // const validateContact = () => {
+  //   if (projectContacts && contactId) {
+  //     return projectContacts.some(
+  //       (contact) =>
+  //         contact._id === contactId && contact.contactEmail === "contactEmail"
+  //     );
+  //   }
+  //   return false;
+  // };
 
   const deleteImage = (index) => {
     const newImages = [...images];
@@ -125,7 +124,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
       const formData = new FormData();
       formData.append("taskName", taskName);
       formData.append("description", description);
-      formData.append("project", project ? project._id : ''); // Add conditional check here
+      formData.append("project", project._id ); // Add conditional check here
       formData.append("contact", contactId);
       formData.append("assignedTo", assignedTo);
       formData.append("assignedBy", user._id);

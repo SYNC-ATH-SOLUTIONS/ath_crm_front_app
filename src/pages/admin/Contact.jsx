@@ -28,7 +28,6 @@ const Contact = ({ contact }) => {
     createdBy: "all",
   });
   const { projectId } = useParams();
-  const [showModal, setShowModal] = useState(false);
   const [project, setProject] = useState(null);
   const dispatch = useDispatch();
   const [contacts, setContacts] = useState([]);
@@ -81,6 +80,8 @@ const Contact = ({ contact }) => {
         filtersToSend.assignedTo = filters.assignedTo;
       }
   
+      console.log("Fetching contacts with filters:", filters);
+
       const response = await GetAllContacts({
         project: project?._id,
         filters: filtersToSend,
@@ -104,7 +105,7 @@ const Contact = ({ contact }) => {
   };
 
   const columns = [
-    {
+    { 
       title: "First Name",
       dataIndex: "contactFirstName",
       render: (text, record) => record.contactFirstName,
@@ -136,7 +137,7 @@ const Contact = ({ contact }) => {
     {
       title: "Assigned On",
       dataIndex: "createdAt",
-      render: (text, record) => getDateFormat(text),
+      render: (text, record) => getDateFormat(text,  "datetime"),
     },
     {
       title: "Source",
