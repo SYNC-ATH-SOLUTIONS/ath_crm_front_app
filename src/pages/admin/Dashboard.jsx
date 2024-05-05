@@ -1,12 +1,32 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./admin.css";
 import Sidebar from "../../components/user/Sidebar";
 import DashboardCard from "../../components/user/DashboardCard";
 import DataChart from "../../components/user/DataChart";
 import { useParams } from "react-router-dom";
+import { GetAllContacts } from "../../apicalls/contact";
 
 const Dashboard = () => {
+  const [contacts, setContacts] = useState([]);
   const { projectId } = useParams();
+
+  useEffect(() => {
+    const fetchContacts = async () => {
+      try {
+        const response = await GetAllContacts({ project: projectId });
+        if (response.success) {
+          setContacts(response.data); // Set the fetched contacts data in state
+        } else {
+          console.error(response.message); // Handle error if needed
+        }
+      } catch (error) {
+        console.error("Error fetching contacts:", error); // Handle error if needed
+      }
+    };
+
+    fetchContacts();
+  }, [projectId]);
+
   return (
     <>
       <div className="container-fluid">
@@ -44,9 +64,13 @@ const Dashboard = () => {
 
             {/* Dashboard cards starts */}
 
-            <div className="mb-5 mt-5">
-              <DashboardCard />
+               {/* Dashboard cards starts */}
+
+               <div className="mb-5 mt-5">
+              <DashboardCard contacts={contacts} projectId={projectId} />
             </div>
+
+            {/* Dashboard cards ends */}
 
             {/* Dashboard cards ends */}
 

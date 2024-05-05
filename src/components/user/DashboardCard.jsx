@@ -1,30 +1,44 @@
 import React from "react";
 import { Button, Card, Col, Row, Statistic } from "antd";
 import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
+import { useParams } from "react-router-dom";
 
-const DashboardCard = () => {
+const DashboardCard = ({contacts, projectId}) => {
+  // const { projectId } = useParams();
+
+  // Filter contacts based on the project ID
+  const projectContacts = contacts ? contacts.filter(contact => contact.project._id === projectId) : [];
+
+  const totalContacts = projectContacts.length;
+
+  const cardStyle = {
+    border: "1px solid #FBC43A",
+    boxShadow: "2px 2px 5px #888888"
+  };
+
+
   return (
     <>
       <Row gutter={[16, 16]}>
-        <Col span={12}>
-          <Card bordered={true}>
+      <Col span={12}>
+          <Card style={cardStyle}>
             <Statistic
-              title="Total contact"
-              value={11.28}
+              title="Total Contacts"
+              value={totalContacts}
               precision={2}
               valueStyle={{
-                color:"#3f8600",
+                color: totalContacts < 5 ? "#cf1322" : "#3f8600",
               }}
-              prefix={<ArrowUpOutlined />}
+              prefix={totalContacts < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
               suffix="%"
             />
           </Card>
         </Col>
 
         <Col span={12}>
-          <Card bordered={true}>
+          <Card style={cardStyle}>
             <Statistic
-              title="Total Converted contact"
+              title="Total Calls"
               value={9.3}
               precision={2}
               valueStyle={{
@@ -40,9 +54,9 @@ const DashboardCard = () => {
       <div className="mt-3 mb-3">
         <Row gutter={[16, 16]}>
           <Col span={12}>
-            <Card bordered={true}>
+            <Card style={cardStyle}>
               <Statistic
-                title="Deals"
+                title="Total Deals"
                 value={11.28}
                 precision={2}
                 valueStyle={{
@@ -55,9 +69,9 @@ const DashboardCard = () => {
           </Col>
 
           <Col span={12}>
-            <Card bordered={true}>
+            <Card style={cardStyle}>
               <Statistic
-                title="Task"
+                title="Total Task"
                 value={9.3}
                 precision={2}
                 valueStyle={{

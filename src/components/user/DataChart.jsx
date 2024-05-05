@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Column, Bar, Line } from "@ant-design/plots";
 import { Button, Card, Col, Row, Statistic } from "antd";
+import "./usercomponents.css";
 
 const DataChart = () => {
   // Data for the Column Chart
@@ -201,7 +202,10 @@ const DataChart = () => {
   };
 
   return (
-    <>
+    <React.Fragment>
+    <div className="blur-background">
+    <div className="blur-cover"></div>
+    <div className="coming-soon-text">Chart metrics coming soon</div> 
       <Row gutter={[4, 4]}>
         <Col span={12}>
           <h5 className="card-title mb-2">Deals</h5>
@@ -244,7 +248,8 @@ const DataChart = () => {
           </Card>
         </Col>
       </Row>
-    </>
+      </div>
+      </React.Fragment>
   );
 };
 
