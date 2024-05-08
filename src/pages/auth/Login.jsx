@@ -42,12 +42,10 @@ const Login = () => {
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
-            <h1 className="display-5 fw-bold lh-1 text-body-emphasis mb-3">
-            Welcome back!!🎉 
-            </h1>
-            <p className="col-lg-10 fs-4">
-            Login to access your account.
-             <br />
+            <h1 className="ath-header-text mb-3">Welcome back!!🎉</h1>
+            <p className="col-lg-10 ath-desc-text">
+              Login to access your account.
+              <br />
               Your team is waiting for you.
             </p>
           </div>
@@ -77,11 +75,11 @@ const Login = () => {
               <div className="d-flex justify-content-center ">
                 <Button
                   type="primary"
-                  className="btn-lg"
+                  className="btn-lg ath-auth-button shadow"
                   htmlType="submit"
-                  loading={buttonLoading} 
+                  loading={buttonLoading}
                 >
-                {buttonLoading ? "loading" : "Login"}
+                  {buttonLoading ? "loading" : "Login"}
                 </Button>
               </div>
               <hr className="my-4" />

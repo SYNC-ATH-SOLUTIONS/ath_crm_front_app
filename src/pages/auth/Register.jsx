@@ -42,15 +42,15 @@ const Register = () => {
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
-            <h1 className="display-5 fw-bold lh-1 text-body-emphasis mb-3">
+            <h1 className="ath-header-text mb-3">
               Team Work
               <br />
               Make The Dream Work <small>✅</small>
             </h1>
-            <p className="col-lg-10 fs-4">
-              Create your ATH account
-              <br />
-              Build, Connect & GROW!
+            <p className="col-lg-10 ath-desc-text">
+              Create Your ATH Account, 
+              Build, Connect & Grow 
+              <br /> With Your team!
             </p>
           </div>
           <div className="col-md-10 mx-auto col-lg-5">
@@ -113,8 +113,8 @@ const Register = () => {
                 <div className="d-flex justify-content-center">
                   <Button
                     type="primary"
-                    htmlType="submit" // Add this attribute
-                    className="btn-lg"
+                    htmlType="submit" 
+                    className="btn-lg ath-auth-button shadow"
                     loading={buttonLoading}
                   >
                     {buttonLoading ? "loading" : "Register"}

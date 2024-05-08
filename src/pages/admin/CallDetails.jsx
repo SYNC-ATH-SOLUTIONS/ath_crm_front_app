@@ -1,35 +1,131 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Button, Card, Popconfirm } from "antd";
+import { Button, Card, Col, Input, Popconfirm, Row, Form } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import EditCallModal from "../../components/editcall/EditCallModal";
 import toast from "react-hot-toast";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { GetContactById } from "../../apicalls/contact";
+import { GetProjectById } from "../../apicalls/projects";
+import { GetCallById, DeleteCall } from "../../apicalls/call";
+import moment from "moment";
+import { getDateFormat } from "../../utils/helpers";
 
-const CallDetails = () => { 
-  const { projectId } = useParams();
+const CallDetails = () => {
+  const { projectId, callId } = useParams();
   const [showModal, setShowModal] = useState(false);
-
   const handleShowModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
+  const { user } = useSelector((state) => state.users) || {};
+  const [call, setCall] = useState(null);
+  const [projectMembers, setProjectMembers] = useState([]);
+  const navigate = useNavigate();
+  const [contact, setContact] = useState(null);
 
-  const confirm = (e) => {
-    console.log(e);
-    toast.success("Call log deleted successfully");
+  useEffect(() => {
+    fetchCallDetails();
+    fetchProjectMembers();
+  }, []);
+
+  const fetchCallDetails = async () => {
+    try {
+      const response = await GetCallById(callId);
+      if (response.success) {
+        setCall(response.data);
+        // Fetch contact details once call details are fetched
+        if (response.data.contact) {
+          const contactResponse = await GetContactById(response.data.contact);
+          if (contactResponse.success) {
+            setContact(contactResponse.data);
+          } else {
+            throw new Error(contactResponse.message);
+          }
+        }
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      console.error("Error fetching call details:", error);
+    }
+  };
+
+  const fetchProjectMembers = async () => {
+    try {
+      const projectResponse = await GetProjectById(projectId);
+      if (projectResponse.success) {
+        setProjectMembers(projectResponse.data.members);
+      } else {
+        throw new Error(projectResponse.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const confirmDelete = async () => {
+    try {
+      const response = await DeleteCall(callId);
+      if (response.success) {
+        toast.success(response.message);
+        // Redirect to call listing page or any other desired action after successful deletion
+        navigate(`/call/project/${projectId}`);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const isOwnerOrAdmin = () => {
+    // Check if projectMembers is defined and user is an owner or admin based on project members
+    return (
+      projectMembers &&
+      user &&
+      projectMembers.some(
+        (member) =>
+          member.user._id === user._id &&
+          (member.role === "owner" || member.role === "Admin")
+      )
+    );
+  };
+
+  const isEmployeeAndCreatedByCurrentUser = () => {
+    // Check if projectMembers is defined, user is defined and is an Employee, and call is created by the current user
+    return (
+      projectMembers &&
+      user &&
+      user.role === "Employee" &&
+      call &&
+      call.createdBy &&
+      call.createdBy._id === user._id &&
+      projectMembers.some(
+        (member) => member.user._id === user._id && member.role === "Employee"
+      )
+    );
+  };
+
+  const shouldShowDeleteButton = () => {
+    // Show delete button if user is owner or admin, or if user is employee and call is created by the current user
+    return isOwnerOrAdmin() || isEmployeeAndCreatedByCurrentUser();
   };
 
   return (
     <>
-
-
       <div className="container-fluid">
         <div className="row">
           <div className="sidebar border border-right col-md-3 col-lg-2 p-0 bg-body-tertiary">
-          <Sidebar projectId={projectId} />
+            <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-              <h1 className="h2">Mr A</h1>
+              <h1 className="h2">
+                {" "}
+                {contact
+                  ? `${contact.contactFirstName} ${contact.contactLastName}`
+                  : "Contact Name"}
+              </h1>
               <div className="btn-toolbar mb-2 mb-md-0 justify-content-end">
                 <Button
                   type="primary"
@@ -37,28 +133,30 @@ const CallDetails = () => {
                   onClick={handleShowModal}
                 >
                   <EditOutlined />
-                  Edit Call Log
+                  Update Call Log
                 </Button>
 
-                <Button
-                  type="primary"
-                  className="d-flex align-items-end gap-1 me-3"
-                >
+                {shouldShowDeleteButton() && (
                   <Popconfirm
                     title="Delete call"
                     description="Are you sure to delete this call log?"
-                    onConfirm={confirm}
+                    onConfirm={confirmDelete}
                     okText="Yes"
                     cancelText="No"
                   >
-                    <DeleteOutlined />
-                    <span> Delete call log </span>
+                    <Button type="primary" danger>
+                      <DeleteOutlined />
+                      Delete Task
+                    </Button>
                   </Popconfirm>
-                </Button>
+                )}
               </div>
               <EditCallModal
                 showModal={showModal}
                 handleClose={handleCloseModal}
+                reloadData={fetchCallDetails}
+                call={call}
+                projectMembers={projectMembers}
               />
             </div>
 
@@ -78,7 +176,225 @@ const CallDetails = () => {
                       marginTop: "40px",
                     }}
                   >
-                    <p>No Details *Please map call details*</p>
+                    {call ? (
+                      <>
+                        <Form labelCol={{ span: 24 }}>
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call Type:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={call.callType} readOnly />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call Description
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input.TextArea
+                                  rows={4}
+                                  value={call.callDescription}
+                                  readOnly
+                                  style={{ width: "400px" }}
+                                />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call Duration:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={getDateFormat(call.callDuration, "time")} readOnly />
+                              </Form.Item>
+                            </Col>
+
+
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                   Time Of Call:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={getDateFormat(call.timeOfCall)} readOnly />
+                              </Form.Item>
+                            </Col>
+                           
+                          </Row>
+
+                          <Row gutter={[16, 16]}>
+
+                          <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call Start Time
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={getDateFormat(call.callStartTime, "time")} readOnly />
+                              </Form.Item>
+                            </Col>
+
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call End Time
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={getDateFormat(call.callEndTime, "time")} readOnly />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call Outcome:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={call.callOutcome} readOnly />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Created By:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    call && call.createdBy
+                                      ? call.createdBy.firstName +
+                                        " " +
+                                        call.createdBy.lastName
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Call log status
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input value={call.callStatus} readOnly />
+                                {call.updatedBy && (
+                                  <span
+                                    style={{
+                                      fontSize: "12px",
+                                      marginLeft: "10px",
+                                    }}
+                                  >
+                                    Updated by: {call.updatedBy.firstName}{" "}
+                                    {call.updatedBy.lastName}
+                                  </span>
+                                )}
+                              </Form.Item>
+                            </Col>
+
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Last updated at:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    call && call.updatedAt
+                                      ? moment(call.updatedAt).format(
+                                          "MMMM Do YYYY, h:mm:ss a"
+                                        )
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Contact Name:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    contact
+                                      ? `${contact.contactFirstName} ${contact.contactLastName}`
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Contact Email:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={contact ? contact.contactEmail : "N/A"}
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+                        </Form>
+                      </>
+                    ) : (
+                      <p>No call details found.</p>
+                    )}
                   </Card>
                 </div>
               </div>

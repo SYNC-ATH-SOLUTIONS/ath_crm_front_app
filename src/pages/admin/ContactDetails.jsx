@@ -18,8 +18,6 @@ const ContactDetails = () => {
   const handleCloseModal = () => setShowModal(false);
   const [contact, setContact] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]);
-  const [assignedToName, setAssignedToName] = useState(null);
-  const [assignedByName, setAssignedByName] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {

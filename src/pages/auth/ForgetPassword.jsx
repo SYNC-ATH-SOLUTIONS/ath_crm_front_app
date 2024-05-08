@@ -24,10 +24,10 @@ const onFinish = async () => {
       <div className="container col-xl-10 col-xxl-8 px-4 py-5">
         <div className="row align-items-center g-lg-5 py-5">
           <div className="col-lg-7 text-center text-lg-start">
-            <h1 className="display-5 fw-bold lh-1 text-body-emphasis mb-3">
+            <h1 className="ath-header-text mb-3">
               Lets Get <br /> You Back In ⚙️
             </h1>
-            <p className="col-lg-10 fs-4">
+            <p className="col-lg-10 ath-desc-text">
               Enter your email address to get an account recovery link.
             </p>
           </div>
@@ -47,7 +47,7 @@ const onFinish = async () => {
               <div className="d-flex justify-content-center ">
                 <Button
                   type="primary"
-                  className="btn-lg"
+                  className="btn-lg ath-auth-button shadow"
                   htmlType="submit"
                   loading={buttonLoading} 
                 >

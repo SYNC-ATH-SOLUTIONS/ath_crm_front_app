@@ -40,7 +40,7 @@ const EditTaskModal = ({
 
   const onFinish = async (values) => {
     try {
-      dispatch(setLoading(true));
+      dispatch(setLoading(true)); 
       const updatedTask = {
         ...task,
         ...values,

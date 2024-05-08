@@ -2,6 +2,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { UserOutlined } from "@ant-design/icons";
+import "./navbar.css";
 
 const Navbar = () => {
   const user = useSelector((state) => state.users.user);
@@ -9,7 +10,7 @@ const Navbar = () => {
   return (
     <div>
       <nav
-        className="navbar navbar-expand-lg navbar-dark bg-dark"
+        className="navbar navbar-expand-lg bg-transparent"
         aria-label="Offcanvas navbar large"
       >
         <div className="container-fluid">
@@ -18,7 +19,7 @@ const Navbar = () => {
               src="/assets/img/athbrand.png"
               alt=""
               className="img-fluid rounded-circle"
-              style={{ width: "80px", height: "80px" }}
+              style={{ width: "150px", height: "150px" }}
             />
             {/* <span> CRM </span> */}
           </NavLink>
@@ -65,18 +66,18 @@ const Navbar = () => {
                   >
                     Home
                   </NavLink>
-                </li> */}
-                {/* <li className="nav-item">
+                </li> 
+                <li className="nav-item">
                   <NavLink className="nav-link" to="#">
                     About
                   </NavLink>
-                </li> */}
-                {/* <li className="nav-item">
+                </li>
+              <li className="nav-item">
                   <NavLink className="nav-link" to="#">
                     Pricing
                   </NavLink>
-                </li> */}
-                {/* <li className="nav-item dropdown">
+                </li>
+               <li className="nav-item dropdown">
                   <NavLink
                     className="nav-link dropdown-toggle"
                     to="#"
@@ -131,17 +132,17 @@ const Navbar = () => {
                       </NavLink>
                     </li>
                   </ul>
-                </li> */}
+                </li>  */}
                 {user ? (
                   <div className="d-flex mt-3 mt-lg-0">
                     <NavLink className="" to="/account">
                       
                     <button
-                        className="btn border border-light mr-2"
+                        className="btn border border-dark mr-2"
                         type="submit"
                         style={{ marginRight: "8px" }}
                       >
-                      <UserOutlined className="text-white"/>
+                      <UserOutlined className="text-dark"/>
                       </button>
                     </NavLink>
                   </div>
@@ -149,7 +150,7 @@ const Navbar = () => {
                   <div className="d-flex mt-3 mt-lg-0">
                     <NavLink to="/login">
                       <button
-                        className="btn btn-primary mr-2"
+                        className="btn btn-md ath-auth-button mr-2 shadow"
                         type="submit"
                         style={{ marginRight: "8px" }}
                       >
@@ -158,10 +159,10 @@ const Navbar = () => {
                     </NavLink>
                     <NavLink to="/register">
                       <button
-                        className="btn btn-outline-primary text-light"
+                        className="btn btn-md ath-auth-button-2 shadow"
                         type="submit"
                       >
-                        Sign Up
+                        Register
                       </button>
                     </NavLink>
                   </div>

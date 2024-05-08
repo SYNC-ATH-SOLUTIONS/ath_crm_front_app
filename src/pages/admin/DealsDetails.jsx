@@ -42,7 +42,7 @@ const DealsDetails = () => {
                 </Button>
 
                 <Button
-                  type="primary"
+                  type="primary" danger
                   className="d-flex align-items-center gap-1 me-3"
                 >
                   <Popconfirm

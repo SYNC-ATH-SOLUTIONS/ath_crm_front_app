@@ -5,9 +5,13 @@ import DashboardCard from "../../components/user/DashboardCard";
 import DataChart from "../../components/user/DataChart";
 import { useParams } from "react-router-dom";
 import { GetAllContacts } from "../../apicalls/contact";
+import { GetAllTasks } from "../../apicalls/task";
+import { GetAllCalls } from "../../apicalls/call";
 
 const Dashboard = () => {
   const [contacts, setContacts] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [calls, setCalls] = useState([]);
   const { projectId } = useParams();
 
   useEffect(() => {
@@ -26,6 +30,43 @@ const Dashboard = () => {
 
     fetchContacts();
   }, [projectId]);
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const response = await GetAllTasks({ project: projectId });
+        if (response.success) {
+          setTasks(response.data);
+        } else {
+          console.error(response.message);
+        }
+      } catch (error) {
+        console.error("Error fetching tasks:", error);
+      }
+    };
+
+    fetchTasks();
+  }, [projectId]);
+
+
+  useEffect(() => {
+    const fetchCalls = async () => {
+      try {
+        const response = await GetAllCalls({ project: projectId });
+        if (response.success) {
+          setCalls(response.data);
+        } else {
+          console.error(response.message);
+        }
+      } catch (error) {
+        console.error("Error fetching calls:", error);
+      }
+    };
+
+    fetchCalls();
+  }, [projectId]);
+
+
 
   return (
     <>
@@ -62,24 +103,30 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Dashboard cards starts */}
-
+      
                {/* Dashboard cards starts */}
 
+
+
                <div className="mb-5 mt-5">
-              <DashboardCard contacts={contacts} projectId={projectId} />
+              <DashboardCard 
+              contacts={contacts} 
+              tasks={tasks} 
+              calls={calls}
+              projectId={projectId} />
             </div>
 
-            {/* Dashboard cards ends */}
 
             {/* Dashboard cards ends */}
 
-            {/* Dashboard cards starts */}
+           
+
+            {/* Dashboard chartss starts */}
             <div className="mb-5 mt-5">
               <DataChart />
             </div>
 
-            {/* Dashboard cards ends */}
+            {/* Dashboard charts ends */}
           </main>
         </div>
       </div>

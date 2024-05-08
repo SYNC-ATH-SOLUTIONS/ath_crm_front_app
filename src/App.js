@@ -16,6 +16,7 @@ import Task from "./pages/admin/Task";
 import ProtectedRoutes from "./components/protectedroutes/ProtectedRoutes";
 import Account from "./pages/admin/Account";
 import Deal from "./pages/admin/Deal";
+import DealPipeline from "./pages/admin/DealPipeline"
 import Product from "./pages/admin/Product";
 import DealsDetails from "./pages/admin/DealsDetails";
 import ContactDetails from "./pages/admin/ContactDetails";
@@ -88,6 +89,15 @@ const App = () => {
           />
 
           <Route
+            path="/deal/pipeline/project/:projectId"
+            element={
+              <ProtectedRoutes>
+                <DealPipeline />
+              </ProtectedRoutes>
+            }
+          />
+
+<Route
             path="/deal/project/:projectId"
             element={
               <ProtectedRoutes>
@@ -95,6 +105,8 @@ const App = () => {
               </ProtectedRoutes>
             }
           />
+
+
 
           <Route
             path="/ticket/project/:projectId"
@@ -131,7 +143,7 @@ const App = () => {
           />
 
           <Route
-            path="/call/detail/:projectId"
+            path="/call/detail/:projectId/:callId"
             element={
               <ProtectedRoutes>
                 <CallDetails />

@@ -1,42 +1,38 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
+import "./hero.css";
 
 const Hero = () => {
   return (
     <div>
       {" "}
-      <div className="container-fluid shadow">
-        <div className="container col-xxl-8 px-4 py-5 mb-5">
-          <div className="row flex-lg-row-reverse align-items-center g-5 py-5">
-            <div className="col-10 col-sm-8 col-lg-6">
+      <div className="container-fluid ath-custom-margin">
+        <div className="container">
+          <div className="row flex-lg-row-reverse align-items-between">
+            <div className="col-lg-6">
               <img
                 src="./assets/img/dots-crm-tool.png"
-                className="d-block mx-lg-auto img-fluid shadow"
+                className="d-block img-fluid shadow"
                 alt="ATH-crm-tool"
-                width={800}
-                height={800}
+                style={{ width: "100%", height: "100%" }}
                 loading="lazy"
               />
             </div>
-            <div className="col-lg-6">
-              <h1 className="display-5 fw-bold text-body-emphasis mb-2">
-               One Team ~ One App 
+            <div className="col-md-6 mt-5">
+              <h1 className="ath-hero-text text-align-sm-center mb-4">
+                ATH APP
+                <br /> One Team ~ One App
               </h1>
               <p className="lead">
-              Digital Operations in one place!!
+                Manage all your Digital Operations in one place for free.
               </p>
-              <div className="d-grid gap-2 d-md-flex justify-content-md-start">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-lg px-4 me-md-2 shadow"
+              <div className="d-grid gap-2 mt-5 mb-5 d-md-flex justify-content-md-start">
+                <NavLink
+                  to="/register"
+                  className="btn ath-button btn-lg px-4 me-md-2 shadow"
                 >
-                  Learn More
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary btn-lg px-4 shadow"
-                >
-                  Pricing
-                </button>
+                  Get Started
+                </NavLink>
               </div>
             </div>
           </div>

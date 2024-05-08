@@ -3,7 +3,7 @@ import Sidebar from "../../components/user/Sidebar";
 import { Table as AntTable, Button, Space } from "antd";
 import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
 import AddDealModal from "../../components/adddeal/AddDealModal";
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom"; 
 
 const Deal = () => {
   const { projectId } = useParams();

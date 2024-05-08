@@ -1,5 +1,23 @@
 .italic-text {
     font-style: italic;
-    font-size: 14px;
+    font-size: 20px;
+    color: #010307;
   }
+  
+
+  .ath-custom-margin{
+    margin-top: 6rem;
+    margin-bottom: 14rem;
+   }
+
+
+   .ath-feature-text{
+    color: #082e67;
+    font-weight:bold;
+    font-size: 3rem;
+   }
+
+   .ath-feature-card-bg{
+    background-color: #fbc43a;
+   }
   

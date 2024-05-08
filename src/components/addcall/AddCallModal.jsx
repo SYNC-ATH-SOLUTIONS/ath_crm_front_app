@@ -113,7 +113,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
         callDuration: callDuration,
         callStartTime: callStartTime,
         callEndTime: callEndTime,
-        createdBy: user._id, // Assuming you want to store the user who created the call
+        createdBy: user._id, // store the user who created the call
         callId: callId,
       };
 

@@ -3,13 +3,19 @@ import { Button, Card, Col, Row, Statistic } from "antd";
 import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
 import { useParams } from "react-router-dom";
 
-const DashboardCard = ({contacts, projectId}) => {
+const DashboardCard = ({contacts, tasks, calls, projectId}) => {
   // const { projectId } = useParams();
 
   // Filter contacts based on the project ID
   const projectContacts = contacts ? contacts.filter(contact => contact.project._id === projectId) : [];
+  const projectTasks = tasks ? tasks.filter(task => task.project._id === projectId) : [];
+  const projectCalls = calls ? calls.filter(calls => calls.project._id === projectId) : [];
 
   const totalContacts = projectContacts.length;
+
+  const totalTasks = projectTasks.length;
+
+  const totalCalls = projectCalls.length;
 
   const cardStyle = {
     border: "1px solid #FBC43A",
@@ -38,13 +44,13 @@ const DashboardCard = ({contacts, projectId}) => {
         <Col span={12}>
           <Card style={cardStyle}>
             <Statistic
-              title="Total Calls"
-              value={9.3}
+              title="Total Task"
+              value={totalTasks}
               precision={2}
               valueStyle={{
-                color:"#cf1322",
+                color: totalTasks < 5 ? "#cf1322" : "#3f8600",
               }}
-              prefix={<ArrowDownOutlined />}
+              prefix={totalTasks < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
               suffix="%"
             />
           </Card>
@@ -52,7 +58,26 @@ const DashboardCard = ({contacts, projectId}) => {
       </Row>
 
       <div className="mt-3 mb-3">
+
         <Row gutter={[16, 16]}>
+
+
+        <Col span={12}>
+            <Card style={cardStyle}>
+              <Statistic
+                title="Total Calls"
+                value={totalCalls}
+                precision={2}
+                valueStyle={{
+                  color: totalCalls < 5 ? "#cf1322" : "#3f8600",
+                }}
+                prefix={totalCalls < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+                suffix="%"
+              />
+            </Card>
+          </Col>
+
+
           <Col span={12}>
             <Card style={cardStyle}>
               <Statistic
@@ -68,20 +93,6 @@ const DashboardCard = ({contacts, projectId}) => {
             </Card>
           </Col>
 
-          <Col span={12}>
-            <Card style={cardStyle}>
-              <Statistic
-                title="Total Task"
-                value={9.3}
-                precision={2}
-                valueStyle={{
-                  color: "#cf1322",
-                }}
-                prefix={<ArrowDownOutlined />}
-                suffix="%"
-              />
-            </Card>
-          </Col>
         </Row>
       </div>
     </>
