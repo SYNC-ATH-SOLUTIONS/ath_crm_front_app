@@ -27,8 +27,8 @@ const Reviews = () => {
         <strong>Customer</strong> Review
       </h2>
       <Carousel
-      slidesToShow={2}
-      slidesToScroll={6}
+        slidesToShow={2}
+        slidesToScroll={6}
         arrows
         autoplay
         autoplaySpeed={8000}

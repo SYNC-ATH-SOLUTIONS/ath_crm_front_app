@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Form, Input, Button, Rate, Modal } from 'antd';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import './fixedreviewbox.css';
-import { AddReview } from '../../apicalls/users';
+import React, { useState } from "react";
+import { Form, Input, Button, Rate, Modal } from "antd";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import "./fixedreviewbox.css";
+import { AddReview } from "../../apicalls/users";
 
 const FixedReviewBox = () => {
   const dispatch = useDispatch();
@@ -14,7 +14,7 @@ const FixedReviewBox = () => {
 
   const onFinish = async (values) => {
     if (!user) {
-      navigate('/login');
+      navigate("/login");
       return;
     }
 
@@ -23,7 +23,6 @@ const FixedReviewBox = () => {
       if (response.success) {
         setIsModalVisible(true);
         form.resetFields(); // Reset the form fields after successful submission
-       
       } else {
         throw new Error(response.message);
       }
