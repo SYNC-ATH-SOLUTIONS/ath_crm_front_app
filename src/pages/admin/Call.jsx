@@ -41,7 +41,8 @@ const Call = ({ call }) => {
   const dispatch = useDispatch();
 
 
-  
+
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -120,6 +121,7 @@ const Call = ({ call }) => {
     {
       title: "Contact",
       dataIndex: "contact",
+      ellipsis: true,
       render: (contact) => {
         if (contact && contact.contactFirstName && contact.contactLastName) {
           return `${contact.contactFirstName} ${contact.contactLastName}`;
@@ -132,60 +134,85 @@ const Call = ({ call }) => {
     {
       title: "Call Type",
       dataIndex: "callType",
+      ellipsis: true,
       render: (text, record) => record.callType,
 
     },
     {
       title: "Call Outcome",
       dataIndex: "callOutcome",
+      ellipsis: true,
       render: (text, record) => record.callOutcome,
     },
     {
       title: "Call Status",
       dataIndex: "callStatus",
+      ellipsis: true,
       render: (text, record) => record.callStatus,
     },
     {
       title: "Time of Call",
       dataIndex: "timeOfCall",
+      ellipsis: true,
       render: (text, record) => getDateFormat(text, "time"),
     },
     {
       title: "Call Duration",
       dataIndex: "callDuration",
+      ellipsis: true,
       render: (text, record) => getDateFormat(text, "time"),
     },
     {
       title: "Owner",
       dataIndex: "createdBy",
+      ellipsis: true,
       render: (text, record) =>
         record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
     },
     {
       title: "Created On",
       dataIndex: "createdAt",
+      ellipsis: true,
       render: (text, record) => getDateFormat(text,  "datetime"),
     },
     {
       title: "Call Start Time",
       dataIndex: "callStartTime",
+      ellipsis: true,
       render: (callStartTime) => getDateFormat(callStartTime,  "time"),
     },
     {
       title: "Call End Time",
       dataIndex: "callEndTime",
+      ellipsis: true,
       render: (callEndTime) => getDateFormat(callEndTime, "time"),
     },
     {
-      title: "Phone",
+      title: "Mobile Phone No",
       dataIndex: "contact",
+          ellipsis: true,
       render: (contact) => {
         if (contact && contact.phoneNumbers && contact.phoneNumbers.length > 0) {
           // Extract the first phone number without JSON parsing
           const firstPhoneNumber = contact.phoneNumbers[0];
           return firstPhoneNumber;
         } else {
-          return "N/A"; // Or any other appropriate value
+          return "No phone number"; // Or any other appropriate value
+        }
+      },
+    },
+
+    {
+      title: "Work Phone No",
+      dataIndex: "contact",
+      ellipsis: true,
+      render: (contact) => {
+        if (contact && contact.phoneNumbers && contact.phoneNumbers.length > 1) {
+          // Extract the first phone number without JSON parsing
+          const secondPhoneNumber = contact.phoneNumbers[1];
+          return secondPhoneNumber;
+        } else {
+          return "No phone number"; // Or any other appropriate value
         }
       },
     },

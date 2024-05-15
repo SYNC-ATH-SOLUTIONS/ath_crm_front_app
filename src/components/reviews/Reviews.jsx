@@ -1,95 +1,60 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { List, Avatar, Row, Col, Rate, Card, Carousel } from "antd";
+import { GetReviews } from "../../apicalls/users";
+import "./reviews.css";
 
 const Reviews = () => {
+  const [reviews, setReviews] = useState([]);
+
+  useEffect(() => {
+    fetchReviews();
+  }, []);
+
+  const fetchReviews = async () => {
+    try {
+      const response = await GetReviews();
+      if (response.success) {
+        setReviews(response.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch reviews:", error.message);
+    }
+  };
+
   return (
-    <div>
-      {" "}
-      <div className="container marketing mb-5 mt-5">
-        <h2 className="text-start fw-normal mb-5 mt-5">
-          <strong>ATH</strong> Reviews
-        </h2>
-
-        <div className="row justify-content-center mb-5">
-          <div className="col-lg-3 text-center mb-5">
-            <svg
-              className="bd-placeholder-img rounded-circle shadow"
-              width="140"
-              height="140"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="Placeholder"
-              preserveAspectRatio="xMidYMid slice"
-              focusable="false"
-            >
-              <title className="text-white">Placeholder</title>
-              <rect width="100%" height="100%" fill="var(--bs-white-color)" />
-            </svg>
-            <h2 className="fw-normal">CEO Logistics</h2>
-            <p className="">
-              Another exciting bit of representative placeholder content.
-            </p>
+    <div className="container  px-4 py-5 ath-custom-margin">
+      <h2 className="text-start ath-feature-text mb-5">
+        <strong>Customer</strong> Review
+      </h2>
+      <Carousel
+  slidesToShow={4}
+  slidesToScroll={1}
+  arrows
+  autoplay
+  autoplaySpeed={8000}
+  infinite
+  className="custom-carousel"
+>
+        {reviews.map((item) => (
+          <div key={item._id}>
+            <Row gutter={[16, 16]}>
+              <Col span={24}>
+                <Card className="shadow mr-3 ath-review-card">
+                  <List.Item.Meta
+                    avatar={<Avatar size={64}>{item.user.firstName[0]}</Avatar>}
+                    title={
+                      <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>
+                    }
+                    description={<Rate disabled defaultValue={item.rating} />}
+                  />
+                  <p>{item.review}</p>
+                  <small>{new Date(item.createdAt).toLocaleString()}</small>
+                </Card>
+              </Col>
+            </Row>
           </div>
-
-          <div className="col-lg-3 text-center mb-5">
-            <svg
-              className="bd-placeholder-img rounded-circle shadow"
-              width="140"
-              height="140"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="Placeholder"
-              preserveAspectRatio="xMidYMid slice"
-              focusable="false"
-            >
-              <title className="text-white">Placeholder</title>
-              <rect width="100%" height="100%" fill="var(--bs-white-color)" />
-            </svg>
-            <h2 className="fw-normal ">CEO Logistics</h2>
-            <p className="">
-              Another exciting bit of representative placeholder content.
-            </p>
-          </div>
-          <div className="col-lg-3 text-center mb-5">
-            <svg
-              className="bd-placeholder-img rounded-circle shadow"
-              width="140"
-              height="140"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="Placeholder"
-              preserveAspectRatio="xMidYMid slice"
-              focusable="false"
-            >
-              <title className="text-white">Placeholder</title>
-              <rect width="100%" height="100%" fill="var(--bs-white-color)" />
-            </svg>
-            <h2 className="fw-normal ">CEO Logistics</h2>
-            <p className="">
-              Another exciting bit of representative placeholder content.
-            </p>
-          </div>
-
-          <div className="col-lg-3 text-center mb-5">
-            <svg
-              className="bd-placeholder-img rounded-circle shadow"
-              width="140"
-              height="140"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="Placeholder"
-              preserveAspectRatio="xMidYMid slice"
-              focusable="false"
-            >
-              <title className="text-white">Placeholder</title>
-              <rect width="100%" height="100%" fill="var(--bs-white-color)" />
-            </svg>
-            <h2 className="fw-normal ">CEO Logistics</h2>
-            <p className="">
-              Another exciting bit of representative placeholder content.
-            </p>
-          </div>
-        </div>
-      </div>
+        ))}
+      </Carousel>
     </div>
   );
 };

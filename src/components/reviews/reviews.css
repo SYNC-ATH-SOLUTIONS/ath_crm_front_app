@@ -1,0 +1,58 @@
+/* src/components/reviews.css */
+
+.container {
+   padding: 20px;
+ }
+ 
+ .comment-list .ant-list-item {
+   padding: 20px;
+   border-bottom: 1px solid #f0f0f0;
+ }
+ 
+ .comment-list .ant-list-item-meta {
+   margin-bottom: 10px;
+ }
+ 
+ .comment-list .ant-avatar {
+   background-color: #87d068;
+ }
+ 
+ .comment-list p {
+   margin: 0;
+ }
+ 
+ .comment-list small {
+   display: block;
+   margin-top: 10px;
+   color: #888;
+ }
+ 
+
+ .ath-custom-margin{
+  margin-top: 6rem;
+  margin-bottom: 20rem;
+ }
+
+
+ .ath-review-text{
+  color: #082e67;
+  font-weight:bold;
+  font-size: 3rem;
+ }
+
+ .ath-review-card-bg{
+  background-color: #fbc43a;
+ }
+
+ /* Add color to arrows */
+ .custom-carousel .slick-prev,
+ .custom-carousel .slick-next {
+   color: #082e67!important; /* Set your desired arrow color */
+ }
+
+/* Add space between cards */
+.ath-review-card {
+  margin-right: 16px;
+  margin-top: 16px;
+  margin-bottom: 25px;
+}

@@ -139,6 +139,9 @@ const EditCallModal = ({
                     { value: "Canceled", label: "Canceled" },
                     { value: "Bad Network", label: "Bad Network" },
                     { value: "Wrong Number", label: "Wrong Number" },
+                    { value: "Interested", label: "Interested" },
+                    { value: "Not Interested", label: "Not Interested" },
+
                   ]}
                 />
               </Form.Item>

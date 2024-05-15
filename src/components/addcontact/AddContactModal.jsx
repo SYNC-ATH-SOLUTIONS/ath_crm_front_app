@@ -11,6 +11,7 @@ import { GetProjectById } from "../../apicalls/projects";
 // import { getAntdFormInputRules } from "../../utils/helpers";
 import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
 
+
 const { Option } = Select;
 
 const AddContactModal = ({
@@ -19,7 +20,7 @@ const AddContactModal = ({
   initialContact,
   handleClose,
 }) => {
-  const { projectId} = useParams();
+  const { projectId } = useParams();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
@@ -93,9 +94,9 @@ const AddContactModal = ({
         assignedTo,
       } = values;
 
-      const selectedGender = values.gender[0]; // Get the selected gender value from the form
+      const selectedGender = values.gender[0];
       const genderMap = {
-        male: "male", 
+        male: "male",
         female: "female",
         others: "others",
       };
@@ -109,7 +110,7 @@ const AddContactModal = ({
       formData.append("contactFirstName", contactFirstName);
       formData.append("contactLastName", contactLastName);
       formData.append("contactSource", contactSource);
-      formData.append("gender", genderMap[selectedGender]); // Map selected value to enum value and append to form data
+      formData.append("gender", genderMap[selectedGender]);
       formData.append("contactEmail", contactEmail);
       formData.append("contactAddress", contactAddress);
       formData.append("project", project._id);
@@ -117,14 +118,14 @@ const AddContactModal = ({
       formData.append("location[state]", state);
       formData.append("location[country]", country);
 
-      formData.append("phoneNumbers", phoneNumbers); // Append primary phone number
-      formData.append("phoneNumbers", additionalPhoneNumbers); // Append additional phone number
+      formData.append("phoneNumbers", phoneNumbers);
+      formData.append("phoneNumbers", additionalPhoneNumbers);
       formData.append("assignedTo", assignedTo);
       formData.append("createdBy", user._id);
       formData.append("contactId", contactId);
 
       files.forEach((file, index) => {
-        formData.append(`files`, file.originFileObj); // Use originFileObj to append File object
+        formData.append(`files`, file.originFileObj);
       });
 
       const response = await CreateContact(formData);
@@ -167,65 +168,59 @@ const AddContactModal = ({
         </Button>,
       ]}
     >
-      <Form
-        form={form}
-        onFinish={onFinish}
-        labelCol={{ span: 24 }} // Set labelCol to occupy the full width
-      >
+      <Form form={form} onFinish={onFinish} labelCol={{ span: 24 }}>
         <>
           <Row>
-            <Col span={12}>
+            <Col span={8}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>First Name</span>}
                 name="contactFirstName"
                 className="form-col"
                 rules={[{ required: true, message: "Please enter first name" }]}
               >
-                <Input style={{ width: "170px" }} />
+                <Input style={{ width: "130px" }} />
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            <Col span={8}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Last Name</span>}
                 name="contactLastName"
                 className="form-col"
                 rules={[{ required: true, message: "Please enter last name" }]}
               >
-                <Input style={{ width: "170px" }} />
+                <Input style={{ width: "130px" }} />
               </Form.Item>
             </Col>
-          </Row>
 
-          <Row>
-            <Col span={12}>
+            <Col span={8}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Source</span>}
                 name="contactSource"
                 className="form-col"
               >
-                <Input style={{ width: "170px" }} />
+                <Input style={{ width: "130px" }} />
               </Form.Item>
             </Col>
+          </Row>
 
-            <Col span={12}>
+          <Row>
+            <Col span={8}>
               <Form.Item label="Gender" name="gender">
                 <Select
-                  style={{ width: "170px" }}
+                  style={{ width: "130px" }}
                   placeholder="Gender"
                   options={[
                     { value: "male", label: "Male" },
                     { value: "female", label: "Female" },
                     { value: "others", label: "Others" },
                   ]}
-                  onChange={(value) => form.setFieldsValue({ gender: [value] })} // Set the selected value in form values
+                  onChange={(value) => form.setFieldsValue({ gender: [value] })}
                 />
               </Form.Item>
             </Col>
-          </Row>
 
-          <Row>
-            <Col span={12}>
+            <Col span={8}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Email Address</span>}
                 name="contactEmail"
@@ -244,68 +239,50 @@ const AddContactModal = ({
                 <Input
                   type="email"
                   placeholder="Email"
-                  style={{ width: "170px" }}
+                  style={{ width: "130px" }}
                 />
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            <Col span={8}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Phone number</span>}
-                name="phoneNumbers" // Corrected name
+                name="phoneNumbers"
                 className="form-col"
                 rules={[
                   { required: true, message: "Please enter phone number!" },
                 ]}
               >
-                <Input placeholder="Phone Number" style={{ width: "170px" }} />
+                <Input placeholder="Phone Number" style={{ width: "130px" }} />
               </Form.Item>
             </Col>
           </Row>
 
           <Row>
-            <Col span={12}>
-              <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Country</span>}
-                name={["location", "country"]} // Update the name to match the nested field directly
-                className="form-col"
-              >
-                <CountryDropdown
-                  value={country}
-                  onChange={(val) => setCountry(val)}
-                  style={{ width: "170px" }}
-                />
-              </Form.Item>
-            </Col>
-
-            <Col span={12}>
-              <Form.Item
-                label={<span style={{ fontSize: "12px" }}>State</span>}
-                name={["location", "state"]} // Update the name to match the nested field directly
-                className="form-col"
-              >
-                <RegionDropdown
-                  country={country}
-                  value={state}
-                  onChange={(val) => setState(val)}
-                  style={{ width: "170px" }}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Row>
-            <Col span={12}>
+            <Col span={8}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Work Phone</span>}
                 name="additionalPhoneNumbers"
                 className="form-col"
               >
-                <Input placeholder="Work Phone" style={{ width: "170px" }} />
+                <Input placeholder="Work Phone" style={{ width: "130px" }} />
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+            <Col span={8}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Occupation</span>}
+                name="occupation"
+                className="form-col"
+              >
+                <Input
+                  placeholder="Enter contact occupation"
+                  style={{ width: "130px" }}
+                />
+              </Form.Item>
+            </Col>
+
+            <Col span={8}>
               <Form.Item
                 label="Assign To"
                 name="assignedTo"
@@ -323,6 +300,7 @@ const AddContactModal = ({
               >
                 <Select
                   placeholder="Assign to"
+                  style={{ width: "130px" }}
                   onChange={(value) => setAssignedToId(value)}
                 >
                   {projectMembers?.map((member) => (
@@ -338,21 +316,43 @@ const AddContactModal = ({
           <Row>
             <Col span={12}>
               <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Occupation</span>}
-                name="occupation" // Corrected name
+                label={<span style={{ fontSize: "12px" }}>Country</span>}
+                name={["location", "country"]}
                 className="form-col"
               >
-                <Input
-                  placeholder="Enter contact occupation"
-                  style={{ width: "170px" }}
+                <CountryDropdown
+                  value={country}
+                  onChange={(val) => setCountry(val)}
+                  style={{ width: "170px", fontSize: 100}}
+                  tabIndex={1000}
+                  disabled={false}
                 />
               </Form.Item>
             </Col>
 
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>State</span>}
+                name={["location", "state"]}
+                className="form-col"
+              >
+                <RegionDropdown
+                  country={country}
+                  value={state}
+                  onChange={(val) => setState(val)}
+                  style={{ width: "170px", fontSize: 100}}
+                  tabIndex={1000}
+                  disabled={false}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row>
             <Col span={32}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Address</span>}
-                name="contactAddress" // Corrected name
+                name="contactAddress"
                 className="form-col"
               >
                 <Input.TextArea
@@ -382,18 +382,18 @@ const AddContactModal = ({
                   ))}
                 </div>
                 <Upload
-                  name="files" // Ensure this matches the field name expected by the backend
+                  name="files"
                   showUploadList={false}
                   onChange={(info) => {
                     const fileList = info.fileList;
-                    setFiles(fileList); // Update the files state
+                    setFiles(fileList);
                     setImages(
                       fileList.map((file) =>
                         URL.createObjectURL(file.originFileObj)
                       )
-                    ); // Use originFileObj for preview URL
+                    );
                   }}
-                  multiple={true} // Allow multiple file uploads
+                  multiple={true}
                 >
                   <Button icon={<PlusOutlined />} />
                 </Upload>

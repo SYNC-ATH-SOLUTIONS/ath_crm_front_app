@@ -84,21 +84,25 @@ useEffect(() => {
     {
       title: "First Name",
       dataIndex: "firstName",
+      ellipsis: true,
       render: (text, record) => record.user.firstName,
     },
     {
       title: "Last Name",
       dataIndex: "lastName",
+      ellipsis: true,
       render: (text, record) => record.user.lastName,
     },
     {
       title: "Email",
       dataIndex: "email",
+      ellipsis: true,
       render: (text, record) => record.user.email,
     },
     {
       title: "Role",
       dataIndex: "role",
+      ellipsis: true,
       render: (text, record) => record.role.toUpperCase(),
     },
     {

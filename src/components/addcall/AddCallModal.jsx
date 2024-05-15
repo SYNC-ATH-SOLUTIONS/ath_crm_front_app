@@ -31,6 +31,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
   const [contactId, setContactId] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
 
+
   useEffect(() => {}, [initialCall]);
 
   useEffect(() => {
@@ -122,6 +123,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
       if (response.success) {
         reloadData();
         toast.success(response.message);
+   
         handleClose();
       } else {
         toast.error(response.message);

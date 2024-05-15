@@ -16,7 +16,7 @@ import Task from "./pages/admin/Task";
 import ProtectedRoutes from "./components/protectedroutes/ProtectedRoutes";
 import Account from "./pages/admin/Account";
 import Deal from "./pages/admin/Deal";
-import DealPipeline from "./pages/admin/DealPipeline"
+import DealPipeline from "./pages/admin/DealPipeline";
 import Product from "./pages/admin/Product";
 import DealsDetails from "./pages/admin/DealsDetails";
 import ContactDetails from "./pages/admin/ContactDetails";
@@ -28,6 +28,7 @@ import TicketDetails from "./pages/admin/TicketDetails";
 import { useSelector } from "react-redux";
 import Spinner from "./components/spinner/Spinner";
 import Setting from "./pages/admin/Setting";
+import FixedReviewBox from "./components/fixedReviewBox/FixedReviewBox";
 
 const App = () => {
   const { loading } = useSelector((state) => state.loaders);
@@ -39,6 +40,9 @@ const App = () => {
     <Router>
       <>
         <Toaster position="top-right" />
+
+        <FixedReviewBox />
+        
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -97,7 +101,7 @@ const App = () => {
             }
           />
 
-<Route
+          <Route
             path="/deal/project/:projectId"
             element={
               <ProtectedRoutes>
@@ -105,8 +109,6 @@ const App = () => {
               </ProtectedRoutes>
             }
           />
-
-
 
           <Route
             path="/ticket/project/:projectId"
@@ -190,6 +192,7 @@ const App = () => {
         {loading && <Spinner />}
         {/* <Footer /> */}
       </>
+ 
     </Router>
   );
 };

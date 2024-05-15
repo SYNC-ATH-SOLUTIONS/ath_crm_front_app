@@ -221,29 +221,35 @@ const CallDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={getDateFormat(call.callDuration, "time")} readOnly />
+                                <Input
+                                  value={getDateFormat(
+                                    call.callDuration,
+                                    "time"
+                                  )}
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
-
 
                             <Col span={12}>
                               <Form.Item
                                 label={
                                   <span style={{ fontSize: "12px" }}>
-                                   Time Of Call:
+                                    Time Of Call:
                                   </span>
                                 }
                                 className="form-col"
                               >
-                                <Input value={getDateFormat(call.timeOfCall)} readOnly />
+                                <Input
+                                  value={getDateFormat(call.timeOfCall)}
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
-                           
                           </Row>
 
                           <Row gutter={[16, 16]}>
-
-                          <Col span={12}>
+                            <Col span={12}>
                               <Form.Item
                                 label={
                                   <span style={{ fontSize: "12px" }}>
@@ -252,7 +258,13 @@ const CallDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={getDateFormat(call.callStartTime, "time")} readOnly />
+                                <Input
+                                  value={getDateFormat(
+                                    call.callStartTime,
+                                    "time"
+                                  )}
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
 
@@ -265,7 +277,13 @@ const CallDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={getDateFormat(call.callEndTime, "time")} readOnly />
+                                <Input
+                                  value={getDateFormat(
+                                    call.callEndTime,
+                                    "time"
+                                  )}
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -387,6 +405,51 @@ const CallDetails = () => {
                                   value={contact ? contact.contactEmail : "N/A"}
                                   readOnly
                                 />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row gutter={[16, 16]}>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Mobile Phone No:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                {contact &&
+                                contact.phoneNumbers &&
+                                contact.phoneNumbers.length > 0 ? (
+                                  <Input
+                                    value={contact.phoneNumbers[0]}
+                                    readOnly
+                                  />
+                                ) : (
+                                  <Input value="N/A" readOnly />
+                                )}
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Work Phone No:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                {contact &&
+                                contact.phoneNumbers &&
+                                contact.phoneNumbers.length > 1 ? (
+                                  <Input
+                                    value={contact.phoneNumbers[1]}
+                                    readOnly
+                                  />
+                                ) : (
+                                  <Input value="N/A" readOnly />
+                                )}
                               </Form.Item>
                             </Col>
                           </Row>

@@ -91,16 +91,19 @@ const ProjectList = () => {
   }, []);
 
   const columns = [
-    { title: "Name", dataIndex: "name" },
-    { title: "Description", dataIndex: "description" },
+    { title: "Name",     ellipsis: true, dataIndex: "name", },
+
+    { title: "Description",     ellipsis: true, dataIndex: "description" },
     {
       title: "Status",
       dataIndex: "status",
+      ellipsis: true,
       render: (text) => text.toUpperCase(),
     },
     {
       title: "Created A",
       dataIndex: "createdAt",
+      ellipsis: true,
       render: (text) => getDateFormat(text),
     },
     {
@@ -109,7 +112,7 @@ const ProjectList = () => {
       render: (text, record) => (
         <Space size="middle">
           <Popconfirm
-            title="Delete contact"
+            title="Delete project"
             description="Are you sure to delete this project?"
             onConfirm={() => onDelete(record._id)} // Move onDelete function call here
             okText="Yes"

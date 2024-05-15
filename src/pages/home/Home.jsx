@@ -4,9 +4,9 @@ import { NavLink } from "react-router-dom";
 import "./home.css";
 import Hero from "../../components/hero/Hero";
 import Features from "../../components/features/Features";
-// import Reviews from "../../components/reviews/Reviews";
 // import Integrations from "../../components/integrations/Integrations";
 import Footer from "../../components/footer/Footer";
+import Reviews from "../../components/reviews/Reviews";
 
 const Home = () => {
   return (
@@ -17,7 +17,7 @@ const Home = () => {
 
       <Features />
 
-      {/* <Reviews /> */}
+      <Reviews />
 
       {/* <Integrations /> */}
 

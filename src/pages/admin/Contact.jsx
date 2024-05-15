@@ -108,16 +108,19 @@ const Contact = ({ contact }) => {
     { 
       title: "First Name",
       dataIndex: "contactFirstName",
+      ellipsis: true,
       render: (text, record) => record.contactFirstName,
     },
     {
       title: "Last Name",
       dataIndex: "contactLastName",
+      ellipsis: true,
       render: (text, record) => record.contactLastName,
     },
     {
       title: "Gender",
       dataIndex: "gender",
+      ellipsis: true,
       render: (text, record) => {
         return record.gender;
       },
@@ -125,28 +128,33 @@ const Contact = ({ contact }) => {
     {
       title: "Owner",
       dataIndex: "createdBy",
+      ellipsis: true,
       render: (text, record) =>
         record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
     },
     {
       title: "Assigned To",
       dataIndex: "assignedTo",
+      ellipsis: true,
       render: (text, record) =>
         record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
     },
     {
       title: "Assigned On",
       dataIndex: "createdAt",
+      ellipsis: true,
       render: (text, record) => getDateFormat(text,  "datetime"),
     },
     {
       title: "Source",
       dataIndex: "contactSource",
+      ellipsis: true,
       render: (text, record) => record.contactSource,
     },
     {
       title: "Phone",
       dataIndex: "phoneNumbers",
+      ellipsis: true,
       render: (phoneNumbers, record) => {
         // Extract the first phone number without JSON parsing
         const firstPhoneNumber = phoneNumbers[0]
@@ -159,6 +167,7 @@ const Contact = ({ contact }) => {
     {
       title: "Email",
       dataIndex: "contactEmail",
+      ellipsis: true,
       render: (text, record) => record.contactEmail,
     },
     {

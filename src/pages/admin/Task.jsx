@@ -105,28 +105,33 @@ const Task = ({ task }) => {
     {
       title: "Task Name",
       dataIndex: "taskName",
+      ellipsis: true,
       render: (text, record) => record.taskName,
     },
     {
       title: "Assigned To",
       dataIndex: "assignedTo",
+      ellipsis: true,
       render: (text, record) =>
         record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
     },
     {
       title: "Assigned By",
       dataIndex: "assignedBy",
+      ellipsis: true,
       render: (text, record) =>
         record?.assignedBy?.firstName + " " + record?.assignedBy?.lastName,
     },
     {
       title: "Assigned On",
       dataIndex: "createdAt",
+      ellipsis: true,
       render: (text, record) => getDateFormat(text,  "datetime"),
     },
     {
       title: "Task Status",
       dataIndex: "status",
+      ellipsis: true,
       render: (text, record) => record.status,
     },
     {

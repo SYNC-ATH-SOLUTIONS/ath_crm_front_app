@@ -1,0 +1,34 @@
+/* src/components/fixedreviewbox.css */
+
+.fixed-review-box {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 300px;
+  padding: 20px;
+  background-color: white;
+  box-shadow: 0 4px 8px #fbc43a;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  z-index: 9999; /* Adjust the z-index value as needed */
+}
+
+.fixed-review-box .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.fixed-review-box .ant-btn {
+  width: 100%;
+}
+
+.ath-review-button{
+  background-color: #082e67 !important;
+  border-color: #082e67 !important;
+  color: #fff !important;
+}
+
+.ath-review-button:hover{
+  background-color: #fbc43a !important;
+  border-color:#fbc43a !important;
+  color: #082e67 !important;
+}
