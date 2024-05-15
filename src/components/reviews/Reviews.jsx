@@ -22,24 +22,24 @@ const Reviews = () => {
   };
 
   return (
-    <div className="container  px-4 py-5 ath-custom-margin">
+    <div className="container px-4 py-5 ath-custom-margin">
       <h2 className="text-start ath-feature-text mb-5">
         <strong>Customer</strong> Review
       </h2>
       <Carousel
-  slidesToShow={4}
-  slidesToScroll={1}
-  arrows
-  autoplay
-  autoplaySpeed={8000}
-  infinite
-  className="custom-carousel"
->
+      slidesToShow={2}
+      slidesToScroll={6}
+        arrows
+        autoplay
+        autoplaySpeed={8000}
+        infinite
+        className="custom-carousel"
+      >
         {reviews.map((item) => (
           <div key={item._id}>
             <Row gutter={[16, 16]}>
-              <Col span={24}>
-                <Card className="shadow mr-3 ath-review-card">
+              <Col span={16}>
+                <Card className="shadow ath-review-card">
                   <List.Item.Meta
                     avatar={<Avatar size={64}>{item.user.firstName[0]}</Avatar>}
                     title={

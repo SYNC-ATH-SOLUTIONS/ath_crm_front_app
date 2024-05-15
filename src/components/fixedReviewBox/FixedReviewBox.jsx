@@ -12,7 +12,6 @@ const FixedReviewBox = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [form] = Form.useForm();
 
-
   const onFinish = async (values) => {
     if (!user) {
       navigate('/login');
@@ -24,6 +23,7 @@ const FixedReviewBox = () => {
       if (response.success) {
         setIsModalVisible(true);
         form.resetFields(); // Reset the form fields after successful submission
+       
       } else {
         throw new Error(response.message);
       }
@@ -34,7 +34,7 @@ const FixedReviewBox = () => {
 
   const handleOk = () => {
     setIsModalVisible(false);
-    window.location.reload(); // Reload the page after the modal is closed
+    window.location.reload(); // Reload the page to refresh reviews
   };
 
   return (
@@ -53,7 +53,7 @@ const FixedReviewBox = () => {
           <Rate />
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit"  className="btn-md ath-auth-button shadow">
+          <Button type="primary" htmlType="submit">
             Submit Review
           </Button>
         </Form.Item>
