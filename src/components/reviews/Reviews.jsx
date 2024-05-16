@@ -27,12 +27,13 @@ const Reviews = () => {
         <strong>Customer</strong> Review
       </h2>
       <Carousel
-        slidesToShow={2}
-        slidesToScroll={6}
+        slidesToShow={3}
+        slidesToScroll={2}
         arrows
         autoplay
-        autoplaySpeed={8000}
+        autoplaySpeed={5000}
         infinite
+        backgroundColor= "#000"
         className="custom-carousel"
       >
         {reviews.map((item) => (

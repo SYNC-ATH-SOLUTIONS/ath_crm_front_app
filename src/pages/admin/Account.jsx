@@ -27,7 +27,7 @@ const Account = () => {
         formRef.current.submit();
         console.log("Form values:", values);
         setProjectCreated(true);
-        localStorage.setItem('projectCreated', 'true'); // Store projectCreated status in local storage
+        // localStorage.setItem('projectCreated', 'true'); // Store projectCreated status in local storage
         setModalVisible(false);
       })
       .catch((errorInfo) => {
@@ -58,7 +58,7 @@ const Account = () => {
             {activeTab === "account" ? (
               <>
   <AccountCard />
-{!projectCreated && localStorage.getItem('projectCreated') !== 'true' && (
+{/* {!projectCreated && localStorage.getItem('projectCreated') !== 'true' && ( */}
   <div className="col">
     <Card
       className="card"
@@ -80,7 +80,7 @@ const Account = () => {
       <p>Create New Project</p>
     </Card>
   </div>
-)}
+{/* )} */}
   <Modal
     title="Add Project"
     visible={modalVisible}

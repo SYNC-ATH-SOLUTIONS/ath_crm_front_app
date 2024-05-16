@@ -1,11 +1,43 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
-import { useSelector } from "react-redux";
+import React, { useEffect } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { UserOutlined } from "@ant-design/icons";
 import "./navbar.css";
+import { GetLoggedInUser } from "../../apicalls/users";
+import { SetUser } from "../../redux/usersSlice";
+import toast from "react-hot-toast";
 
 const Navbar = () => {
   const user = useSelector((state) => state.users.user);
+  const navigate = useNavigate();
+
+  const dispatch = useDispatch();
+
+
+  const getUser = async () => {
+    try {
+      const response = await GetLoggedInUser();
+      if (response.success) {
+        dispatch(SetUser(response.data));
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+      localStorage.removeItem("token");
+      navigate("/login");
+    }
+  };
+
+
+
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      getUser();
+    } else {
+      navigate("/login");
+    }
+  }, []);
 
   return (
     <div>
