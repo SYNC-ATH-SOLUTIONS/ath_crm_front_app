@@ -1,32 +1,47 @@
-// TaskDetails.jsx
-
 import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Button, Card, Col, Input, Popconfirm, Row, Image, Form } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Input,
+  Popconfirm,
+  Row,
+  Image,
+  Form,
+  Mentions,
+} from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import EditTaskModal from "../../components/edittask/EditTaskModal";
 import toast from "react-hot-toast";
-import { GetTaskById, DeleteTask } from "../../apicalls/task";
+import {
+  GetTaskById,
+  DeleteTask,
+  AddComment,
+  GetCommentsByTaskId,
+} from "../../apicalls/task";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import moment from "moment";
 import { GetContactById } from "../../apicalls/contact";
 
-const TaskDetails = ({ images }) => {
+const TaskDetails = () => {
   const [showModal, setShowModal] = useState(false);
   const { taskId, projectId } = useParams();
-  const handleShowModal = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
   const { user } = useSelector((state) => state.users) || {};
   const [task, setTask] = useState(null);
-  const [projectMembers, setProjectMembers] = useState([]); // Initialize projectMembers state
+  const [project, setProject] = useState(null);
+  const [projectMembers, setProjectMembers] = useState([]);
+  const [comments, setComments] = useState([]);
+  const [newComment, setNewComment] = useState("");
   const navigate = useNavigate();
   const [contact, setContact] = useState(null);
 
   useEffect(() => {
     fetchTaskDetails();
     fetchProjectMembers();
+    fetchComments();
   }, []);
 
   const fetchTaskDetails = async () => {
@@ -34,7 +49,6 @@ const TaskDetails = ({ images }) => {
       const response = await GetTaskById(taskId);
       if (response.success) {
         setTask(response.data);
-        // Fetch contact details once task details are fetched
         if (response.data.contact) {
           const contactResponse = await GetContactById(response.data.contact);
           if (contactResponse.success) {
@@ -50,12 +64,20 @@ const TaskDetails = ({ images }) => {
       console.error("Error fetching task details:", error);
     }
   };
-
   const fetchProjectMembers = async () => {
     try {
       const projectResponse = await GetProjectById(projectId);
       if (projectResponse.success) {
-        setProjectMembers(projectResponse.data.members);
+        setProject(projectResponse.data);
+        setProjectMembers(
+          projectResponse.data.members.map((member) => ({
+            ...member,
+            user: {
+              ...member.user,
+              _id: member.user._id,
+            },
+          }))
+        );
       } else {
         throw new Error(projectResponse.message);
       }
@@ -64,13 +86,11 @@ const TaskDetails = ({ images }) => {
     }
   };
 
-  const confirmDelete = async () => {
+  const fetchComments = async () => {
     try {
-      const response = await DeleteTask(taskId);
+      const response = await GetCommentsByTaskId(taskId, projectId);
       if (response.success) {
-        toast.success(response.message);
-        // Redirect to task listing page or any other desired action after successful deletion
-        navigate(`/task/project/${projectId}`);
+        setComments(response.data);
       } else {
         throw new Error(response.message);
       }
@@ -79,8 +99,33 @@ const TaskDetails = ({ images }) => {
     }
   };
 
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+
+    try {
+      const commentData = {
+        taskId,
+        projectId,
+        comment: newComment,
+        userId: user._id,
+      };
+      const response = await AddComment(commentData);
+      if (response.success) {
+        setNewComment("");
+        fetchComments(); // Reload comments after adding a new one
+        toast.success("Comment added successfully");
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const handleShowModal = () => setShowModal(true);
+  const handleCloseModal = () => setShowModal(false);
+
   const isOwnerOrAdmin = () => {
-    // Check if projectMembers is defined and user is an owner or admin based on project members
     return (
       projectMembers &&
       user &&
@@ -93,7 +138,6 @@ const TaskDetails = ({ images }) => {
   };
 
   const isEmployeeAndAssignedToCurrentUser = () => {
-    // Check if projectMembers is defined, user is defined and is an Employee, and task is assigned to the current user
     return (
       projectMembers &&
       user &&
@@ -108,8 +152,35 @@ const TaskDetails = ({ images }) => {
   };
 
   const shouldShowDeleteButton = () => {
-    // Show delete button if user is owner or admin, or if user is employee and task is assigned to them
     return isOwnerOrAdmin() || isEmployeeAndAssignedToCurrentUser();
+  };
+
+  const confirmDelete = async () => {
+    try {
+      const response = await DeleteTask(taskId);
+      if (response.success) {
+        toast.success(response.message);
+        // Redirect to call listing page or any other desired action after successful deletion
+        navigate(`/task/project/${projectId}`);
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const getMemberNameById = (id) => {
+    const member = projectMembers.find((member) => member.user._id === id);
+    return member ? `${member.user.firstName} ${member.user.lastName}` : id;
+  };
+
+  const formatCommentWithMentions = (comment) => {
+    const mentionPattern = /@(\w+)/g; // Modified regex to match the format
+    return comment.replace(mentionPattern, (match, userId) => {
+      const name = getMemberNameById(userId);
+      return `@${name}`;
+    });
   };
 
   return (
@@ -122,7 +193,6 @@ const TaskDetails = ({ images }) => {
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">
-                {" "}
                 {contact
                   ? `${contact.contactFirstName} ${contact.contactLastName}`
                   : "Contact Name"}
@@ -153,9 +223,9 @@ const TaskDetails = ({ images }) => {
               <EditTaskModal
                 showModal={showModal}
                 handleClose={handleCloseModal}
-                reloadData={fetchTaskDetails} // Pass reload function to update task details after edit
-                task={task} // Pass current task details to modal for editing
-                projectMembers={projectMembers} // Pass projectMembers to the modal
+                reloadData={fetchTaskDetails}
+                task={task}
+                projectMembers={projectMembers}
               />
             </div>
 
@@ -219,10 +289,8 @@ const TaskDetails = ({ images }) => {
                               >
                                 <Input
                                   value={
-                                    task && task.assignedTo
-                                      ? task.assignedTo.firstName +
-                                        " " +
-                                        task.assignedTo.lastName
+                                    task.assignedTo
+                                      ? `${task.assignedTo.firstName} ${task.assignedTo.lastName}`
                                       : "N/A"
                                   }
                                   readOnly
@@ -240,10 +308,8 @@ const TaskDetails = ({ images }) => {
                               >
                                 <Input
                                   value={
-                                    task && task.assignedBy
-                                      ? task.assignedBy.firstName +
-                                        " " +
-                                        task.assignedBy.lastName
+                                    task.assignedBy
+                                      ? `${task.assignedBy.firstName} ${task.assignedBy.lastName}`
                                       : "N/A"
                                   }
                                   readOnly
@@ -276,7 +342,6 @@ const TaskDetails = ({ images }) => {
                                 )}
                               </Form.Item>
                             </Col>
-
                             <Col span={12}>
                               <Form.Item
                                 label={
@@ -288,7 +353,7 @@ const TaskDetails = ({ images }) => {
                               >
                                 <Input
                                   value={
-                                    task && task.updatedAt
+                                    task.updatedAt
                                       ? moment(task.updatedAt).format(
                                           "MMMM Do YYYY, h:mm:ss a"
                                         )
@@ -364,6 +429,61 @@ const TaskDetails = ({ images }) => {
                             </Col>
                           </Row>
                         </Form>
+
+                        {/* Comment Section */}
+                        <div className="mt-5">
+                          <h4 className="h4 mt-3 mb-3">Task Comments</h4>
+                          <div className="col">
+                            {comments.map((comment, index) => (
+                              <Card key={index} className="mb-3">
+                                <p>
+                                  <strong>
+                                    {comment.user.firstName}{" "}
+                                    {comment.user.lastName}
+                                  </strong>{" "}
+                                  commented:
+                                </p>
+                                <p>
+                                  {formatCommentWithMentions(comment.comment)}
+                                </p>
+                                <p
+                                  className="text-muted"
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {moment(comment.createdAt).format(
+                                    "MMMM Do YYYY, h:mm:ss a"
+                                  )}
+                                </p>
+                              </Card>
+                            ))}
+                          </div>
+                          <div className="mt-4">
+                            <Mentions
+                              style={{ width: "50%" }}
+                              value={newComment}
+                              onChange={(value) => setNewComment(value)}
+                              placeholder="Add a comment..."
+                            >
+                              {projectMembers.map((member) => (
+                                <Mentions.Option
+                                  key={member.user._id}
+                                  value={member.user._id}
+                                >
+                                  {`${member.user.firstName} ${member.user.lastName}`}
+                                </Mentions.Option>
+                              ))}
+                            </Mentions>
+                            <div className="spa">
+                              <Button
+                                type="primary"
+                                className="mt-2"
+                                onClick={handleAddComment}
+                              >
+                                Add Comment
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
                       </>
                     ) : (
                       <p>No task details found.</p>

@@ -23,21 +23,17 @@ const Navbar = () => {
         throw new Error(response.message);
       }
     } catch (error) {
-      toast.error(error.message);
-      localStorage.removeItem("token");
-      navigate("/login");
+      console.log(error.message);
     }
   };
 
 
 
   useEffect(() => {
-    if (localStorage.getItem("token")) {
       getUser();
-    } else {
-      navigate("/login");
-    }
   }, []);
+
+
 
   return (
     <div>

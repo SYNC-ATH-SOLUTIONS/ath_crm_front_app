@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { List, Avatar, Row, Col, Rate, Card, Carousel } from "antd";
+import { List, Avatar, Row, Col, Rate, Card, Carousel, Spin } from "antd";
 import { GetReviews } from "../../apicalls/users";
+import { useMediaQuery } from 'react-responsive';
 import "./reviews.css";
 
 const Reviews = () => {
   const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchReviews();
@@ -18,7 +20,21 @@ const Reviews = () => {
       }
     } catch (error) {
       console.error("Failed to fetch reviews:", error.message);
+    } finally {
+      setLoading(false); // Set loading to false after fetching reviews
     }
+  };
+  
+
+  // Define breakpoints
+  const isXs = useMediaQuery({ maxWidth: 576 });
+  const isSm = useMediaQuery({ minWidth: 577, maxWidth: 768 });
+  const isMdOrLarger = useMediaQuery({ minWidth: 769 });
+
+  const getSlidesToShow = () => {
+    if (isXs || isSm) return 1;
+    if (isMdOrLarger) return 1;
+    return 1;
   };
 
   return (
@@ -26,47 +42,53 @@ const Reviews = () => {
       <h2 className="text-start ath-feature-text mb-5">
         <strong>Customer</strong> Review
       </h2>
-      <Carousel
-        slidesToShow={2}
-        slidesToScroll={4}
-        arrows
-        autoplay
-        autoplaySpeed={5000}
-        infinite
-        className="custom-carousel"
-        style={{ color: "#000" }}
-      >
-        {reviews.map((item) => (
-          <div key={item._id}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <Card className="shadow ath-review-card">
-                  <List.Item.Meta
-                    avatar={<Avatar size={64}>{item.user.firstName[0]}</Avatar>}
-                    title={
-                      // Title and other props should be wrapped within an object
-                      <div>
-                        <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>
-                      </div>
-                    }
-                    description={
-                      // Description can be a string or a React element
-                      <div>
-                        <small>{`${item.user.company}`}</small>
-                      <div>  <Rate disabled defaultValue={item.rating} /></div>
-                      </div>
-                    }
-                  />
-                  <p>{item.review}</p>
-                  <small>{new Date(item.createdAt).toLocaleString()}</small>
-                </Card>
-              </Col>
-            </Row>
-          </div>
-        ))}
-      </Carousel>
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '20px' }}>
+          <Spin size="large" />
+          <p>Loading reviews, please wait...</p>
+        </div>
+      ) : (
+        <Carousel
+          slidesToShow={getSlidesToShow()}
+          slidesToScroll={1}
+          arrows
+          autoplay
+          autoplaySpeed={2000}
+          infinite
+          // className="custom-carousel"
+        >
+          {reviews.map((item) => (
+            <div key={item._id}>
+              <Row gutter={[16, 16]} justify="center">
+                <Col xs={24} sm={24} md={12} lg={12} xl={12}>
+                  <Card className="shadow ath-review-card">
+                    <List.Item.Meta
+                      avatar={<Avatar size={64}>{item.user.firstName[0]}</Avatar>}
+                      title={
+                        <div>
+                          <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>
+                        </div>
+                      }
+                      description={
+                        <div>
+                          <small>{`${item.user.company}`}</small>
+                          <div>
+                            <Rate disabled defaultValue={item.rating} />
+                          </div>
+                        </div>
+                      }
+                    />
+                    <p>{item.review}</p>
+                    <small>{new Date(item.createdAt).toLocaleString()}</small>
+                  </Card>
+                </Col>
+              </Row>
+            </div>
+          ))}
+        </Carousel>
+      )}
     </div>
-  );
+  );  
 };
 
 export default Reviews;
