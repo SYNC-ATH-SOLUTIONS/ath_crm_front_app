@@ -27,26 +27,35 @@ const Reviews = () => {
         <strong>Customer</strong> Review
       </h2>
       <Carousel
-        slidesToShow={3}
-        slidesToScroll={2}
+        slidesToShow={2}
+        slidesToScroll={4}
         arrows
         autoplay
         autoplaySpeed={5000}
         infinite
-        backgroundColor= "#000"
         className="custom-carousel"
+        style={{ color: "#000" }}
       >
         {reviews.map((item) => (
           <div key={item._id}>
             <Row gutter={[16, 16]}>
-              <Col span={16}>
+              <Col span={12}>
                 <Card className="shadow ath-review-card">
                   <List.Item.Meta
                     avatar={<Avatar size={64}>{item.user.firstName[0]}</Avatar>}
                     title={
-                      <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>
+                      // Title and other props should be wrapped within an object
+                      <div>
+                        <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>
+                      </div>
                     }
-                    description={<Rate disabled defaultValue={item.rating} />}
+                    description={
+                      // Description can be a string or a React element
+                      <div>
+                        <small>{`${item.user.company}`}</small>
+                      <div>  <Rate disabled defaultValue={item.rating} /></div>
+                      </div>
+                    }
                   />
                   <p>{item.review}</p>
                   <small>{new Date(item.createdAt).toLocaleString()}</small>
