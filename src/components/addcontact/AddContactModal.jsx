@@ -323,7 +323,7 @@ const AddContactModal = ({
                 <CountryDropdown
                   value={country}
                   onChange={(val) => setCountry(val)}
-                  style={{ width: "170px", fontSize: 100}}
+                  style={{ width: "170px", fontSize: 15}}
                   tabIndex={1000}
                   disabled={false}
                 />
@@ -340,7 +340,7 @@ const AddContactModal = ({
                   country={country}
                   value={state}
                   onChange={(val) => setState(val)}
-                  style={{ width: "170px", fontSize: 100}}
+                  style={{ width: "170px", fontSize: 15}}
                   tabIndex={1000}
                   disabled={false}
                 />

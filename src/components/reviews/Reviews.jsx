@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { List, Avatar, Row, Col, Rate, Card, Carousel, Spin } from "antd";
 import { GetReviews } from "../../apicalls/users";
-import { useMediaQuery } from 'react-responsive';
+import { useMediaQuery } from "react-responsive";
 import "./reviews.css";
 
 const Reviews = () => {
@@ -24,7 +24,6 @@ const Reviews = () => {
       setLoading(false); // Set loading to false after fetching reviews
     }
   };
-  
 
   // Define breakpoints
   const isXs = useMediaQuery({ maxWidth: 576 });
@@ -43,9 +42,13 @@ const Reviews = () => {
         <strong>Customer</strong> Review
       </h2>
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '20px' }}>
+        <div style={{ textAlign: "center", padding: "20px" }}>
           <Spin size="large" />
           <p>Loading reviews, please wait...</p>
+        </div>
+      ) : reviews.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "20px" }}>
+          <p>No Reviews</p>
         </div>
       ) : (
         <Carousel
@@ -63,7 +66,9 @@ const Reviews = () => {
                 <Col xs={24} sm={24} md={12} lg={12} xl={12}>
                   <Card className="shadow ath-review-card">
                     <List.Item.Meta
-                      avatar={<Avatar size={64}>{item.user.firstName[0]}</Avatar>}
+                      avatar={
+                        <Avatar size={64}>{item.user.firstName[0]}</Avatar>
+                      }
                       title={
                         <div>
                           <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>
@@ -88,7 +93,7 @@ const Reviews = () => {
         </Carousel>
       )}
     </div>
-  );  
+  );
 };
 
 export default Reviews;

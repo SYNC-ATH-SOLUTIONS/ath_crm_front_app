@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Button, Card, Col, Input, Popconfirm, Row, Form } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Input,
+  Popconfirm,
+  Row,
+  Form,
+  Mentions,
+} from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import EditCallModal from "../../components/editcall/EditCallModal";
 import toast from "react-hot-toast";
@@ -8,7 +17,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { GetContactById } from "../../apicalls/contact";
 import { GetProjectById } from "../../apicalls/projects";
-import { GetCallById, DeleteCall } from "../../apicalls/call";
+import {
+  GetCallById,
+  DeleteCall,
+  AddComment,
+  GetCommentsByCallId,
+} from "../../apicalls/call";
 import moment from "moment";
 import { getDateFormat } from "../../utils/helpers";
 
@@ -19,13 +33,17 @@ const CallDetails = () => {
   const handleCloseModal = () => setShowModal(false);
   const { user } = useSelector((state) => state.users) || {};
   const [call, setCall] = useState(null);
+  const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]);
   const navigate = useNavigate();
   const [contact, setContact] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [newComment, setNewComment] = useState("");
 
   useEffect(() => {
     fetchCallDetails();
     fetchProjectMembers();
+    fetchComments();
   }, []);
 
   const fetchCallDetails = async () => {
@@ -54,9 +72,31 @@ const CallDetails = () => {
     try {
       const projectResponse = await GetProjectById(projectId);
       if (projectResponse.success) {
-        setProjectMembers(projectResponse.data.members);
+        setProject(projectResponse.data);
+        setProjectMembers(
+          projectResponse.data.members.map((member) => ({
+            ...member,
+            user: {
+              ...member.user,
+              _id: member.user._id,
+            },
+          }))
+        );
       } else {
         throw new Error(projectResponse.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const fetchComments = async () => {
+    try {
+      const response = await GetCommentsByCallId(callId, projectId);
+      if (response.success) {
+        setComments(response.data);
+      } else {
+        throw new Error(response.message);
       }
     } catch (error) {
       toast.error(error.message);
@@ -109,6 +149,42 @@ const CallDetails = () => {
   const shouldShowDeleteButton = () => {
     // Show delete button if user is owner or admin, or if user is employee and call is created by the current user
     return isOwnerOrAdmin() || isEmployeeAndCreatedByCurrentUser();
+  };
+
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+
+    try {
+      const commentData = {
+        callId,
+        projectId,
+        comment: newComment,
+        userId: user._id,
+      };
+      const response = await AddComment(commentData);
+      if (response.success) {
+        setNewComment("");
+        fetchComments(); // Reload comments after adding a new one
+        toast.success("Comment added successfully");
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const getMemberNameById = (id) => {
+    const member = projectMembers.find((member) => member.user._id === id);
+    return member ? `${member.user.firstName} ${member.user.lastName}` : id;
+  };
+
+  const formatCommentWithMentions = (comment) => {
+    const mentionPattern = /@(\w+)/g; // Modified regex to match the format
+    return comment.replace(mentionPattern, (match, userId) => {
+      const name = getMemberNameById(userId);
+      return `@${name}`;
+    });
   };
 
   return (
@@ -172,7 +248,7 @@ const CallDetails = () => {
                     hoverable
                     style={{
                       width: "100%",
-                      textAlign: "center",
+                      textAlign: "start",
                       marginTop: "40px",
                     }}
                   >
@@ -454,6 +530,61 @@ const CallDetails = () => {
                             </Col>
                           </Row>
                         </Form>
+
+                        {/* Comment Section */}
+                        <div className="mt-5">
+                          <h4 className="h4 mt-3 mb-3">Calls Comments</h4>
+                          <div className="col">
+                            {comments.map((comment, index) => (
+                              <Card key={index} className="mb-3">
+                                <p>
+                                  <strong>
+                                    {comment.user.firstName}{" "}
+                                    {comment.user.lastName}
+                                  </strong>{" "}
+                                  commented:
+                                </p>
+                                <p>
+                                  {formatCommentWithMentions(comment.comment)}
+                                </p>
+                                <p
+                                  className="text-muted"
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {moment(comment.createdAt).format(
+                                    "MMMM Do YYYY, h:mm:ss a"
+                                  )}
+                                </p>
+                              </Card>
+                            ))}
+                          </div>
+                          <div className="mt-4">
+                            <Mentions
+                              style={{ width: "50%" }}
+                              value={newComment}
+                              onChange={(value) => setNewComment(value)}
+                              placeholder="Add a comment..."
+                            >
+                              {projectMembers.map((member) => (
+                                <Mentions.Option
+                                  key={member.user._id}
+                                  value={member.user._id}
+                                >
+                                  {`${member.user.firstName} ${member.user.lastName}`}
+                                </Mentions.Option>
+                              ))}
+                            </Mentions>
+                            <div className="spa">
+                              <Button
+                                type="primary"
+                                className="mt-2"
+                                onClick={handleAddComment}
+                              >
+                                Add Comment
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
                       </>
                     ) : (
                       <p>No call details found.</p>

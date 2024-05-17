@@ -14,7 +14,7 @@ const FixedReviewBox = () => {
 
   const onFinish = async (values) => {
     if (!user) {
-      navigate("/login");
+      navigate("/register");
       return;
     }
 
@@ -25,7 +25,7 @@ const FixedReviewBox = () => {
         form.resetFields(); // Reset the form fields after successful submission
       } else {
         throw new Error(response.message);
-      }
+      } 
     } catch (error) {
       console.error("Failed to add review:", error.message);
     }
@@ -52,7 +52,7 @@ const FixedReviewBox = () => {
           <Rate />
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit">
+          <Button type="primary" className="ath-review-button" htmlType="submit">
             Submit Review
           </Button>
         </Form.Item>
@@ -64,7 +64,7 @@ const FixedReviewBox = () => {
         onOk={handleOk}
         onCancel={handleOk}
         footer={[
-          <Button key="submit" type="primary" onClick={handleOk}>
+          <Button key="submit" type="primary" className="ath-review-button" onClick={handleOk}>
             OK
           </Button>,
         ]}
