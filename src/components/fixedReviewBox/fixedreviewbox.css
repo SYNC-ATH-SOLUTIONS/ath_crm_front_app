@@ -8,12 +8,11 @@
   padding: 20px;
   background-color: white;
   box-shadow: 0 4px 8px #fbc43a;
-  border: 1px solid #d9d9d9;
   border-radius: 4px;
   z-index: 9999;
   background: #fff;
   border: 1px solid #fbc43a;
-  border-top: none;
+  border-top: 1px solid #fbc43a;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
