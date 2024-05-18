@@ -25,6 +25,7 @@ import { useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import moment from "moment";
 import { GetContactById } from "../../apicalls/contact";
+import { AddNotification } from "../../apicalls/notifications";
 
 const TaskDetails = () => {
   const [showModal, setShowModal] = useState(false);
@@ -111,9 +112,16 @@ const TaskDetails = () => {
       };
       const response = await AddComment(commentData);
       if (response.success) {
+      
         setNewComment("");
         fetchComments(); // Reload comments after adding a new one
         toast.success("Comment added successfully");
+        AddNotification({
+          title: `@"${user.firstName}" mentioned you in ${project.name}`,
+          user: user._id,
+          description:`${newComment}`,
+          onClick: `/task/detail/${projectId}/${response.data._id}`,
+        });
       } else {
         throw new Error(response.message);
       }

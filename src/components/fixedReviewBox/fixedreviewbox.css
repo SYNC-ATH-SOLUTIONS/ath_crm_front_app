@@ -10,7 +10,11 @@
   box-shadow: 0 4px 8px #fbc43a;
   border: 1px solid #d9d9d9;
   border-radius: 4px;
-  z-index: 9999; /* Adjust the z-index value as needed */
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #fbc43a;
+  border-top: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .fixed-review-box .ant-form-item {
@@ -21,14 +25,43 @@
   width: 100%;
 }
 
-.ath-review-button{
+.ath-review-button {
   background-color: #082e67 !important;
   border-color: #082e67 !important;
   color: #fff !important;
 }
 
-.ath-review-button:hover{
+.ath-review-button:hover {
   background-color: #fbc43a !important;
-  border-color:#fbc43a !important;
+  border-color: #fbc43a !important;
   color: #082e67 !important;
+}
+
+.fixed-review-box-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 300px;
+  z-index: 1000;
+}
+
+.toggle-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  background: #082e67;
+  border: 1px solid #082e67;
+  border-bottom: 1px solid #082e67;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  color: #fff;
+  z-index: 1000;
+}
+
+.toggle-button:hover {
+  background: #fbc43a;
+  color: #082e67;
+  border: 1px solid #fbc43a;
 }

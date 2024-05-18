@@ -102,7 +102,7 @@ const NotificationsModal = ({
               </div>
             </List.Item>
           )}
-        />
+        /> 
       </Space>
     </Modal>
   );
