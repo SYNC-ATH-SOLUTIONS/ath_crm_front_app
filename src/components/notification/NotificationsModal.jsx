@@ -131,7 +131,7 @@ const NotificationsModal = ({
               key={item._id}
               className="cursor-pointer"
               style={{
-                backgroundColor: item.read ? "#f0f0f0" : "#ffffff",
+                backgroundColor: item.read ? "#ffffff"  : "#caffcf",
               }}
               actions={[
                 <Button
