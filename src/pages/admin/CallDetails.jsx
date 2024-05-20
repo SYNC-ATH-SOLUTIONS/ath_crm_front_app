@@ -20,11 +20,12 @@ import { GetProjectById } from "../../apicalls/projects";
 import {
   GetCallById,
   DeleteCall,
-  AddComment,
+  AddCallComment,
   GetCommentsByCallId,
 } from "../../apicalls/call";
 import moment from "moment";
 import { getDateFormat } from "../../utils/helpers";
+import { AddNotification } from "../../apicalls/notifications";
 
 const CallDetails = () => {
   const { projectId, callId } = useParams();
@@ -99,7 +100,7 @@ const CallDetails = () => {
         throw new Error(response.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      console.error(error.message);
     }
   };
 
@@ -151,7 +152,7 @@ const CallDetails = () => {
     return isOwnerOrAdmin() || isEmployeeAndCreatedByCurrentUser();
   };
 
-  const handleAddComment = async () => {
+  const handleAddCallComment = async () => {
     if (!newComment.trim()) return;
 
     try {
@@ -161,16 +162,38 @@ const CallDetails = () => {
         comment: newComment,
         userId: user._id,
       };
-      const response = await AddComment(commentData);
+      const response = await AddCallComment(commentData);
       if (response.success) {
         setNewComment("");
         fetchComments(); // Reload comments after adding a new one
         toast.success("Comment added successfully");
+
+        // Check if the call has a project associated with it
+        if (project) {
+          // Notify the project members
+          for (const member of projectMembers) {
+            // Exclude the user who added the comment from being mentioned
+            if (member.user._id !== user._id) {
+              // Modify the description to replace user ID with user's name
+              const modifiedDescription = newComment.replace(
+                new RegExp(`@${user._id}`, "g"),
+                `@${user.firstName} ${user.lastName}`
+              );
+
+              await AddNotification({
+                title: `CALL UPDATE! @"${user.firstName} ${user.lastName}" commented on a call log in ${project.name}`,
+                user: member.user._id,
+                description: modifiedDescription, // Use modified description
+                onClick: `/call/detail/${projectId}/${callId}`, // Redirect to task details page
+              });
+            }
+          }
+        }
       } else {
         throw new Error(response.message);
       }
     } catch (error) {
-      toast.error(error.message);
+      console.error(error.message);
     }
   };
 
@@ -180,7 +203,7 @@ const CallDetails = () => {
   };
 
   const formatCommentWithMentions = (comment) => {
-    const mentionPattern = /@(\w+)/g; // Modified regex to match the format
+    const mentionPattern = /@(\w+)/g;
     return comment.replace(mentionPattern, (match, userId) => {
       const name = getMemberNameById(userId);
       return `@${name}`;
@@ -531,12 +554,15 @@ const CallDetails = () => {
                           </Row>
                         </Form>
 
-                        {/* Comment Section */}
+                        {/* Call Comment Section */}
                         <div className="mt-5">
                           <h4 className="h4 mt-3 mb-3">Calls Comments</h4>
                           <div className="col">
                             {comments.map((comment, index) => (
-                              <Card key={index} className="mb-3">
+                              <Card
+                                key={index}
+                                className="mb-3 comment-list shadow"
+                              >
                                 <p>
                                   <strong>
                                     {comment.user.firstName}{" "}
@@ -568,7 +594,7 @@ const CallDetails = () => {
                               {projectMembers.map((member) => (
                                 <Mentions.Option
                                   key={member.user._id}
-                                  value={member.user._id}
+                                  value={`${member.user.firstName} ${member.user.lastName}`}
                                 >
                                   {`${member.user.firstName} ${member.user.lastName}`}
                                 </Mentions.Option>
@@ -577,8 +603,8 @@ const CallDetails = () => {
                             <div className="spa">
                               <Button
                                 type="primary"
-                                className="mt-2"
-                                onClick={handleAddComment}
+                                className="mt-2 comment-button"
+                                onClick={handleAddCallComment}
                               >
                                 Add Comment
                               </Button>

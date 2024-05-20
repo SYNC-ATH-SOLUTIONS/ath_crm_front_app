@@ -15,8 +15,8 @@ export const UpdateCall = async (call) =>
 export const DeleteCall = async (id) =>
   apiRequest("post", "/api/calls/delete-call", { _id: id });
 
-export const AddComment = async (comment) =>
+export const AddCallComment = async (comment) =>
   apiRequest("post", "/api/calls/add-comment", comment);
 
-export const GetCommentsByCallId = async (callId, projectId) =>
-  apiRequest("get", `/api/calls/get-comments/${callId}/${projectId}`);
+export const GetCommentsByCallId = async (projectId, callId) =>
+  apiRequest("get", `/api/calls/get-comments/${projectId}/${callId}`);

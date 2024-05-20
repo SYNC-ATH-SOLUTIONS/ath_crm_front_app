@@ -45,7 +45,7 @@ const FixedReviewBox = () => {
   return (
     <div className="fixed-review-box-container">
       <div className="fixed-review-box shadow border-warning">
-        <div className="toggle-button mb-5" onClick={toggleBoxVisibility}>
+        <div className="toggle-button" onClick={toggleBoxVisibility}>
           {!isBoxVisible ? (
             <>
               <span className="ml-4">
@@ -64,7 +64,7 @@ const FixedReviewBox = () => {
         </div>
         <>
           {isBoxVisible && (
-            <Form form={form} onFinish={onFinish}>
+            <Form form={form} onFinish={onFinish} className="mt-2">
               <Form.Item
                 name="review"
                 rules={[
@@ -111,7 +111,7 @@ const FixedReviewBox = () => {
           <p>Thank you for your review. This means a lot to us! 💖</p>
         </Modal>
 
-        <p className="text-dark text-center align-center justify-center fs-8"> Review Box </p>
+        {/* <p className="text-dark text-center align-center justify-center fs-8"> Review Box </p> */}
       </div>
     </div>
   );

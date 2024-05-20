@@ -100,35 +100,13 @@ const TaskDetails = () => {
     }
   };
 
-  const handleAddComment = async () => {
-    if (!newComment.trim()) return;
 
-    try {
-      const commentData = {
-        taskId,
-        projectId,
-        comment: newComment,
-        userId: user._id,
-      };
-      const response = await AddComment(commentData);
-      if (response.success) {
-      
-        setNewComment("");
-        fetchComments(); // Reload comments after adding a new one
-        toast.success("Comment added successfully");
-        AddNotification({
-          title: `@"${user.firstName}" mentioned you in ${project.name}`,
-          user: user._id,
-          description:`${newComment}`,
-          onClick: `/task/detail/${projectId}/${response.data._id}`,
-        });
-      } else {
-        throw new Error(response.message);
-      }
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
+
+
+
+
+
+
 
   const handleShowModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
@@ -178,6 +156,53 @@ const TaskDetails = () => {
     }
   };
 
+
+
+
+    const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+
+    try {
+      const commentData = {
+        taskId,
+        projectId,
+        comment: newComment,
+        userId: user._id,
+      };
+      const response = await AddComment(commentData);
+      if (response.success) {
+        setNewComment("");
+        fetchComments(); // Reload comments after adding a new one
+        toast.success("Comment added successfully");
+
+        if (project) {
+          // Notify the project members
+          for (const member of projectMembers) {
+            // Exclude the user who added the comment from being mentioned
+            if (member.user._id !== user._id) {
+              // Modify the description to replace user ID with user's name
+              const modifiedDescription = newComment.replace(
+                new RegExp(`@${user._id}`, "g"),
+                `@${user.firstName} ${user.lastName}`
+              );
+
+              await AddNotification({
+                title: `Task Update! @"${user.firstName}" commented on a task in  ${project.name}`,
+                user: member.user._id,
+                description: modifiedDescription,
+                onClick: `/task/detail/${projectId}/${taskId}`,
+              });
+            }
+          }
+        }
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   const getMemberNameById = (id) => {
     const member = projectMembers.find((member) => member.user._id === id);
     return member ? `${member.user.firstName} ${member.user.lastName}` : id;
@@ -191,6 +216,9 @@ const TaskDetails = () => {
     });
   };
 
+
+
+ 
   return (
     <>
       <div className="container-fluid">
@@ -438,12 +466,12 @@ const TaskDetails = () => {
                           </Row>
                         </Form>
 
-                        {/* Comment Section */}
+                        {/* Comment Section Starts here */}
                         <div className="mt-5">
                           <h4 className="h4 mt-3 mb-3">Task Comments</h4>
                           <div className="col">
                             {comments.map((comment, index) => (
-                              <Card key={index} className="mb-3">
+                              <Card key={index} className="mb-3 comment-list shadow">
                                 <p>
                                   <strong>
                                     {comment.user.firstName}{" "}
@@ -465,9 +493,9 @@ const TaskDetails = () => {
                               </Card>
                             ))}
                           </div>
-                          <div className="mt-4">
+                          <div className="mt-4 mb-4">
                             <Mentions
-                              style={{ width: "50%" }}
+                              style={{ width: "30%" }}
                               value={newComment}
                               onChange={(value) => setNewComment(value)}
                               placeholder="Add a comment..."
@@ -475,7 +503,7 @@ const TaskDetails = () => {
                               {projectMembers.map((member) => (
                                 <Mentions.Option
                                   key={member.user._id}
-                                  value={member.user._id}
+                                  value={`${member.user.firstName} ${member.user.lastName}`}
                                 >
                                   {`${member.user.firstName} ${member.user.lastName}`}
                                 </Mentions.Option>
@@ -484,7 +512,7 @@ const TaskDetails = () => {
                             <div className="spa">
                               <Button
                                 type="primary"
-                                className="mt-2"
+                                className="mt-2  comment-button"
                                 onClick={handleAddComment}
                               >
                                 Add Comment
@@ -492,6 +520,9 @@ const TaskDetails = () => {
                             </div>
                           </div>
                         </div>
+
+                         {/* Comment Section ends  here */}
+                         
                       </>
                     ) : (
                       <p>No task details found.</p>

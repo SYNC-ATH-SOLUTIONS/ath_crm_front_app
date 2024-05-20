@@ -126,3 +126,26 @@
   }
 
 
+/* COMMNET STYLE */
+
+.comment-button{
+  background-color: #082e67 !important;
+  border-color: #082e67 !important;
+  color: #fff !important;
+}
+
+.comment-button:hover {
+  background-color: #fbc43a !important;
+  border-color: #fbc43a !important;
+  color: #082e67 !important;
+}
+
+.comment-list{
+
+  border: 1px solid #082e67 !important;
+
+}
+
+.comment-list:hover{
+  border: 1px solid #fbc43a !important;
+}

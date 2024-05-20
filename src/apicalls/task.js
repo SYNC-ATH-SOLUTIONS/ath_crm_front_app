@@ -22,7 +22,7 @@ export const DeleteImage = async (taskId, imageUrl) =>
   export const AddComment = async (comment) =>
   apiRequest("post", "/api/tasks/add-comment", comment);
 
-export const GetCommentsByTaskId = async (taskId, projectId) =>
-  apiRequest("get", `/api/tasks/get-comments/${taskId}/${projectId}`);
+export const GetCommentsByTaskId = async (projectId,taskId) =>
+  apiRequest("get", `/api/tasks/get-comments/${projectId}/${taskId}`);
 
   
