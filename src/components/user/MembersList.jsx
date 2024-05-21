@@ -99,6 +99,13 @@ useEffect(() => {
       ellipsis: true,
       render: (text, record) => record.user.email,
     },
+
+    {
+      title: "Phone Number",
+      dataIndex: "phoneNumber",
+      ellipsis: true,
+      render: (text, record) => record.user.phoneNumber,
+    },
     {
       title: "Role",
       dataIndex: "role",

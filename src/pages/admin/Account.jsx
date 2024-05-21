@@ -57,42 +57,42 @@ const Account = () => {
             <ProfileTab activeTab={activeTab} onChange={handleTabChange} />
             {activeTab === "account" ? (
               <>
-  <AccountCard />
-{/* {!projectCreated && localStorage.getItem('projectCreated') !== 'true' && ( */}
-  <div className="col">
-    <Card
-      className="card"
-      hoverable
-      onClick={showModal}
-      style={{
-        width: "100%",
-        textAlign: "center",
-        marginTop: "40px",
-      }}
-    >
-      <PlusOutlined
-        style={{
-          fontSize: "42px",
-          cursor: "pointer",
-          color: "blue",
-        }}
-      />
-      <p>Create New Project</p>
-    </Card>
-  </div>
-{/* )} */}
-  <Modal
-    title="Add Project"
-    visible={modalVisible}
-    onOk={handleOk}
-    onCancel={handleCancel}
-  >
-    <ProjectForm ref={formRef} reloadData={reloadData} />
-  </Modal>
-</>
-) : (
-  <UserProfile />
-)}
+                <AccountCard />
+                {/* {!projectCreated && localStorage.getItem('projectCreated') !== 'true' && ( */}
+                <div className="col">
+                  <Card
+                    className="card"
+                    hoverable
+                    onClick={showModal}
+                    style={{
+                      width: "100%",
+                      textAlign: "center",
+                      marginTop: "40px",
+                    }}
+                  >
+                    <PlusOutlined
+                      style={{
+                        fontSize: "42px",
+                        cursor: "pointer",
+                        color: "blue",
+                      }}
+                    />
+                    <p>Create New Project</p>
+                  </Card>
+                </div>
+                {/* )} */}
+                <Modal
+                  title="Add Project"
+                  visible={modalVisible}
+                  onOk={handleOk}
+                  onCancel={handleCancel}
+                >
+                  <ProjectForm ref={formRef} reloadData={reloadData} />
+                </Modal>
+              </>
+            ) : (
+              <UserProfile />
+            )}
           </main>
         </div>
       </div>

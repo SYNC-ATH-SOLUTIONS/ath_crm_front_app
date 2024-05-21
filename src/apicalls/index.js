@@ -12,6 +12,9 @@ export const apiRequest = async (method, endpoint, payload) => {
     });
     return response.data;
   } catch (error) {
-    return error;
+    if (error.response && error.response.data) {
+      return error.response.data;
+    }
+    return { success: false, message: "An unexpected error occurred" };
   }
 };

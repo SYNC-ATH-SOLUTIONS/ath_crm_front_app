@@ -44,7 +44,7 @@ const AccountCard = () => {
       <Row gutter={[16, 16]}>
         {projects.map((project) => (
           <Col span={12} key={project._id}>
-            <Card className="card" style={{ width: "100%" }}>
+            <Card className="card shadow border-warning" style={{ width: "100%" }}>
               <h5 className="card-title">{project.name}</h5>
               <div className="card-body">
                 <Row className="mb-3">
@@ -63,6 +63,17 @@ const AccountCard = () => {
                     </p>
                   </Col>
                 </Row>
+
+                <Row className="mb-3">
+                  <Col span={24}>
+                    <p className="mb-0">
+                      <strong>Company Phone Number:</strong> {project.phone}
+                    </p>
+                  </Col>
+                </Row>
+
+                
+
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">

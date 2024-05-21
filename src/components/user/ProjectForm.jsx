@@ -39,7 +39,7 @@ const ProjectForm = React.forwardRef(({ reloadData, project }, ref) => {
   };
 
   return (
-    <Form  form={form} labelCol={{ span: 24 }} onFinish={onFinish} ref={ref}>
+    <Form  form={form} labelCol={{ span: 24 }} onFinish={onFinish} ref={ref} initialValues={project} >
       <Row>
         <Col span={12}>
           <Form.Item
@@ -60,7 +60,19 @@ const ProjectForm = React.forwardRef(({ reloadData, project }, ref) => {
             name="description"
             rules={getAntdFormInputRules}
           >
-            <Input.TextArea rows={4} placeholder="Enter your text here" />
+            <Input.TextArea rows={4} placeholder="Project brief" />
+          </Form.Item>
+        </Col>
+
+        <Col span={12}>
+          <Form.Item
+            label={
+              <span style={{ fontSize: "12px" }}>Owner Phone Number</span>
+            }
+            name="phone"
+            rules={getAntdFormInputRules}
+          >
+            <Input placeholder="Enter your official phone number" />
           </Form.Item>
         </Col>
       </Row>

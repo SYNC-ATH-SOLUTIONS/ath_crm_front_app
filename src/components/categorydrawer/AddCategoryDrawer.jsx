@@ -8,6 +8,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { GetProjectById } from "../../apicalls/projects";
 import { GetAllCategories, CreateCategory, DeleteCategory } from "../../apicalls/category";
 import "./addcategorydrawer.css";
+import moment from "moment";
 
 const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
   const [childrenDrawer, setChildrenDrawer] = useState(false);
@@ -17,17 +18,21 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
   const { user } = useSelector((state) => state.users) || {};
   const [project, setProject] = useState(null);
   const [categories, setCategories] = useState([]);
-  const [projectMembers, setProjectMembers] = useState(null);
   const navigate = useNavigate();
 
   const showChildrenDrawer = () => {
     setChildrenDrawer(true);
   };
+
   const onChildrenDrawerClose = () => {
     setChildrenDrawer(false);
   };
 
-  useEffect(() => {}, [initialCategory]);
+  useEffect(() => {
+    if (initialCategory) {
+      form.setFieldsValue(initialCategory);
+    }
+  }, [initialCategory, form]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -36,7 +41,6 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
         const projectResponse = await GetProjectById(projectId);
         if (projectResponse.success) {
           setProject(projectResponse.data);
-          setProjectMembers(projectResponse.data.members);
         } else {
           throw new Error(projectResponse.message);
         }
@@ -76,11 +80,9 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
 
   const onFinish = async (values) => {
     try {
-      console.log("Form values:", values);
       dispatch(setLoading(true));
 
       const { categoryName } = values;
-
       let categoryId = null;
       if (initialCategory) {
         categoryId = initialCategory._id;
@@ -118,8 +120,7 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
       const response = await DeleteCategory(id);
       if (response.success) {
         toast.success(response.message);
-        // Refresh the categories list after deletion
-        getCategories();
+        getCategories();  // Refresh the categories list after deletion
       } else {
         throw new Error(response.message);
       }
@@ -139,18 +140,16 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
         open={open}
         footer={
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-             <Popover title="Save category">
-             <Button key="submit" onClick={() => form.submit()} icon={<SaveOutlined />} />
-             </Popover>
-           
-             <Popover title="Veiw all categories">
-            <Button type="primary" onClick={() => showChildrenDrawer()} icon={<EyeOutlined />} />
+            <Popover title="Save category">
+              <Button key="submit" onClick={() => form.submit()} icon={<SaveOutlined />} />
+            </Popover>
+            <Popover title="View all categories">
+              <Button type="primary" onClick={showChildrenDrawer} icon={<EyeOutlined />} />
             </Popover>
           </div>
         }
       >
         <Form form={form} onFinish={onFinish} className="form-centered">
-
           <Row justify="center" align="middle" className="form-container">
             <Col span={24}>
               <Form.Item
@@ -178,21 +177,37 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
           open={childrenDrawer}
         >
           <Row gutter={[16, 16]}>
-            {categories.map((category) => (
-              <Col span={24} key={category._id}>
-                <Card
-                  className="shadow border-warning"
-                  actions={[
-                    <DeleteOutlined
-                      key="delete"
-                      onClick={() => confirmDelete(category._id)}
-                    />,
-                  ]}
-                >
-                  <Card.Meta title={category.categoryName} />
-                </Card>
-              </Col>
-            ))}
+            {categories.length > 0 ? (
+              categories.map((category) => (
+                <Col span={24} key={category._id}>
+                  <Card
+                    className="shadow border-warning"
+                    actions={[
+                      <DeleteOutlined
+                        key="delete"
+                        onClick={() => confirmDelete(category._id)}
+                      />,
+                    ]}
+                  >
+                    <Card.Meta
+                      title={category.categoryName}
+                      description={
+                        <>
+                          <p>Created by: {category.createdBy?.firstName || 'Unknown'} {category.createdBy?.lastName || 'Unknown'}</p>
+                          <p>Created on: {moment(category.createdAt).format('YYYY-MM-DD hh:mm A')}</p>
+                        </>
+                      }
+                    />
+                  </Card>
+                </Col>
+              ))
+            ) : (
+              <div className="flex text-center">
+                <h1 className="text-primary text-xl">
+                  You have no categories
+                </h1>
+              </div>
+            )}
           </Row>
         </Drawer>
       </Drawer>

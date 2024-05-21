@@ -14,6 +14,7 @@ import AddProductModal from "../../components/addproduct/AddProductModal.jsx";
 import { NavLink, useParams } from "react-router-dom";
 import { useMediaQuery } from "react-responsive";
 import AddCategoryDrawer from "../../components/categorydrawer/AddCategoryDrawer";
+import AddDiscountDrawer from "../../components/discountdrawer/AddDiscountDrawer";
 
 const { Meta } = Card;
 
@@ -21,6 +22,7 @@ const Product = () => {
   const { projectId } = useParams();
   const [showModal, setShowModal] = useState(false);
   const [showCategoryDrawer, setShowCategoryDrawer] = useState(false);
+  const [showDiscountDrawer, setShowDiscountDrawer] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6; // Number of items per page
 
@@ -29,6 +31,10 @@ const Product = () => {
 
   const handleShowCategoryDrawer = () => setShowCategoryDrawer(true);
   const handleCloseCategoryDrawer = () => setShowCategoryDrawer(false);
+
+
+  const handleShowDiscountDrawer = () => setShowDiscountDrawer(true);
+  const handleCloseDiscountDrawer = () => setShowDiscountDrawer(false);
 
   const onChangePage = (page) => {
     setCurrentPage(page);
@@ -112,7 +118,8 @@ const Product = () => {
                   <Popover title="Discounts">
                     <Button
                       type="default"
-                      style={getButtonStyle()} // Add this style
+                      style={getButtonStyle()} 
+                      onClick={handleShowDiscountDrawer}
                       icon={<PercentageOutlined />}
                     />
                   </Popover>
@@ -193,6 +200,13 @@ const Product = () => {
         open={showCategoryDrawer}
         onClose={handleCloseCategoryDrawer}
         initialCategory={null} // Pass initial category if needed
+        reloadData={reloadData} // Pass the reloadData function
+      />
+
+<AddDiscountDrawer
+        open={showDiscountDrawer}
+        onClose={handleCloseDiscountDrawer}
+        initialDiscount={null} // Pass initial category if needed
         reloadData={reloadData} // Pass the reloadData function
       />
     </>

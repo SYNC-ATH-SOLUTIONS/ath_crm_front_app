@@ -5,7 +5,7 @@ import { getDateFormat } from "../../utils/helpers";
 const UserDetailsCard = ({ project, currentUserRole }) => {
   // console.log("Project object:", project);
   return (
-    <Card>
+    <Card className="shadow border-warning">
       <div>
         <h1 className="mb-3 text-uppercase font-weight-bold fs-4">
           {project?.name}
@@ -48,6 +48,16 @@ const UserDetailsCard = ({ project, currentUserRole }) => {
               </span>
             </div>
           </Col>
+        </Row>
+
+        <Row>
+        <Row className="mb-3">
+            <Col span={24}>
+              <p className="mb-0">
+                <strong>Company Phone Number:</strong> {project.phone}
+              </p>
+            </Col>
+          </Row>
         </Row>
       </div>
     </Card>

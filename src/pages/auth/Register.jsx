@@ -101,6 +101,16 @@ const Register = () => {
 
               <div className="form-floating mb-3">
                 <Form.Item
+                  name="phoneNumber"
+                  label="Phone Number"
+                  rules={getAntdFormInputRules}
+                >
+                  <Input placeholder="+234 0000 000 00" />
+                </Form.Item>
+              </div>
+
+              <div className="form-floating mb-3">
+                <Form.Item
                   name="password"
                   label="Password"
                   rules={getAntdFormInputRules}

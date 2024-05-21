@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { setLoading } from "../../redux/loadersSlice";
-import { DeleteProject, GetAllProjects } from "../../apicalls/projects";
+import { DeleteProject, EditProject, GetAllProjects } from "../../apicalls/projects";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -24,18 +24,37 @@ const ProjectList = () => {
   const showModal = () => {
     setModalVisible(true);
   };
-  const handleOk = () => {
+// Inside your ProjectList component
+const handleOk = async () => {
+  try {
     formRef.current
       .validateFields()
-      .then((values) => {
-        formRef.current.submit(); // Submit the form
-        setModalVisible(false);
-        console.log("Form values:", values);
+      .then(async (values) => {
+        // Update the project with the new values
+        const updatedProject = {
+          ...selectedProject,
+          ...values
+        };
+        
+        // Send a request to update the project
+        const response = await EditProject(updatedProject);
+        
+        if (response.success) {
+          toast.success(response.message);
+          setModalVisible(false);
+          reloadData(); // Reload the project list
+        } else {
+          throw new Error(response.error);
+        }
       })
       .catch((errorInfo) => {
         console.log("Validation failed:", errorInfo);
       });
-  };
+  } catch (error) {
+    toast.error(error.message);
+  }
+};
+
 
   const handleCancel = () => {
     setModalVisible(false);
