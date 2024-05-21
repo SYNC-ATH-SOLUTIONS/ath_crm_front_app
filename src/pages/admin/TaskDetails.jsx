@@ -10,6 +10,7 @@ import {
   Image,
   Form,
   Mentions,
+  Popover,
 } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import EditTaskModal from "../../components/edittask/EditTaskModal";
@@ -26,6 +27,7 @@ import { GetProjectById } from "../../apicalls/projects";
 import moment from "moment";
 import { GetContactById } from "../../apicalls/contact";
 import { AddNotification } from "../../apicalls/notifications";
+import { useMediaQuery } from "react-responsive";
 
 const TaskDetails = () => {
   const [showModal, setShowModal] = useState(false);
@@ -217,6 +219,30 @@ const TaskDetails = () => {
   };
 
 
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px", backgroundColor:"#082e67", color:"#fff" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px",  backgroundColor:"red", color:"#fff" };
+    }
+  };
+
 
  
   return (
@@ -233,26 +259,32 @@ const TaskDetails = () => {
                   ? `${contact.contactFirstName} ${contact.contactLastName}`
                   : "Contact Name"}
               </h1>
-              <div className="btn-toolbar mb-2 mb-md-0 justify-content-end">
-                <Button
-                  type="primary"
-                  className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleShowModal}
-                >
-                  <EditOutlined />
-                  Update Task
-                </Button>
+              <div className="btn-toolbar mb-2 mb-md-0">
+                <Popover title="Edit Task Details">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    icon={<EditOutlined />}
+                    onClick={handleShowModal}
+                  />
+                </Popover>
+
                 {shouldShowDeleteButton() && (
                   <Popconfirm
-                    title="Are you sure to delete this task?"
+                    title="Delete call"
+                    description="Are you sure to delete this task?"
                     onConfirm={confirmDelete}
                     okText="Yes"
                     cancelText="No"
                   >
-                    <Button type="primary" danger>
-                      <DeleteOutlined />
-                      Delete Task
-                    </Button>
+            
+                      <Button
+                        type="danger"
+                        style={getAdditionalButtonStyle()}
+                        icon={<DeleteOutlined />}
+                       
+                      />
+             
                   </Popconfirm>
                 )}
               </div>

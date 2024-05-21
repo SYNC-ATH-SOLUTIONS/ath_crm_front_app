@@ -5,7 +5,7 @@ import { apiRequest } from ".";
 export const CreateCategory = async (category) =>
   apiRequest("post", "/api/category/create-category", category);
 
-export const GetAllCategorys = async (filters) =>
+export const GetAllCategories = async (filters) =>
   apiRequest("post", "/api/category/get-all-categories", filters);
 
 export const GetCategoryById = async (categoryId) =>

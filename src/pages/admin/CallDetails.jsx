@@ -9,8 +9,12 @@ import {
   Row,
   Form,
   Mentions,
+  Popover,
 } from "antd";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+} from "@ant-design/icons";
 import EditCallModal from "../../components/editcall/EditCallModal";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -26,6 +30,7 @@ import {
 import moment from "moment";
 import { getDateFormat } from "../../utils/helpers";
 import { AddNotification } from "../../apicalls/notifications";
+import { useMediaQuery } from "react-responsive";
 
 const CallDetails = () => {
   const { projectId, callId } = useParams();
@@ -110,7 +115,7 @@ const CallDetails = () => {
       if (response.success) {
         toast.success(response.message);
         // Redirect to call listing page or any other desired action after successful deletion
-        navigate(`/call/project/${projectId}`);
+        navigate(`/product/project/${projectId}`);
       } else {
         throw new Error(response.message);
       }
@@ -210,6 +215,30 @@ const CallDetails = () => {
     });
   };
 
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px", backgroundColor:"#082e67", color:"#fff" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px",  backgroundColor:"red", color:"#fff" };
+    }
+  };
+
   return (
     <>
       <div className="container-fluid">
@@ -225,15 +254,16 @@ const CallDetails = () => {
                   ? `${contact.contactFirstName} ${contact.contactLastName}`
                   : "Contact Name"}
               </h1>
-              <div className="btn-toolbar mb-2 mb-md-0 justify-content-end">
-                <Button
-                  type="primary"
-                  className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleShowModal}
-                >
-                  <EditOutlined />
-                  Update Call Log
-                </Button>
+              <div className="btn-toolbar mb-2 mb-md-0">
+                <Popover title="Edit Call Log">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    icon={<EditOutlined />}
+                    onClick={handleShowModal}
+                  />
+                </Popover>
+
 
                 {shouldShowDeleteButton() && (
                   <Popconfirm
@@ -243,10 +273,14 @@ const CallDetails = () => {
                     okText="Yes"
                     cancelText="No"
                   >
-                    <Button type="primary" danger>
-                      <DeleteOutlined />
-                      Delete Task
-                    </Button>
+                  
+                      <Button
+                        type="danger"
+                        style={getAdditionalButtonStyle()}
+                        icon={<DeleteOutlined />}
+                    
+                      />
+               
                   </Popconfirm>
                 )}
               </div>

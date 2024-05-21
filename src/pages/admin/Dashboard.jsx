@@ -7,6 +7,14 @@ import { useParams } from "react-router-dom";
 import { GetAllContacts } from "../../apicalls/contact";
 import { GetAllTasks } from "../../apicalls/task";
 import { GetAllCalls } from "../../apicalls/call";
+import { useMediaQuery } from "react-responsive";
+
+import {
+  FilterOutlined,
+  ShareAltOutlined,
+  ToolOutlined,
+} from "@ant-design/icons";
+import { Button, Popover } from "antd";
 
 const Dashboard = () => {
   const [contacts, setContacts] = useState([]);
@@ -67,6 +75,30 @@ const Dashboard = () => {
   }, [projectId]);
 
 
+    // Define breakpoints
+    const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+    const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+  
+    const getButtonStyle = () => {
+      if (isMobile) {
+        return { marginRight: "8px" };
+      } else if (isTabletOrMobile) {
+        return { marginRight: "16px" };
+      } else {
+        return { marginRight: "60px" };
+      }
+    };
+  
+    const getAdditionalButtonStyle = () => {
+      if (isMobile) {
+        return { marginLeft: "8px" };
+      } else if (isTabletOrMobile) {
+        return { marginLeft: "16px" };
+      } else {
+        return { marginLeft: "60px" };
+      }
+    };
+
 
   return (
     <>
@@ -80,26 +112,31 @@ const Dashboard = () => {
               <h1 className="h2">Dashboard</h1>
               <div className="btn-toolbar mb-2 mb-md-0">
                 <div className="btn-group me-2">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                  >
-                    Share
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                  >
-                    Export
-                  </button>
+                <Popover title="Filter Products">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    icon={<FilterOutlined />}
+                    disabled
+                  />
+                </Popover>
+                <Popover title="Share Report">
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ShareAltOutlined/>}
+                      disabled
+                    />
+                  </Popover>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1"
-                >
-                  <i className="bi bi-calendar3"></i>
-                  This week
-                </button>
+                <Popover title="Calls Settings">
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ToolOutlined />}
+                      disabled
+                    />
+                  </Popover>
               </div>
             </div>
 

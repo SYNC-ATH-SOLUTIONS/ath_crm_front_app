@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../../components/user/Sidebar";
-import { Button, Card, Col, Input, Popconfirm, Row, Image, Form } from "antd";
+import { Button, Card, Col, Input, Popconfirm, Row, Image, Form, Popover } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import EditContactModal from "../../components/editcontact/EditContactModal";
 import toast from "react-hot-toast";
@@ -9,6 +9,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import moment from "moment";
+import { useMediaQuery } from "react-responsive";
 
 const ContactDetails = () => {
   const { contactId, projectId } = useParams();
@@ -100,6 +101,30 @@ const ContactDetails = () => {
     return isOwnerOrAdmin() || isEmployeeAndAssignedToCurrentUser();
   };
 
+    // Define breakpoints
+    const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+    const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+  
+    const getButtonStyle = () => {
+      if (isMobile) {
+        return { marginRight: "8px" };
+      } else if (isTabletOrMobile) {
+        return { marginRight: "16px" };
+      } else {
+        return { marginRight: "60px", backgroundColor:"#082e67", color:"#fff" };
+      }
+    };
+  
+    const getAdditionalButtonStyle = () => {
+      if (isMobile) {
+        return { marginLeft: "8px" };
+      } else if (isTabletOrMobile) {
+        return { marginLeft: "16px" };
+      } else {
+        return { marginLeft: "60px",  backgroundColor:"red", color:"#fff" };
+      }
+    };
+
   return (
     <>
       <div className="container-fluid">
@@ -114,26 +139,34 @@ const ContactDetails = () => {
                   ? `${contact.contactFirstName} ${contact.contactLastName}`
                   : "Contact Name"}
               </h1>
-              <div className="btn-toolbar mb-2 mb-md-0 justify-content-end">
-                <Button
-                  type="primary"
-                  className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleShowModal}
-                >
-                  <EditOutlined />
-                  Update Contact
-                </Button>
+              <div className="btn-toolbar mb-2 mb-md-0">
+                <Popover
+                 title="Edit Contact">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    icon={<EditOutlined />}
+                    onClick={handleShowModal}
+                  />
+                </Popover>
+
+
                 {shouldShowDeleteButton() && (
                   <Popconfirm
-                    title="Are you sure to delete this contact?"
+                    title="Delete call"
+                    description="Are you sure to delete this contact?"
                     onConfirm={confirmDelete}
                     okText="Yes"
                     cancelText="No"
                   >
-                    <Button type="primary" danger>
-                      <DeleteOutlined />
-                      Delete Contact
-                    </Button>
+                  
+                      <Button
+                        type="danger"
+                        style={getAdditionalButtonStyle()}
+                        icon={<DeleteOutlined />}
+                    
+                      />
+               
                   </Popconfirm>
                 )}
               </div>

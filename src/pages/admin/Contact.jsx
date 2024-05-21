@@ -8,8 +8,12 @@ import {
   Select,
   Row,
   Col,
+  Popover,
 } from "antd";
-import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
+import { PlusOutlined, EyeOutlined,  FilterOutlined,
+  ExportOutlined,
+  ToolOutlined,
+  ImportOutlined, } from "@ant-design/icons";
 import AddContactModal from "../../components/addcontact/AddContactModal";
 import { NavLink, useParams } from "react-router-dom";
 import { setLoading } from "../../redux/loadersSlice";
@@ -18,6 +22,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { GetAllContacts } from "../../apicalls/contact";
 import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
+import { useMediaQuery } from "react-responsive";
 
 const { Option } = Select;
 
@@ -104,6 +109,33 @@ const Contact = ({ contact }) => {
     setShowAddContactModal(true);
   };
 
+
+
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px" };
+    }
+  };
+
+
   const columns = [
     { 
       title: "First Name",
@@ -175,7 +207,6 @@ const Contact = ({ contact }) => {
       key: "action",
       render: (_, record) => (
         <Space size="middle">
-          <Button type="primary" icon={<UserAddOutlined />} />
           <NavLink to={`/contact/detail/${projectId}/${record._id}`}>
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
@@ -209,31 +240,60 @@ const Contact = ({ contact }) => {
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">Contact Module</h1>
+     
               <div className="btn-toolbar mb-2 mb-md-0">
-                <Button
-                  type="primary"
-                  className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleAddContact}
-                >
-                  <PlusOutlined />
-                  Add Contact
-                </Button>
-                <Button
-                  type="default"
-                  className="dropdown-toggle d-flex align-items-center gap-1 me-3"
-                  onClick={() => setShowFilterModal(true)}
-                >
-                  <i className="bi bi-list-task"></i>
-                  Filter Contacts
-                </Button>
+              <Popover title="Add Contacts">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    onClick={handleAddContact} 
+                    icon={<PlusOutlined />}
+                  />
+                </Popover>
 
-                <div className="btn-group me-2">
-                  <Button type="default">Import</Button>
-                  <Button type="default">Export</Button>
-                </div>
+               
+
+                <Popover title="Filter Contacts">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    icon={<FilterOutlined />}
+                     onClick={() => setShowFilterModal(true)} 
+                  />
+                </Popover>
+
+                <div className="btn-group me-3">
+
+                <Popover title="Contact Settings">
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ToolOutlined />}
+                      disabled
+                    />
+                  </Popover>
+
+                  <Popover title="Import File">
+                  <Button
+                    type="default"
+                    style={getAdditionalButtonStyle()}
+                    icon={<ImportOutlined />}
+                    disabled
+                  />
+                </Popover>
+
+                <Popover title="Export File">
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ExportOutlined />}
+                      disabled
+                    />
+                  </Popover>
+              </div>
               </div>
             </div>
-            <h2 className="mt-5">All Contact</h2>
+            <h2 className="mt-5">All Contacts</h2>
             <div className="table-responsive">
               <AntTable
                 columns={columns}

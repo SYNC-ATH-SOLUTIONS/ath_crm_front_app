@@ -8,8 +8,16 @@ import {
   Select,
   Row,
   Col,
+  Popover,
 } from "antd";
-import { PlusOutlined, UserAddOutlined, EyeOutlined } from "@ant-design/icons";
+import {
+  PlusOutlined,
+  UserAddOutlined,
+  EyeOutlined,
+  FilterOutlined,
+  ExportOutlined,
+  ToolOutlined,
+} from "@ant-design/icons";
 import AddTaskModal from "../../components/addtask/AddTaskModal";
 import { NavLink, useParams } from "react-router-dom"; // Import Link
 import { setLoading } from "../../redux/loadersSlice";
@@ -18,6 +26,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { GetAllTasks } from "../../apicalls/task";
 import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
+import { useMediaQuery } from "react-responsive";
 
 const { Option } = Select;
 
@@ -65,21 +74,20 @@ const Task = ({ task }) => {
     try {
       dispatch(setLoading(true));
       let filtersToSend = { project: project?._id };
-  
+
       // Handle filtering logic for createdBy field
       if (filters.assignedBy !== "all") {
         filtersToSend.assignedBy = filters.assignedBy;
       }
-  
+
       // Include filters for gender and assignedTo if they are not "all"
       if (filters.status !== "all") {
         filtersToSend.status = filters.status;
       }
-  
+
       if (filters.assignedTo !== "all") {
         filtersToSend.assignedTo = filters.assignedTo;
       }
-
 
       const response = await GetAllTasks({
         project: project?._id,
@@ -99,6 +107,30 @@ const Task = ({ task }) => {
 
   const handleAddTask = () => {
     setShowAddTaskModal(true);
+  };
+
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px" };
+    }
   };
 
   const columns = [
@@ -126,7 +158,7 @@ const Task = ({ task }) => {
       title: "Assigned On",
       dataIndex: "createdAt",
       ellipsis: true,
-      render: (text, record) => getDateFormat(text,  "datetime"),
+      render: (text, record) => getDateFormat(text, "datetime"),
     },
     {
       title: "Task Status",
@@ -139,7 +171,6 @@ const Task = ({ task }) => {
       key: "action",
       render: (_, record) => (
         <Space size="middle">
-          <Button type="primary" icon={<UserAddOutlined />} />
           <NavLink to={`/task/detail/${projectId}/${record._id}`}>
             <Button type="danger" icon={<EyeOutlined />} />
           </NavLink>
@@ -172,27 +203,45 @@ const Task = ({ task }) => {
         <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
           <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
             <h1 className="h2">Task Module</h1>
-            <div className="btn-toolbar mb-2 mb-md-0">
-              <Button
-                type="primary"
-                className="d-flex align-items-center gap-1 me-3"
-                onClick={handleAddTask}
-              >
-                <PlusOutlined />
-                Add Task
-              </Button>
 
-              <Button
-                type="default"
-                className="dropdown-toggle d-flex align-items-center gap-1 me-3"
-                onClick={() => setShowFilterModal(true)}
-              >
-                <i className="bi bi-list-task"></i>
-                Filter Task
-              </Button>
-              <div className="btn-group me-2">
-                <Button type="default">Import</Button>
-                <Button type="default">Export</Button>
+            <div className="btn-toolbar mb-2 mb-md-0">
+              <Popover title="Add Tasks">
+                <Button
+                  type="default"
+                  style={getButtonStyle()}
+                  onClick={handleAddTask}
+                  icon={<PlusOutlined />}
+                />
+              </Popover>
+
+              <Popover title="Filter Tasks">
+                <Button
+                  type="default"
+                  style={getButtonStyle()}
+                  icon={<FilterOutlined />}
+                  onClick={() => setShowFilterModal(true)}
+                />
+              </Popover>
+              <div className="btn-group me-3">
+                <Popover title="Task Settings">
+                  <Button
+                    type="default"
+                    style={getAdditionalButtonStyle()}
+                    icon={<ToolOutlined />}
+                    disabled
+                  />
+                </Popover>
+
+                
+
+                <Popover title="Export File">
+                  <Button
+                    type="default"
+                    style={getAdditionalButtonStyle()}
+                    icon={<ExportOutlined />}
+                    disabled
+                  />
+                </Popover>
               </div>
             </div>
           </div>

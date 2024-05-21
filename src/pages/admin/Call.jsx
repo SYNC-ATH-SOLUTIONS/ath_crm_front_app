@@ -8,11 +8,15 @@ import {
   Select,
   Row,
   Col,
+  Popover,
 } from "antd";
 import {
   PlusOutlined,
   EyeOutlined,
   PhoneOutlined,
+  FilterOutlined,
+  ExportOutlined,
+  ToolOutlined,
 } from "@ant-design/icons";
 import AddCallModal from "../../components/addcall/AddCallModal";
 import { NavLink, useParams } from "react-router-dom";
@@ -22,6 +26,7 @@ import { GetProjectById } from "../../apicalls/projects";
 import toast from "react-hot-toast";
 import { GetAllCalls } from "../../apicalls/call";
 import { getDateFormat } from "../../utils/helpers";
+import { useMediaQuery } from "react-responsive";
 
 const { Option } = Select;
 
@@ -40,10 +45,6 @@ const Call = ({ call }) => {
   const [showFilterModal, setShowFilterModal] = useState(false);
   const dispatch = useDispatch();
 
-
-
-
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -61,7 +62,7 @@ const Call = ({ call }) => {
         toast.error(error.message);
       }
     };
-  
+
     fetchData();
   }, [dispatch, projectId]);
 
@@ -85,7 +86,7 @@ const Call = ({ call }) => {
         filtersToSend.callStatus = filters.callStatus;
       }
 
-         if (filters.callType !== "all") {
+      if (filters.callType !== "all") {
         filtersToSend.callType = filters.callType;
       }
 
@@ -94,7 +95,7 @@ const Call = ({ call }) => {
       }
 
       console.log("Fetching calls with filters:", filters);
-      
+
       const response = await GetAllCalls({
         project: project?._id,
         filters: filtersToSend,
@@ -116,7 +117,30 @@ const Call = ({ call }) => {
     setShowAddCallModal(true);
   };
 
-  
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px" };
+    }
+  };
+
   const columns = [
     {
       title: "Contact",
@@ -130,13 +154,12 @@ const Call = ({ call }) => {
         }
       },
     },
-    
+
     {
       title: "Call Type",
       dataIndex: "callType",
       ellipsis: true,
       render: (text, record) => record.callType,
-
     },
     {
       title: "Call Outcome",
@@ -173,13 +196,13 @@ const Call = ({ call }) => {
       title: "Created On",
       dataIndex: "createdAt",
       ellipsis: true,
-      render: (text, record) => getDateFormat(text,  "datetime"),
+      render: (text, record) => getDateFormat(text, "datetime"),
     },
     {
       title: "Call Start Time",
       dataIndex: "callStartTime",
       ellipsis: true,
-      render: (callStartTime) => getDateFormat(callStartTime,  "time"),
+      render: (callStartTime) => getDateFormat(callStartTime, "time"),
     },
     {
       title: "Call End Time",
@@ -190,9 +213,13 @@ const Call = ({ call }) => {
     {
       title: "Mobile Phone No",
       dataIndex: "contact",
-          ellipsis: true,
+      ellipsis: true,
       render: (contact) => {
-        if (contact && contact.phoneNumbers && contact.phoneNumbers.length > 0) {
+        if (
+          contact &&
+          contact.phoneNumbers &&
+          contact.phoneNumbers.length > 0
+        ) {
           // Extract the first phone number without JSON parsing
           const firstPhoneNumber = contact.phoneNumbers[0];
           return firstPhoneNumber;
@@ -207,7 +234,11 @@ const Call = ({ call }) => {
       dataIndex: "contact",
       ellipsis: true,
       render: (contact) => {
-        if (contact && contact.phoneNumbers && contact.phoneNumbers.length > 1) {
+        if (
+          contact &&
+          contact.phoneNumbers &&
+          contact.phoneNumbers.length > 1
+        ) {
           // Extract the first phone number without JSON parsing
           const secondPhoneNumber = contact.phoneNumbers[1];
           return secondPhoneNumber;
@@ -246,7 +277,6 @@ const Call = ({ call }) => {
     // console.log("Filters changed, fetching calls...");
     getCalls();
   }, [filters]);
-  
 
   return (
     <>
@@ -258,26 +288,44 @@ const Call = ({ call }) => {
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">Call Module</h1>
+
               <div className="btn-toolbar mb-2 mb-md-0">
-                <Button
-                  type="primary"
-                  className="d-flex align-items-center gap-1 me-3"
-                  onClick={handleAddCall}
-                >
-                  <PlusOutlined />
-                  Log Call
-                </Button>
-                <Button
-                  type="default"
-                  className="dropdown-toggle d-flex align-items-center gap-1 me-3"
-                  onClick={() => setShowFilterModal(true)}
-                >
-                  <i className="bi bi-person-lines-fill"></i>
-                  Filter Calls
-                </Button>
-                <div className="btn-group me-2">
-                  <Button type="default">Import</Button>
-                  <Button type="default">Export</Button>
+                <Popover title="Log Call">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    onClick={handleAddCall}
+                    icon={<PlusOutlined />}
+                  />
+                </Popover>
+
+                <Popover title="Filter Calls">
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    icon={<FilterOutlined />}
+                    onClick={() => setShowFilterModal(true)}
+                  />
+                </Popover>
+
+                <div className="btn-group me-3">
+                  <Popover title="Calls Settings">
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ToolOutlined />}
+                      disabled
+                    />
+                  </Popover>
+
+                  <Popover title="Export File">
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ExportOutlined />}
+                      disabled
+                    />
+                  </Popover>
                 </div>
               </div>
             </div>

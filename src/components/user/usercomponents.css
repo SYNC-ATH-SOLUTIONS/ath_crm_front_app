@@ -2,17 +2,21 @@
 
 /* Mobile responsiveness */
 @media (max-width: 767px) {
-    .navbar {
-      padding: 10px;
-    }
+  .navbar {
+    padding: 10px;
   }
-  
-  /* Tablet responsiveness */
-  @media (min-width: 768px) and (max-width: 991px) {
-    .navbar {
-      padding: 15px;
-    }
+}
+
+/* Tablet responsiveness */
+@media (min-width: 768px) and (max-width: 991px) {
+  .navbar {
+    padding: 15px;
   }
+}
+
+.navbar {
+  z-index: 1000; /* Set a lower z-index */
+}
 
 /* Blur background */
 .blur-background {
@@ -20,7 +24,6 @@
   overflow: hidden;
   backdrop-filter: blur(2px);
   z-index: 1;
-
 }
 
 /* Blur cover */
@@ -32,10 +35,6 @@
   height: 100%;
   backdrop-filter: blur(9px);
   opacity: 9;
-}
-
-/* Adjust z-index for the cover */
-.blur-cover {
   z-index: 2;
 }
 
@@ -50,5 +49,3 @@
   color: black;
   font-size: 24px;
 }
-
-  
