@@ -1,13 +1,25 @@
 import React, { useRef, useState } from "react";
 import { setLoading } from "../../redux/loadersSlice";
-import { DeleteProject, EditProject, GetAllProjects } from "../../apicalls/projects";
+import {
+  DeleteProject,
+  EditProject,
+  GetAllProjects,
+} from "../../apicalls/projects";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Button, Space, Table as AntTable, Popconfirm, Modal } from "antd";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import {
+  Button,
+  Space,
+  Table as AntTable,
+  Popconfirm,
+  Modal,
+  Popover,
+} from "antd";
+import { DeleteOutlined, EditOutlined, FilterOutlined, ShareAltOutlined } from "@ant-design/icons";
 import { getDateFormat } from "../../utils/helpers";
 import ProjectForm from "../../components/user/ProjectForm";
+import { useMediaQuery } from "react-responsive";
 
 const ProjectList = () => {
   const { projectId } = useParams();
@@ -24,37 +36,36 @@ const ProjectList = () => {
   const showModal = () => {
     setModalVisible(true);
   };
-// Inside your ProjectList component
-const handleOk = async () => {
-  try {
-    formRef.current
-      .validateFields()
-      .then(async (values) => {
-        // Update the project with the new values
-        const updatedProject = {
-          ...selectedProject,
-          ...values
-        };
-        
-        // Send a request to update the project
-        const response = await EditProject(updatedProject);
-        
-        if (response.success) {
-          toast.success(response.message);
-          setModalVisible(false);
-          reloadData(); // Reload the project list
-        } else {
-          throw new Error(response.error);
-        }
-      })
-      .catch((errorInfo) => {
-        console.log("Validation failed:", errorInfo);
-      });
-  } catch (error) {
-    toast.error(error.message);
-  }
-};
+  // Inside your ProjectList component
+  const handleOk = async () => {
+    try {
+      formRef.current
+        .validateFields()
+        .then(async (values) => {
+          // Update the project with the new values
+          const updatedProject = {
+            ...selectedProject,
+            ...values,
+          };
 
+          // Send a request to update the project
+          const response = await EditProject(updatedProject);
+
+          if (response.success) {
+            toast.success(response.message);
+            setModalVisible(false);
+            reloadData(); // Reload the project list
+          } else {
+            throw new Error(response.error);
+          }
+        })
+        .catch((errorInfo) => {
+          console.log("Validation failed:", errorInfo);
+        });
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
 
   const handleCancel = () => {
     setModalVisible(false);
@@ -82,37 +93,36 @@ const handleOk = async () => {
   };
 
   const clearProjectCreatedStatus = () => {
-    localStorage.removeItem('projectCreated');
+    localStorage.removeItem("projectCreated");
   };
 
-
- const onDelete = async (id) => {
-  try {
-    dispatch(setLoading(true));
-    const response = await DeleteProject(id);
-    if (response.success) {
-      toast.success(response.message);
-      getData();
-      navigate("/account");
-      clearProjectCreatedStatus(); // Call the function to clear the projectCreated status from local storage
-    } else {
-      throw new Error(response.error);
+  const onDelete = async (id) => {
+    try {
+      dispatch(setLoading(true));
+      const response = await DeleteProject(id);
+      if (response.success) {
+        toast.success(response.message);
+        getData();
+        navigate("/account");
+        clearProjectCreatedStatus(); // Call the function to clear the projectCreated status from local storage
+      } else {
+        throw new Error(response.error);
+      }
+      dispatch(setLoading(false));
+    } catch (error) {
+      toast.error(error.message);
+      dispatch(setLoading(false));
     }
-    dispatch(setLoading(false));
-  } catch (error) {
-    toast.error(error.message);
-    dispatch(setLoading(false));
-  }
-};
+  };
 
   React.useEffect(() => {
     getData();
   }, []);
 
   const columns = [
-    { title: "Name",     ellipsis: true, dataIndex: "name", },
+    { title: "Name", ellipsis: true, dataIndex: "name" },
 
-    { title: "Description",     ellipsis: true, dataIndex: "description" },
+    { title: "Description", ellipsis: true, dataIndex: "description" },
     {
       title: "Status",
       dataIndex: "status",
@@ -120,14 +130,15 @@ const handleOk = async () => {
       render: (text) => text.toUpperCase(),
     },
     {
-      title: "Created A",
+      title: "Created At",
       dataIndex: "createdAt",
       ellipsis: true,
       render: (text) => getDateFormat(text),
     },
     {
-      title: "Action",
+      title: "Delete Project",
       key: "action",
+      ellipsis: true,
       render: (text, record) => (
         <Space size="middle">
           <Popconfirm
@@ -137,20 +148,37 @@ const handleOk = async () => {
             okText="Yes"
             cancelText="No"
           >
-            <Button type="primary" icon={<DeleteOutlined />}>
-              Delete
-            </Button>
+            <Popover title="Delete Project">
+              <Button
+                type="default"
+                style={getAdditionalButtonStyle()}
+                danger
+                icon={<DeleteOutlined />}
+              />
+            </Popover>
           </Popconfirm>
-          <Button
-            type="danger"
-            icon={<EditOutlined />}
-            onClick={() => {
-              setSelectedProject(record);
-              showModal(true);
-            }}
-          >
-            Edit
-          </Button>
+        </Space>
+      ),
+    },
+
+    {
+      title: "Edit Project",
+      key: "edit",
+      ellipsis: true,
+      render: (text, record) => (
+        <Space>
+          <Popover title="Edit Project">
+            <Button
+              type="default"
+              style={getButtonStyle()}
+              primary
+              icon={<EditOutlined />}
+              onClick={() => {
+                setSelectedProject(record);
+                showModal(true);
+              }}
+            />
+          </Popover>
         </Space>
       ),
     },
@@ -165,30 +193,54 @@ const handleOk = async () => {
       );
     },
   };
+
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px" };
+    }
+  };
+
   return (
     <div>
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 className="h2">Projects Page</h1>
 
         <div className="btn-toolbar mb-2 mb-md-0">
-          <Button
-            type="default"
-            className="dropdown-toggle d-flex align-items-center gap-1 me-3"
-          >
-            <i className="bi bi-person-lines-fill"></i>
-            Filter Projects
-          </Button>
-          <div className="btn-group me-2">
-            <Button type="default">Import</Button>
-            <Button type="default">Export</Button>
+        <Popover title="Filter projects">
+            <Button
+              type="default"
+              style={getButtonStyle()}
+              icon={<FilterOutlined />}
+            />
+          </Popover>
+          <div className="btn-group me-3">
+          <Popover title="Share Report">
+              <Button
+                type="default"
+                style={getAdditionalButtonStyle()}
+                icon={<ShareAltOutlined />}
+                disabled
+              />
+            </Popover>
           </div>
-          <Button
-            type="default"
-            className="dropdown-toggle d-flex align-items-center gap-1"
-          >
-            <i className="bi bi-calendar3"></i>
-            This week
-          </Button>
         </div>
       </div>
       <h2 className="mt-5">My Projects</h2>
@@ -218,11 +270,11 @@ const handleOk = async () => {
         )}
 
         <>
-        {projects.length === 0 && (
-          <div className="flex text-center">
-            <h1 className="text-primary text-xl">You have no projects yet</h1>
-          </div>
-        )}
+          {projects.length === 0 && (
+            <div className="flex text-center">
+              <h1 className="text-primary text-xl">You have no projects yet</h1>
+            </div>
+          )}
         </>
       </div>
     </div>

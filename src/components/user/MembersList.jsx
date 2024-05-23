@@ -1,12 +1,7 @@
 // Import necessary components and functions
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import {
-  Button,
-  Popconfirm,
-  Space,
-  Table as AntTable,
-} from "antd";
+import { Button, Popconfirm, Space, Table as AntTable, Popover } from "antd";
 import MembersForm from "./MembersForm.jsx";
 import { useDispatch, useSelector } from "react-redux";
 import { setLoading } from "../../redux/loadersSlice.js";
@@ -15,8 +10,14 @@ import {
   GetProjectById,
 } from "../../apicalls/projects";
 import toast from "react-hot-toast";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  FilterOutlined,
+  PlusOutlined,
+  ShareAltOutlined,
+} from "@ant-design/icons";
 import UserDetailsCard from "./UserDetailsCard.jsx";
+import { useMediaQuery } from "react-responsive";
 
 // Define MembersList component
 const MembersList = ({ project, reloadData }) => {
@@ -53,31 +54,29 @@ const MembersList = ({ project, reloadData }) => {
   };
 
   // Effect hook to fetch project data
-// Fetch project data using projectId
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      dispatch(setLoading(true));
-      const response = await GetProjectById(projectId); // Use projectId directly
-      if (response.success) {
-        const currentUser = response.data.members.find(
-          (member) => member.user._id === user._id
-        );
-        setCurrentUserRole(currentUser.role);
-      } else {
-        throw new Error(response.message);
+  // Fetch project data using projectId
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const response = await GetProjectById(projectId); // Use projectId directly
+        if (response.success) {
+          const currentUser = response.data.members.find(
+            (member) => member.user._id === user._id
+          );
+          setCurrentUserRole(currentUser.role);
+        } else {
+          throw new Error(response.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
       }
-      dispatch(setLoading(false));
-    } catch (error) {
-      dispatch(setLoading(false));
-      toast.error(error.message);
-    }
-  };
+    };
 
-  fetchData();
-}, [dispatch, user]);
-
-
+    fetchData();
+  }, [dispatch, user]);
 
   // Define table columns
   const columns = [
@@ -113,10 +112,10 @@ useEffect(() => {
       render: (text, record) => record.role.toUpperCase(),
     },
     {
-      title: "Action",
+      title: "Delete Member",
       key: "action",
       render: (text, record) => (
-        <Space size="middle">
+      
           <Popconfirm
             title="Remove member"
             description="Are you sure to remove member?"
@@ -124,11 +123,16 @@ useEffect(() => {
             okText="Yes"
             cancelText="No"
           >
-            <Button type="primary"  danger icon={<DeleteOutlined />}>
-              Remove member
-            </Button>
+            <Popover title="Remove Member">
+              <Button
+                type="default"
+                style={getButtonStyle()}
+                danger
+                icon={<DeleteOutlined />}
+              />
+            </Popover>
           </Popconfirm>
-        </Space>
+       
       ),
     },
   ];
@@ -138,17 +142,41 @@ useEffect(() => {
     columns.pop();
   }
 
- // Define row selection
- const rowSelection = {
-  type: "checkbox", 
-  onChange: (selectedRowKeys, selectedRows) => {
-    console.log(
-      `selectedRowKeys: ${selectedRowKeys}`,
-      "selectedRows: ",
-      selectedRows
-    );
-  },
-};
+  // Define row selection
+  const rowSelection = {
+    type: "checkbox",
+    onChange: (selectedRowKeys, selectedRows) => {
+      console.log(
+        `selectedRowKeys: ${selectedRowKeys}`,
+        "selectedRows: ",
+        selectedRows
+      );
+    },
+  };
+
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px" };
+    }
+  };
 
   // Render component
   return (
@@ -159,34 +187,34 @@ useEffect(() => {
         <div className="btn-toolbar mb-2 mb-md-0">
           {isOwner && (
             <>
-              <Button
-                type="primary"
-                className="d-flex align-items-center gap-1 me-3"
-                onClick={handleShowModal}
-              >
-                <PlusOutlined />
-                Add Members
-              </Button>
+              <Popover title="Add Members">
+                <Button
+                  type="default"
+                  style={getButtonStyle()}
+                  onClick={handleShowModal}
+                  icon={<PlusOutlined />}
+                />
+              </Popover>
             </>
           )}
-          <Button
-            type="default"
-            className="dropdown-toggle d-flex align-items-center gap-1 me-3"
-          >
-            <i className="bi bi-person-lines-fill"></i>
-            Filter Members
-          </Button>
-          <div className="btn-group me-2">
-            <Button type="default">Import</Button>
-            <Button type="default">Export</Button>
+          <Popover title="Filter members">
+            <Button
+              type="default"
+              style={getButtonStyle()}
+              icon={<FilterOutlined />}
+            />
+          </Popover>
+
+          <div className="btn-group me-3">
+            <Popover title="Share Report">
+              <Button
+                type="default"
+                style={getAdditionalButtonStyle()}
+                icon={<ShareAltOutlined />}
+                disabled
+              />
+            </Popover>
           </div>
-          <Button
-            type="default"
-            className="dropdown-toggle d-flex align-items-center gap-1"
-          >
-            <i className="bi bi-calendar3"></i>
-            This week
-          </Button>
         </div>
       </div>
 
@@ -202,15 +230,12 @@ useEffect(() => {
       {/* User Details Card */}
       {project && (
         <UserDetailsCard project={project} currentUserRole={currentUserRole} />
-        
       )}
-
-      
 
       {/* Team Members Table */}
       <h2 className="mt-5">Team Members</h2>
       <div className="table-responsive">
-      {project && project.members ? (
+        {project && project.members ? (
           <AntTable
             columns={columns}
             dataSource={project.members.map((member, index) => ({
