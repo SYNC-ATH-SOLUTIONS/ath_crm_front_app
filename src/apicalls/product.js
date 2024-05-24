@@ -15,10 +15,6 @@ export const UpdateProduct = async (product) =>
 export const DeleteProduct = async (id) =>
   apiRequest("post", "/api/products/delete-product", { _id: id });
 
-export const DeleteImage = async (productId, imageUrl) =>
-  apiRequest("post", "/api/products/delete-image", { productId, imageUrl });
-
-
   export const AddComment = async (comment) =>
   apiRequest("post", "/api/products/add-comment", comment);
 

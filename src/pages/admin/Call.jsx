@@ -10,7 +10,7 @@ import {
   Col,
   Popover,
 } from "antd";
-import {
+import { 
   PlusOutlined,
   EyeOutlined,
   PhoneOutlined,
@@ -255,7 +255,7 @@ const Call = ({ call }) => {
         <Space size="middle">
           <Button type="primary" icon={<PhoneOutlined />} />
           <NavLink to={`/call/detail/${projectId}/${record._id}`}>
-            <Button type="danger" icon={<EyeOutlined />} />
+            <Button type="default" icon={<EyeOutlined />} />
           </NavLink>
         </Space>
       ),
