@@ -1,11 +1,31 @@
 import React, { useEffect, useState } from "react";
-import { Popconfirm, Button } from "antd";
+import { Popconfirm, Button, Popover } from "antd";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { GetLoggedInUser } from "../../apicalls/users";
 import { useDispatch, useSelector } from "react-redux";
 import { SetUser } from "../../redux/usersSlice";
-import { TagsOutlined, ThunderboltOutlined } from "@ant-design/icons";
+import {
+  BarChartOutlined,
+  CommentOutlined,
+  ContactsOutlined,
+  DashboardOutlined,
+  HomeOutlined,
+  LinkOutlined,
+  LogoutOutlined,
+  MonitorOutlined,
+  NodeIndexOutlined,
+  OrderedListOutlined,
+  PhoneOutlined,
+  SettingOutlined,
+  ShopOutlined,
+  SlidersOutlined,
+  TagsOutlined,
+  ThunderboltOutlined,
+  ToolOutlined,
+  TrophyOutlined,
+  VideoCameraAddOutlined,
+} from "@ant-design/icons";
 const Sidebar = () => {
   const { projectId } = useParams();
   const navigate = useNavigate();
@@ -84,26 +104,28 @@ const Sidebar = () => {
                 aria-current="page"
                 to={`/dashboard/project/${projectId}`}
               >
-                <i className="bi bi-house-fill"></i>
-                Dashboard
+                <Button type="default" icon={<DashboardOutlined />} />
+                <p className="text-center mt-3 text-dark">Dashboard</p>
               </NavLink>
             </li>
+
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
                 to={`/contact/project/${projectId}`}
               >
-                <i className="bi bi-person-lines-fill"></i>
-                Contacts
+                <Button type="default" icon={<ContactsOutlined />} />
+                <p className="text-center mt-3 text-dark">Contact</p>
               </NavLink>
             </li>
+
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
                 to={`/call/project/${projectId}`}
               >
-                <i className="bi bi-telephone"></i>
-                Calls
+                <Button type="default" icon={<PhoneOutlined />} />
+                <p className="text-center mt-3 text-dark">Calls</p>
               </NavLink>
             </li>
 
@@ -112,8 +134,8 @@ const Sidebar = () => {
                 className="nav-link d-flex align-items-center gap-2"
                 to={`/task/project/${projectId}`}
               >
-                <i className="bi bi-list-task"></i>
-                Tasks
+                <Button type="default" icon={<OrderedListOutlined />} />
+                <p className="text-center mt-3 text-dark">Tasks</p>
               </NavLink>
             </li>
 
@@ -126,8 +148,8 @@ const Sidebar = () => {
                   data-bs-toggle="dropdown"
                   aria-expanded="false"
                 >
-                  <ThunderboltOutlined />
-                  Deals
+                  <Button type="default" icon={<TrophyOutlined />} />
+                  <p className="text-center mt-3 text-dark">Deals</p>
                 </span>
                 <ul className="dropdown-menu" aria-labelledby="dealsDropdown">
                   <li>
@@ -135,7 +157,9 @@ const Sidebar = () => {
                       className="dropdown-item"
                       to={`/deal/project/${projectId}`}
                     >
-                      Deals
+                      <Popover title="All Deals">
+                        <Button type="default" icon={<SlidersOutlined />} />
+                      </Popover>
                     </NavLink>
                   </li>
 
@@ -144,7 +168,9 @@ const Sidebar = () => {
                       className="dropdown-item"
                       to={`/deal/pipeline/project/${projectId}`}
                     >
-                      View Pipeline
+                      <Popover title="Manage Pipeline">
+                        <Button type="default" icon={<NodeIndexOutlined />} />
+                      </Popover>
                     </NavLink>
                   </li>
                 </ul>
@@ -156,23 +182,18 @@ const Sidebar = () => {
                 className="nav-link d-flex align-items-center gap-2"
                 to={`/product/project/${projectId}`}
               >
-                <i className="bi bi-boxes"></i>
-                Products
+                <Button type="default" icon={<ShopOutlined />} />
+                <p className="text-center mt-3 text-dark">Products</p>
               </NavLink>
             </li>
 
             <li className="nav-item">
               <NavLink
                 className="nav-link d-flex align-items-center gap-2"
-                href="#"
-                onClick={() => handleClick("tickets")}
-                style={{ color: disabledItem === "tickets" ? "#999" : "" }}
+                to={`/ticket/project/${projectId}`}
               >
-                <TagsOutlined />
-                Tickets
-                {disabledItem === "tickets" && (
-                  <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
-                )}
+                <Button type="default" icon={<TagsOutlined />} />
+                <p className="text-center mt-3 text-dark">Tickets</p>
               </NavLink>
             </li>
 
@@ -183,11 +204,11 @@ const Sidebar = () => {
                 onClick={() => handleClick("socials")}
                 style={{ color: disabledItem === "socials" ? "#999" : "" }}
               >
-                <i className="bi bi-chat-quote"></i>
-                Socials
+                <Button type="default" icon={<CommentOutlined />} />
                 {disabledItem === "socials" && (
                   <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
                 )}
+                <p className="text-center mt-3 text-dark">Socials</p>
               </NavLink>
             </li>
 
@@ -203,8 +224,9 @@ const Sidebar = () => {
                   color: disabledItem === "meetings" ? "#999" : "",
                 }}
               >
-                <i className="bi bi-people"></i>
-                Meetings
+                <Button type="default" icon={<VideoCameraAddOutlined />} />
+
+                <p className="text-center mt-3 text-dark">Meetings</p>
                 {disabledItem === "meetings" && (
                   <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
                 )}
@@ -223,8 +245,9 @@ const Sidebar = () => {
                   color: disabledItem === "reports" ? "#999" : "",
                 }}
               >
-                <i className="bi bi-graph-up"></i>
-                Reports
+                <Button type="default" icon={<BarChartOutlined />} />
+
+                <p className="text-center mt-3 text-dark">Reports</p>
                 {disabledItem === "reports" && (
                   <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
                 )}
@@ -244,9 +267,33 @@ const Sidebar = () => {
                   color: disabledItem === "marketplace" ? "#999" : "",
                 }}
               >
-                <i className="bi bi-puzzle"></i>
-                Marketplace
+                <Button type="default" icon={<LinkOutlined />} />
+
+                <p className="text-center mt-3 text-dark"> SYNC APPS</p>
+
                 {disabledItem === "marketplace" && (
+                  <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+                )}
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink
+                className={`nav-link d-flex align-items-center gap-2 ${
+                  disabledItem === "syncbots" ? "disabled" : ""
+                }`}
+                href={disabledItem === "syncbots" ? "#" : undefined}
+                onClick={() => handleClick("syncbot")}
+                style={{
+                  pointerEvents: disabledItem === "syncbots" ? "none" : "auto",
+                  color: disabledItem === "syncbots" ? "#999" : "",
+                }}
+              >
+                <Button type="default" icon={<ThunderboltOutlined />} />
+
+                <p className="text-center mt-3 text-dark"> SYNC BOTS</p>
+
+                {disabledItem === "syncbots" && (
                   <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
                 )}
               </NavLink>
@@ -254,99 +301,16 @@ const Sidebar = () => {
           </ul>
 
           <h6 className="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-body-secondary text-uppercase">
-            <span>Saved reports</span>
+            <span>Configurations</span>
             <NavLink
               className="link-secondary"
               href="#"
-              aria-label="Add a new report"
+              aria-label="configurations"
             >
-              <i className="bi bi-plus-circle"></i>
+           <ToolOutlined />
             </NavLink>
           </h6>
-          <ul className="nav flex-column mb-auto">
-            <li className="nav-item">
-              <NavLink
-                className={`nav-link d-flex align-items-center gap-2 ${
-                  disabledItem === "currentmonth" ? "disabled" : ""
-                }`}
-                href={disabledItem === "currentmonth" ? "#" : undefined}
-                onClick={() => handleClick("currentmonth")}
-                style={{
-                  pointerEvents:
-                    disabledItem === "currentmonth" ? "none" : "auto",
-                  color: disabledItem === "currentmonth" ? "#999" : "",
-                }}
-              >
-                <i className="bi bi-file-earmark-text"></i>
-                Current month
-                {disabledItem === "currentmonth" && (
-                  <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
-                )}
-              </NavLink>
-            </li>
-
-            <li className="nav-item">
-              <NavLink
-                className={`nav-link d-flex align-items-center gap-2 ${
-                  disabledItem === "lastquarter" ? "disabled" : ""
-                }`}
-                href={disabledItem === "lastquarter" ? "#" : undefined}
-                onClick={() => handleClick("lastquarter")}
-                style={{
-                  pointerEvents:
-                    disabledItem === "lastquarter" ? "none" : "auto",
-                  color: disabledItem === "lastquarter" ? "#999" : "",
-                }}
-              >
-                <i className="bi bi-file-earmark-text"></i>
-                Last quarter
-                {disabledItem === "lastquarter" && (
-                  <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
-                )}
-              </NavLink>
-            </li>
-
-            <li className="nav-item">
-              <NavLink
-                className={`nav-link d-flex align-items-center gap-2 ${
-                  disabledItem === "socialengagement" ? "disabled" : ""
-                }`}
-                href={disabledItem === "socialengagement" ? "#" : undefined}
-                onClick={() => handleClick("socialengagement")}
-                style={{
-                  pointerEvents:
-                    disabledItem === "socialengagement" ? "none" : "auto",
-                  color: disabledItem === "socialengagement" ? "#999" : "",
-                }}
-              >
-                <i className="bi bi-file-earmark-text"></i>
-                Social engagement
-                {disabledItem === "socialengagement" && (
-                  <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
-                )}
-              </NavLink>
-            </li>
-
-            <li className="nav-item">
-              <NavLink
-                className={`nav-link d-flex align-items-center gap-2 ${
-                  disabledItem === "year-end" ? "disabled" : ""
-                }`}
-                href={disabledItem === "year-end" ? "#" : undefined}
-                onClick={() => handleClick("year-end")}
-                style={{
-                  pointerEvents: disabledItem === "year-end" ? "none" : "auto",
-                  color: disabledItem === "year-end" ? "#999" : "",
-                }}
-              >
-                <i className="bi bi-file-earmark-text"></i>
-                Year-end sale
-                {disabledItem === "year-end" && (
-                  <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
-                )}
-              </NavLink>
-            </li>
-          </ul>
+       
           <hr className="my-3" />
           <ul className="nav flex-column mb-auto">
             <li className="nav-item">
@@ -354,8 +318,9 @@ const Sidebar = () => {
                 className="nav-link d-flex align-items-center gap-2"
                 to="/account"
               >
-                <i className="bi bi-person-rolodex"></i>
-                My Account
+                <Button type="default" icon={<HomeOutlined />} />
+
+                <p className="text-center mt-3 text-dark"> My Account</p>
               </NavLink>
             </li>
 
@@ -364,8 +329,9 @@ const Sidebar = () => {
                 className="nav-link d-flex align-items-center gap-2"
                 to={`/setting/project/${projectId}`}
               >
-                <i className="bi bi-gear-wide-connected"></i>
-                Settings
+                <Button type="default" icon={<SettingOutlined />} />
+
+                <p className="text-center mt-3 text-dark">Projects Settings</p>
               </NavLink>
             </li>
             <li className="nav-item cursor-pointer">
@@ -384,12 +350,9 @@ const Sidebar = () => {
                   cancelText="No"
                   placement="bottom"
                 >
-                  <span>
-                    {" "}
-                    <i className="bi bi-door-closed"></i>
-                    Log out
-                  </span>
+                  <Button type="default" icon={<LogoutOutlined />} />
                 </Popconfirm>
+                <p className="text-center mt-3 text-dark">Log out</p>
               </NavLink>
             </li>
           </ul>

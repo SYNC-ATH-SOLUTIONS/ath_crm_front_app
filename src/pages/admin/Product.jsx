@@ -81,7 +81,6 @@ const Product = ({ product }) => {
       try {
         dispatch(setLoading(true));
         const projectResponse = await GetProjectById(projectId);
-        // console.log("Fetched project data:", projectResponse.data);
         if (projectResponse.success) {
           setProject(projectResponse.data);
         } else {
@@ -99,7 +98,6 @@ const Product = ({ product }) => {
 
   useEffect(() => {
     if (project) {
-      // console.log("Project data changed:", project);
       getProducts();
     }
   }, [project, filters]);
@@ -108,44 +106,64 @@ const Product = ({ product }) => {
     try {
       dispatch(setLoading(true));
       let filtersToSend = { project: project?._id };
-
+  
       if (filters.createdBy !== "all") {
         filtersToSend.createdBy = filters.createdBy;
       }
-
+  
       if (filters.categories !== "all") {
         filtersToSend.categories = filters.categories;
       }
-
+  
       if (filters.updatedBy !== "all") {
         filtersToSend.updatedBy = filters.updatedBy;
       }
-
+  
       if (filters.discounts !== "all") {
         filtersToSend.discounts = filters.discounts;
       }
-
-      console.log("Fetching products with filters:", filters);
-
+  
+      console.log("Fetching products with filters:", filtersToSend);
+  
       const response = await GetAllProducts({
         project: project?._id,
         filters: filtersToSend,
       });
-
-      dispatch(setLoading(false));
+  
       if (response.success) {
-        // console.log("Fetched calls data:", response.data);
         setProducts(response.data);
+        console.log("Products fetched successfully:", response.data);
       } else {
-        throw new Error(response.message);
+        console.error("Error fetching products:", response.message);
+        toast.error(response.message || "Error fetching products");
       }
     } catch (error) {
+      console.error("Error during product fetch:", error);
+      toast.error(error.message || "Unexpected error occurred");
+    } finally {
       dispatch(setLoading(false));
-      toast.error(error.message);
     }
   };
+  
 
-  // Define breakpoints
+  useEffect(() => {
+    const categories = new Set();
+    products.forEach((product) => {
+      product.categories.forEach((category) => {
+        categories.add(category.categoryName); 
+      });
+    });
+    setUniqueCategories(Array.from(categories));
+  
+    const discounts = new Set();
+    products.forEach((product) => {
+      product.discounts.forEach((discount) => {
+        discounts.add(discount.discountCode); 
+      });
+    });
+    setUniqueDiscounts(Array.from(discounts));
+  }, [products]);
+  
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
   const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
 
@@ -170,8 +188,7 @@ const Product = ({ product }) => {
   };
 
   const reloadData = () => {
-    // Logic to reload data
-    console.log("Data reloaded");
+    getProducts();
   };
 
   const startIndex = (currentPage - 1) * pageSize;
@@ -184,7 +201,6 @@ const Product = ({ product }) => {
       const response = await DeleteProduct({ _id: productId });
       if (response.success) {
         toast.success(response.message);
-        // Update the state to remove the deleted product
         setProducts(products.filter((product) => product._id !== productId));
       } else {
         throw new Error(response.message);
@@ -279,33 +295,36 @@ const Product = ({ product }) => {
             </div>
 
             <h2 className="mt-5 mb-5">My Products</h2>
+            {renderedproducts.length === 0 ? (
+  <div className="text-center my-5">
+    <h3>No products found with the applied filters.</h3>
+  </div>
+) : (
             <>
-              {/* Antd Cards for displaying products */}
               <Row gutter={[16, 16]}>
                 {renderedproducts.map((product) => (
                   <Col key={product._id} xs={24} sm={12} lg={8}>
                     <Card
-                      style={{ width: 200 }}
-                      className="shadow border-warning px-3 py-3"
+                      style={{ width: 300 }}
+                      className="shadow border-warning px-2 py-2"
                       cover={
                         product.attachments &&
                         product.attachments.map((image, index) => (
                           <div
                           key={index}
                           style={{
-                           
-                            borderRadius: '5px', // Border radius
-                          
+                            borderRadius: '5px', 
+                            overflow: 'hidden',
                           }}
                         >
                           <Image
                             width={200}
-                            height={150}
+                            height={200}
                             src={image}
                             style={{
-                              // border: '1px solid #fbc43a', // Border color
-                              objectFit: 'cover', // Maintain aspect ratio and cover entire container
-                              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', // Added shadow
+                              objectFit: 'cover',
+                              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', 
+                              margin: '20px'
                             }}
                           />
                         </div>
@@ -351,15 +370,15 @@ const Product = ({ product }) => {
                 ))}
               </Row>
 
-              {/* Pagination */}
               <Pagination
                 current={currentPage}
                 onChange={onChangePage}
-                total={products.length} // Total number of items
+                total={products.length}
                 pageSize={pageSize}
                 className="mt-5 mb-5 text-end"
               />
             </>
+            )}
             <Modal
               title="Filter Options"
               visible={showFilterModal}
@@ -370,7 +389,7 @@ const Product = ({ product }) => {
                   type="primary"
                   onClick={() => {
                     setShowFilterModal(false);
-                    getProducts(); // Fetch tasks with updated filters
+                    getProducts();
                   }}
                 >
                   Apply
@@ -430,7 +449,6 @@ const Product = ({ product }) => {
                           </Option>
                         ))}
                     </Select>
-                    {/* {console.log("Assigned By options:", project?.members)} */}
                   </div>
                 </Col>
               </Row>
@@ -484,15 +502,15 @@ const Product = ({ product }) => {
       <AddCategoryDrawer
         open={showCategoryDrawer}
         onClose={handleCloseCategoryDrawer}
-        initialCategory={null} // Pass initial category if needed
-        reloadData={reloadData} // Pass the reloadData function
+        initialCategory={null}
+        reloadData={reloadData}
       />
 
       <AddDiscountDrawer
         open={showDiscountDrawer}
         onClose={handleCloseDiscountDrawer}
-        initialDiscount={null} // Pass initial category if needed
-        reloadData={reloadData} // Pass the reloadData function
+        initialDiscount={null}
+        reloadData={reloadData}
       />
     </>
   );
