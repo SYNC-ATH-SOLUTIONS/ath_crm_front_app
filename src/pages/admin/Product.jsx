@@ -13,6 +13,7 @@ import {
   Row,
   Select,
   Badge,
+  Carousel,
 } from "antd";
 import {
   PlusOutlined,
@@ -218,10 +219,12 @@ const Product = ({ product }) => {
     return text.slice(0, maxLength) + "...";
   };
 
-  const getRibbonColor = (quantity) => {
-    if (quantity === 0) return "red";
-    if (quantity < 5) return "yellow";
-    return "green";
+  const getRibbonProperties = (quantity) => {
+    if (quantity === 0)
+      return { color: "red", text: `Out Of Stock (${quantity})` };
+    if (quantity < 5)
+      return { color: "yellow", text: `Almost out (${quantity})` };
+    return { color: "green", text: `In Stock (${quantity})` };
   };
 
   return (
@@ -313,35 +316,30 @@ const Product = ({ product }) => {
                     {renderedproducts.map((product) => (
                       <Col key={product._id} xs={24} sm={12} lg={8}>
                         <Badge.Ribbon
-                          text={product.quantity}
-                          color={getRibbonColor(product.quantity)}
+                          color={getRibbonProperties(product.quantity).color}
+                          text={getRibbonProperties(product.quantity).text}
                           placement="start"
                         >
                           <Card
                             style={{ width: 300 }}
                             className="shadow card-border-product"
                             cover={
-                              product.attachments &&
-                              product.attachments.map((image, index) => (
-                                <div
-                                  key={index}
-                                  style={{
-                                    borderRadius: "5px",
-                                    overflow: "hidden",
-                                  }}
-                                >
-                                  <Image
-                                    width={200}
-                                    height={200}
-                                    src={image}
-                                    style={{
-                                      objectFit: "cover",
-                                      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-                                      margin: "10px",
-                                    }}
-                                  />
-                                </div>
-                              ))
+                              <Carousel autoplay>
+                                {product.attachments &&
+                                  product.attachments.map((image, index) => (
+                                    <div key={index}>
+                                      <Image
+                                        width={300}
+                                        height={200}
+                                        src={image}
+                                        style={{
+                                          objectFit: "cover",
+                                          borderRadius: "5px",
+                                        }}
+                                      />
+                                    </div>
+                                  ))}
+                              </Carousel>
                             }
                             actions={[
                               <NavLink

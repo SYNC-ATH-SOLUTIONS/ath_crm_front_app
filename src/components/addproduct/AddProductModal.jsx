@@ -32,7 +32,6 @@ const AddProductModal = ({
 }) => {
   const [form] = Form.useForm();
   const { projectId } = useParams();
-  const [selectedImage, setSelectedImage] = useState(null);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
@@ -41,6 +40,7 @@ const AddProductModal = ({
   const [projectMembers, setProjectMembers] = useState(null);
   const [categories, setCategories] = useState([]);
   const [discounts, setDiscounts] = useState([]);
+
   useEffect(() => {
     if (initialProduct) {
       setImages(initialProduct.attachments || []);
@@ -108,9 +108,14 @@ const AddProductModal = ({
 
   const onFinish = async (values) => {
     try {
+      let productId = null;
+      if (initialProduct) {
+        productId = initialProduct._id;
+      }
+
       dispatch(setLoading(true));
       const formData = new FormData();
-  
+
       formData.append("productName", values.productName);
       formData.append("quantity", values.quantity);
       formData.append("price", values.price);
@@ -120,18 +125,24 @@ const AddProductModal = ({
       formData.append("project", project._id);
       formData.append("createdBy", user._id);
       formData.append("updatedBy", user._id);
-  
-      values.categories.forEach((categoryId) => formData.append("categoryIds[]", categoryId));
-      values.discounts.forEach((discountId) => formData.append("discounts[]", discountId));
-  
+      formData.append("productId", productId);
+      values.categories.forEach((categoryId) =>
+        formData.append("categoryIds[]", categoryId)
+      );
+      values.discounts.forEach((discountId) =>
+        formData.append("discounts[]", discountId)
+      );
+
       files.forEach((file) => {
         formData.append("attachments", file.originFileObj);
       });
-  
+
       const response = await CreateProduct(formData);
       if (response.success) {
+        form.resetFields(); // Reset the form fields
+        setFiles([]); // Clear the file list
+        setImages([]); // Clear the images list
         reloadData();
-        form.resetFields(); 
         toast.success(response.message);
         handleClose();
       } else {
@@ -143,7 +154,6 @@ const AddProductModal = ({
       toast.error(error.message);
     }
   };
-  
 
   const deleteImage = (index) => {
     const newImages = [...images];

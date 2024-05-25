@@ -11,7 +11,6 @@ import { GetProjectById } from "../../apicalls/projects";
 // import { getAntdFormInputRules } from "../../utils/helpers";
 import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
 
-
 const { Option } = Select;
 
 const AddContactModal = ({
@@ -323,7 +322,7 @@ const AddContactModal = ({
                 <CountryDropdown
                   value={country}
                   onChange={(val) => setCountry(val)}
-                  style={{ width: "170px", fontSize: 15}}
+                  style={{ width: "170px", fontSize: 15 }}
                   tabIndex={1000}
                   disabled={false}
                 />
@@ -340,7 +339,7 @@ const AddContactModal = ({
                   country={country}
                   value={state}
                   onChange={(val) => setState(val)}
-                  style={{ width: "170px", fontSize: 15}}
+                  style={{ width: "170px", fontSize: 15 }}
                   tabIndex={1000}
                   disabled={false}
                 />
