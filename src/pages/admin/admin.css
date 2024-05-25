@@ -149,3 +149,14 @@
 .comment-list:hover{
   border: 1px solid #fbc43a !important;
 }
+
+
+/* Product style */
+
+.card-border-product{
+  border: 1px solid #082e67 !important;
+}
+
+.card-border-product:hover{
+  border: 1px solid #fbc43a !important;
+}

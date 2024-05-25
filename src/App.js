@@ -172,7 +172,7 @@ const App = () => {
           />
 
           <Route
-            path="/product/detail/:projectId"
+            path="/product/detail/:projectId/:productId"
             element={
               <ProtectedRoutes>
                 <ProductDetails />

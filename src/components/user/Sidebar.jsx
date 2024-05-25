@@ -198,17 +198,23 @@ const Sidebar = () => {
             </li>
 
             <li className="nav-item">
-              <NavLink
-                className="nav-link d-flex align-items-center gap-2"
-                href="#"
+            <NavLink
+                className={`nav-link d-flex align-items-center gap-2 ${
+                  disabledItem === "socials" ? "disabled" : ""
+                }`}
+                href={disabledItem === "socials" ? "#" : undefined}
                 onClick={() => handleClick("socials")}
-                style={{ color: disabledItem === "socials" ? "#999" : "" }}
+                style={{
+                  pointerEvents: disabledItem === "socials" ? "none" : "auto",
+                  color: disabledItem === "socials" ? "#999" : "",
+                }}
               >
                 <Button type="default" icon={<CommentOutlined />} />
+               
+                <p className="text-center mt-3 text-dark">Socials</p>
                 {disabledItem === "socials" && (
                   <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
                 )}
-                <p className="text-center mt-3 text-dark">Socials</p>
               </NavLink>
             </li>
 
@@ -283,7 +289,7 @@ const Sidebar = () => {
                   disabledItem === "syncbots" ? "disabled" : ""
                 }`}
                 href={disabledItem === "syncbots" ? "#" : undefined}
-                onClick={() => handleClick("syncbot")}
+                onClick={() => handleClick("syncbots")}
                 style={{
                   pointerEvents: disabledItem === "syncbots" ? "none" : "auto",
                   color: disabledItem === "syncbots" ? "#999" : "",

@@ -15,10 +15,10 @@ export const UpdateProduct = async (product) =>
 export const DeleteProduct = async (id) =>
   apiRequest("post", "/api/products/delete-product", { _id: id });
 
-  export const AddComment = async (comment) =>
+  export const AddProductComment = async (comment) =>
   apiRequest("post", "/api/products/add-comment", comment);
 
 export const GetCommentsByProductId = async (projectId,productId) =>
   apiRequest("get", `/api/products/get-comments/${projectId}/${productId}`);
 
-  
+   

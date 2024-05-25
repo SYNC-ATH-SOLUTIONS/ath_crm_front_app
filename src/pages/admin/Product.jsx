@@ -12,6 +12,7 @@ import {
   Popover,
   Row,
   Select,
+  Badge,
 } from "antd";
 import {
   PlusOutlined,
@@ -34,6 +35,7 @@ import { GetProjectById } from "../../apicalls/projects";
 import toast from "react-hot-toast";
 import { DeleteProduct, GetAllProducts } from "../../apicalls/product";
 import Meta from "antd/es/card/Meta";
+import "./admin.css";
 
 const { Option } = Select;
 
@@ -45,7 +47,7 @@ const Product = ({ product }) => {
     discounts: "all",
   });
 
-  const { projectId, productId } = useParams();
+  const { projectId } = useParams();
   const [showModal, setShowModal] = useState(false);
   const [showCategoryDrawer, setShowCategoryDrawer] = useState(false);
   const [showDiscountDrawer, setShowDiscountDrawer] = useState(false);
@@ -106,30 +108,30 @@ const Product = ({ product }) => {
     try {
       dispatch(setLoading(true));
       let filtersToSend = { project: project?._id };
-  
+
       if (filters.createdBy !== "all") {
         filtersToSend.createdBy = filters.createdBy;
       }
-  
+
       if (filters.categories !== "all") {
         filtersToSend.categories = filters.categories;
       }
-  
+
       if (filters.updatedBy !== "all") {
         filtersToSend.updatedBy = filters.updatedBy;
       }
-  
+
       if (filters.discounts !== "all") {
         filtersToSend.discounts = filters.discounts;
       }
-  
+
       console.log("Fetching products with filters:", filtersToSend);
-  
+
       const response = await GetAllProducts({
         project: project?._id,
         filters: filtersToSend,
       });
-  
+
       if (response.success) {
         setProducts(response.data);
         console.log("Products fetched successfully:", response.data);
@@ -144,26 +146,25 @@ const Product = ({ product }) => {
       dispatch(setLoading(false));
     }
   };
-  
 
   useEffect(() => {
     const categories = new Set();
     products.forEach((product) => {
       product.categories.forEach((category) => {
-        categories.add(category.categoryName); 
+        categories.add(category.categoryName);
       });
     });
     setUniqueCategories(Array.from(categories));
-  
+
     const discounts = new Set();
     products.forEach((product) => {
       product.discounts.forEach((discount) => {
-        discounts.add(discount.discountCode); 
+        discounts.add(discount.discountCode);
       });
     });
     setUniqueDiscounts(Array.from(discounts));
   }, [products]);
-  
+
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
   const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
 
@@ -215,6 +216,12 @@ const Product = ({ product }) => {
       return text;
     }
     return text.slice(0, maxLength) + "...";
+  };
+
+  const getRibbonColor = (quantity) => {
+    if (quantity === 0) return "red";
+    if (quantity < 5) return "yellow";
+    return "green";
   };
 
   return (
@@ -294,91 +301,94 @@ const Product = ({ product }) => {
               />
             </div>
 
-            <h2 className="mt-5 mb-5">My Products</h2>
-            {renderedproducts.length === 0 ? (
-  <div className="text-center my-5">
-    <h3>No products found with the applied filters.</h3>
-  </div>
-) : (
-            <>
-              <Row gutter={[16, 16]}>
-                {renderedproducts.map((product) => (
-                  <Col key={product._id} xs={24} sm={12} lg={8}>
-                    <Card
-                      style={{ width: 300 }}
-                      className="shadow border-warning px-2 py-2"
-                      cover={
-                        product.attachments &&
-                        product.attachments.map((image, index) => (
-                          <div
-                          key={index}
-                          style={{
-                            borderRadius: '5px', 
-                            overflow: 'hidden',
-                          }}
+            <h2 className="mt-5 mb-5">All Products</h2>
+            <div>
+              {renderedproducts.length === 0 ? (
+                <div className="text-center my-5">
+                  <h3>No products found with the applied filters.</h3>
+                </div>
+              ) : (
+                <>
+                  <Row gutter={[16, 16]}>
+                    {renderedproducts.map((product) => (
+                      <Col key={product._id} xs={24} sm={12} lg={8}>
+                        <Badge.Ribbon
+                          text={product.quantity}
+                          color={getRibbonColor(product.quantity)}
+                          placement="start"
                         >
-                          <Image
-                            width={200}
-                            height={200}
-                            src={image}
-                            style={{
-                              objectFit: 'cover',
-                              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)', 
-                              margin: '20px'
-                            }}
-                          />
-                        </div>
-                        ))
-                      }
-                      actions={[
-                        <NavLink
-                          to={`/product/detail/${product._id}`}
-                          key="view"
-                        >
-                          <Button 
-                           type="default"
-                           style={getButtonStyle()}
-                           icon={<EyeOutlined />} 
-                          />
-                        </NavLink>,
-                        <Popconfirm
-                          title="Delete product"
-                          description="Are you sure you want to delete this product?"
-                          onConfirm={() => confirmDelete(product._id)}
-                          okText="Yes"
-                          cancelText="No"
-                        >
-                          <Button
-                            type="default"
-                            danger
-                            style={getAdditionalButtonStyle()}
-                            icon={<DeleteOutlined />}
-                          />
-                        </Popconfirm>,
-                      ]}
-                    >
-                      <Meta
-                        title={product.productName}
-                        description={truncateText(
-                          product.productDescription,
-                          50
-                        )}
-                        className="text-start"
-                      />
-                    </Card>
-                  </Col>
-                ))}
-              </Row>
+                          <Card
+                            style={{ width: 300 }}
+                            className="shadow card-border-product"
+                            cover={
+                              product.attachments &&
+                              product.attachments.map((image, index) => (
+                                <div
+                                  key={index}
+                                  style={{
+                                    borderRadius: "5px",
+                                    overflow: "hidden",
+                                  }}
+                                >
+                                  <Image
+                                    width={200}
+                                    height={200}
+                                    src={image}
+                                    style={{
+                                      objectFit: "cover",
+                                      boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+                                      margin: "10px",
+                                    }}
+                                  />
+                                </div>
+                              ))
+                            }
+                            actions={[
+                              <NavLink
+                                to={`/product/detail/${projectId}/${product._id}`}
+                                key="view"
+                              >
+                                <Button type="default" icon={<EyeOutlined />} />
+                              </NavLink>,
+                              <Popconfirm
+                                title="Delete product"
+                                description="Are you sure you want to delete this product?"
+                                onConfirm={() => confirmDelete(product._id)}
+                                okText="Yes"
+                                cancelText="No"
+                              >
+                                <Button
+                                  type="default"
+                                  danger
+                                  icon={<DeleteOutlined />}
+                                />
+                              </Popconfirm>,
+                            ]}
+                          >
+                            <Meta
+                              title={product.productName}
+                              description={truncateText(
+                                product.productDescription,
+                                50
+                              )}
+                              className="text-start"
+                            />
+                          </Card>
+                        </Badge.Ribbon>
+                      </Col>
+                    ))}
+                  </Row>
 
-              <Pagination
-                current={currentPage}
-                onChange={onChangePage}
-                total={products.length}
-                pageSize={pageSize}
-                className="mt-5 mb-5 text-end"
-              />
-            </>
-            )}
+                  <Pagination
+                    current={currentPage}
+                    onChange={setCurrentPage}
+                    total={products.length}
+                    pageSize={pageSize}
+                    className="mt-5 mb-5 text-end"
+                  />
+                </>
+              )}
+            </div>
             <Modal
               title="Filter Options"
               visible={showFilterModal}
