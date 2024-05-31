@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { message, Form, Input, Button } from "antd";
+import { message, Form, Input, Button, Upload, Avatar } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
 import { RegisterUser } from "../../apicalls/users";
 import toast from "react-hot-toast";
 import "./auth.css";
@@ -11,14 +12,42 @@ import { getAntdFormInputRules } from "../../utils/helpers";
 const Register = () => {
   const { buttonLoading } = useSelector((state) => state.loaders);
   const dispatch = useDispatch();
-
   const navigate = useNavigate();
+
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+
+  const handleAvatarChange = ({ fileList }) => {
+    const lastFile = fileList[fileList.length - 1];
+    setAvatarFile(lastFile.originFileObj);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPreview(reader.result);
+    };
+    reader.readAsDataURL(lastFile.originFileObj);
+  };
 
   const onFinish = async (values) => {
     try {
+      if (!avatarFile) {
+        toast.error("Avatar is required");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("firstName", values.firstName);
+      formData.append("lastName", values.lastName);
+      formData.append("email", values.email);
+      formData.append("password", values.password);
+      formData.append("phoneNumber", values.phoneNumber);
+      formData.append("company", values.company);
+      formData.append("avatar", avatarFile);
+
       dispatch(setButtonLoading(true));
-      const response = await RegisterUser(values);
+      const response = await RegisterUser(formData);
       dispatch(setButtonLoading(false));
+
       if (response.success) {
         toast.success(response.message);
         navigate("/login");
@@ -35,7 +64,7 @@ const Register = () => {
     if (localStorage.getItem("token")) {
       navigate("/login");
     }
-  }, []);
+  }, [navigate]);
 
   return (
     <div>
@@ -116,6 +145,29 @@ const Register = () => {
                   rules={getAntdFormInputRules}
                 >
                   <Input.Password placeholder="Password" />
+                </Form.Item>
+              </div>
+
+              <div className="form-floating mb-3">
+                <Form.Item
+                  name="avatar"
+                  label="Avatar"
+                >
+                  <Upload
+                    listType="picture-card"
+                    showUploadList={false}
+                    beforeUpload={() => false}
+                    onChange={handleAvatarChange}
+                  >
+                    {preview ? (
+                      <Avatar src={preview} size={100} />
+                    ) : (
+                      <div>
+                        <UploadOutlined />
+                        <div style={{ marginTop: 8 }}>Upload</div>
+                      </div>
+                    )}
+                  </Upload>
                 </Form.Item>
               </div>
 
