@@ -12,6 +12,7 @@
     "antd": "^5.15.1",
     "axios": "^1.4.0",
     "bootstrap": "^5.3.1",
+    "netlify-cli": "^17.15.6",
     "bootstrap-icons": "^1.10.5",
     "chart.js": "^4.4.2",
     "dotenv": "^16.3.1",
@@ -32,7 +33,9 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "deploy": "netlify deploy",
+    "open": "netlify open"
   },
   "eslintConfig": {
     "extends": [
