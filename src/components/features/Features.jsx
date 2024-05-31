@@ -5,7 +5,7 @@ const Features = () => {
   return (
     <div>
       <div className="container px-4 py-5 ath-custom-margin" id="custom-cards">
-        <h2 className="ath-feature-text">Non Complex CRM Tool</h2>
+        <h2 className="ath-feature-text">Easy To Use CRM Tools</h2>
 
         <p className="italic-text">
           Our CRM tools are designed and developed for modern day Nigerian
@@ -25,7 +25,7 @@ const Features = () => {
             >
               <div className="d-flex flex-column h-100 p-5 pb-3 ath-feature-text text-shadow-1">
                 <h3 className="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold">
-                  Contact Management
+                  Contacts Management
                 </h3>
                 <ul className="d-flex list-unstyled mt-auto">
                   <li className="me-auto">
@@ -53,7 +53,7 @@ const Features = () => {
             >
               <div className="d-flex flex-column h-100 p-5 pb-3 ath-feature-text text-shadow-1">
                 <h3 className="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold">
-                  Task Management
+                  Tasks Management
                 </h3>
                 <ul className="d-flex list-unstyled mt-auto">
                   <li className="me-auto">

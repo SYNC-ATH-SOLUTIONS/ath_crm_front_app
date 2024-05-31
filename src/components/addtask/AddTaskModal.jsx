@@ -265,8 +265,9 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
             </Col>
           </Row>
 
+
           <Row>
-            <Col span={12}>
+          <Col span={24}>
               <Form.Item
                 label={
                   <span style={{ fontSize: "12px" }}>Task Description</span>
@@ -284,9 +285,14 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
               </Form.Item>
             </Col>
 
+          </Row>
+
+          <Row>
+          
+
             <Col span={12}>
               <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Attachments</span>}
+                label={<span style={{ fontSize: "12px" }}>Images</span>}
               >
                 <div>
                   {images.map((image, index) => (

@@ -133,7 +133,7 @@ const EditTaskModal = ({
           </Row>
 
           <Row>
-            <Col span={12}>
+            <Col span={24}>
               <Form.Item
                 label={
                   <span style={{ fontSize: "12px" }}>Task Description</span>

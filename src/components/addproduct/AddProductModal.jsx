@@ -119,6 +119,7 @@ const AddProductModal = ({
       formData.append("productName", values.productName);
       formData.append("quantity", values.quantity);
       formData.append("price", values.price);
+
       formData.append("productSize", values.productSize);
       formData.append("productColor", values.productColor);
       formData.append("productDescription", values.productDescription);
@@ -171,13 +172,16 @@ const AddProductModal = ({
           Cancel
         </Button>,
         <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Save Changes
+          Create Product
         </Button>,
       ]}
     >
       <Form
         form={form}
         onFinish={onFinish}
+        initialValues={{
+          shipping: "no",
+        }}
         labelCol={{ span: 24 }} // Set labelCol to occupy the full width
       >
         <>
@@ -213,25 +217,6 @@ const AddProductModal = ({
           </Row>
 
           <Row>
-            <Col span={12}>
-              <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Shipping</span>}
-                name="shipping"
-                className="form-col"
-              >
-                <Space wrap>
-                  <Select
-                    style={{ width: "170px" }}
-                    placeholder="Select shipping option"
-                    options={[
-                      { value: "Yes", label: "Yes" },
-                      { value: "No", label: "No" },
-                    ]}
-                  />
-                </Space>
-              </Form.Item>
-            </Col>
-
             <Col span={12}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Quantity</span>}
@@ -303,8 +288,10 @@ const AddProductModal = ({
                 </Select>
               </Form.Item>
             </Col>
+          </Row>
 
-            <Col span={12}>
+          <Row>
+            <Col span={24}>
               <Form.Item
                 label={
                   <span style={{ fontSize: "12px" }}>Product Description</span>
@@ -321,7 +308,6 @@ const AddProductModal = ({
               </Form.Item>
             </Col>
           </Row>
-
           <Row>
             <Col span={16}>
               <Form.Item

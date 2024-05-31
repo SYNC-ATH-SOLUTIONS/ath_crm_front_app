@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-
 import Sidebar from "../../components/user/Sidebar";
 import {
   Button,
@@ -9,7 +8,6 @@ import {
   Image,
   Input,
   Mentions,
-  Popconfirm,
   Popover,
   Row,
   message,
@@ -63,6 +61,10 @@ const ProductDetails = () => {
     }
   };
 
+  useEffect(() => {
+    fetchProductDetails();
+  }, [productId]);
+  
   const fetchProjectMembers = async () => {
     try {
       const projectResponse = await GetProjectById(projectId);
@@ -206,6 +208,9 @@ const ProductDetails = () => {
               <EditProductModal
                 showModal={showModal}
                 handleClose={handleCloseModal}
+                reloadData={fetchProductDetails}
+                product={product}
+                projectMembers={projectMembers}
               />
             </div>
 
@@ -265,7 +270,8 @@ const ProductDetails = () => {
                                 }
                                 className="form-col"
                               >
-                                <Input value={product.price} readOnly />
+                             <Input value={`₦${product.price}`} readOnly />
+
                               </Form.Item>
                             </Col>
 
@@ -283,20 +289,8 @@ const ProductDetails = () => {
                             </Col>
                           </Row>
 
-
                           <Row>
-                            <Col span={12}>
-                              <Form.Item
-                                label={
-                                  <span style={{ fontSize: "12px" }}>
-                                    Shipping:
-                                  </span>
-                                }
-                                className="form-col"
-                              >
-                                <Input value={product.shipping} readOnly />
-                              </Form.Item>
-                            </Col>
+                          
 
                             <Col span={12}>
                               <Form.Item
@@ -308,6 +302,55 @@ const ProductDetails = () => {
                                 className="form-col"
                               >
                                 <Input value={product.sold} readOnly />
+                              </Form.Item>
+                            </Col>
+                          </Row>
+
+                          <Row>
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Categories:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    product &&
+                                    product.categories &&
+                                    product.categories
+                                      .map((category) => category.categoryName)
+                                      .join(", ")
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+
+                            <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Discount:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    product &&
+                                    product.discounts &&
+                                    product.discounts
+                                      .map(
+                                        (discount) =>
+                                          `${discount.discountCode} (${discount.discountPercentage}%)`
+                                      )
+                                      .join(", ")
+                                  }
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -454,7 +497,8 @@ const ProductDetails = () => {
                                         src={image}
                                         style={{
                                           objectFit: "cover",
-                                          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+                                          boxShadow:
+                                            "0 4px 8px rgba(0, 0, 0, 0.1)",
                                           margin: "10px",
                                         }}
                                       />
@@ -463,7 +507,6 @@ const ProductDetails = () => {
                               </Form.Item>
                             </Col>
                           </Row>
-
                         </Form>
 
                         {/* Product Comment Section */}

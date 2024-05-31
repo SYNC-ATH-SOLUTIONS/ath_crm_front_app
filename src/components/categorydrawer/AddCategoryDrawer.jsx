@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Form, Input, Button, Drawer, Row, Col, Card, Popover } from "antd";
 import { DeleteOutlined, EyeOutlined, SaveOutlined } from "@ant-design/icons";
-import { setLoading } from "../../redux/loadersSlice";
+import { setLoading, setButtonLoading } from "../../redux/loadersSlice";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -15,7 +15,8 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
   const { projectId } = useParams();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.users) || {};
+  const { user,  } = useSelector((state) => state.users) || {};
+  const { buttonLoading } = useSelector((state) => state.loaders);
   const [project, setProject] = useState(null);
   const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
 
   const onFinish = async (values) => {
     try {
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
 
       const { categoryName } = values;
       let categoryId = null;
@@ -107,10 +108,10 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
         toast.error(response.message);
       }
 
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
       console.error("Error:", error);
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -140,8 +141,8 @@ const AddCategoryDrawer = ({ open, onClose, initialCategory, reloadData }) => {
         open={open}
         footer={
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Popover title="Save category">
-              <Button key="submit" onClick={() => form.submit()} icon={<SaveOutlined />} />
+            <Popover title={buttonLoading ? "loading" : "Save Category"}>
+              <Button key="submit" onClick={() => form.submit()} icon={<SaveOutlined />} loading={buttonLoading} />
             </Popover>
             <Popover title="View all categories">
               <Button type="primary" onClick={showChildrenDrawer} icon={<EyeOutlined />} />

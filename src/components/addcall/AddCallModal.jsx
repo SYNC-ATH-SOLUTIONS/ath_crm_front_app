@@ -31,7 +31,6 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
   const [contactId, setContactId] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
 
-
   useEffect(() => {}, [initialCall]);
 
   useEffect(() => {
@@ -100,9 +99,6 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
         callId = initialCall._id;
       }
 
-
-     
-
       const data = {
         contact: contactId,
         project: project._id,
@@ -123,7 +119,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
       if (response.success) {
         reloadData();
         toast.success(response.message);
-   
+
         handleClose();
       } else {
         toast.error(response.message);
@@ -302,14 +298,13 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
               </Col>
             </Row>
 
-            <Row gutter={[16, 16]}>
-              <Col span={22}>
+            <Row>
+              <Col span={24}>
                 <Form.Item
                   label={
                     <span style={{ fontSize: "12px" }}>Call Description</span>
                   }
                   name="callDescription"
-                  className="form-col"
                   rules={[
                     {
                       required: true,

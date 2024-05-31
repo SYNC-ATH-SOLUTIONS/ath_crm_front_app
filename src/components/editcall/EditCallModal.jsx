@@ -225,13 +225,13 @@ const EditCallModal = ({
           </Row>
 
           <Row>
-            <Col span={32}>
+            <Col span={24}>
               <Form.Item
                 label={
                   <span style={{ fontSize: "12px" }}>Call Description</span>
                 }
                 name="callDescription"
-                className="form-col"
+                
                 rules={[
                   {
                     required: true,
@@ -239,7 +239,7 @@ const EditCallModal = ({
                   },
                 ]}
               >
-                <Input.TextArea rows={4} style={{ width: "1000px" }} />
+                <Input.TextArea rows={4} />
               </Form.Item>
             </Col>
           </Row>

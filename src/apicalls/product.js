@@ -21,4 +21,7 @@ export const DeleteProduct = async (id) =>
 export const GetCommentsByProductId = async (projectId,productId) =>
   apiRequest("get", `/api/products/get-comments/${projectId}/${productId}`);
 
+  export const DeleteProductImage = async (productId, imageUrl) =>
+  apiRequest("post", "/api/products/delete-image", { productId, imageUrl });
+
    

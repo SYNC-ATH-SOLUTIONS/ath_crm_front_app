@@ -1,284 +1,330 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Modal,
   Form,
   Input,
   Select,
-  Button,
   Upload,
-  message,
-  Space,
+  Button,
   Row,
   Col,
-  InputNumber,
+  Typography,
+  Space,
+  Card,
 } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { UpdateProduct, DeleteProductImage } from "../../apicalls/product";
+import { toast } from "react-hot-toast";
+import { GetAllCategories } from "../../apicalls/category";
+import { GetAllDiscounts } from "../../apicalls/discount";
+import { setLoading } from "../../redux/loadersSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { GetProjectById } from "../../apicalls/projects";
+import { useParams } from "react-router-dom";
 
 const { Option } = Select;
+const { Text } = Typography;
 
-const EditProductModal = ({ showModal, handleClose }) => {
-  const [currentStep, setCurrentStep] = useState(1);
+const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
   const [form] = Form.useForm();
-  const [selectedImage, setSelectedImage] = useState(null);
+  const { projectId } = useParams();
+  const [categories, setCategories] = useState([]);
+  const [discounts, setDiscounts] = useState([]);
+  const [files, setFiles] = useState([]);
+  const [images, setImages] = useState([]);
+  const dispatch = useDispatch();
+  const [project, setProject] = useState(null);
+  const { user } = useSelector((state) => state.users);
+  
 
-  const handleNext = () => {
-    setCurrentStep(currentStep + 1);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
+
+    fetchData();
+  }, [dispatch, projectId]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        dispatch(setLoading(true));
+        const response = await GetAllCategories({ project: project?._id });
+        if (response.success) {
+          setCategories(response.data);
+        } else {
+          throw new Error(response.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
+
+    const fetchDiscounts = async () => {
+      try {
+        dispatch(setLoading(true));
+        const response = await GetAllDiscounts({ project: project?._id });
+        if (response.success) {
+          setDiscounts(response.data);
+        } else {
+          throw new Error(response.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
+
+    if (project) {
+      fetchCategories();
+      fetchDiscounts();
+    }
+  }, [dispatch, project]);
+
+  useEffect(() => {
+    if (product) {
+      form.setFieldsValue({
+        productName: product.productName,
+        quantity: product.quantity,
+        price: product.price,
+        productSize: product.productSize,
+        productColor: product.productColor,
+        categories: product.categories.map((category) => category._id),
+        discounts: product.discounts.map((discount) => discount._id),
+        productDescription: product.productDescription,
+        updatedBy: user._id,
+      });
+
+      setImages(product.attachments || []);
+    }
+  }, [form, product]);
+
+    // Inside onFinish function
+    const onFinish = async (values) => {
+      try {
+        console.log("Form values:", values);
+  
+        const formData = new FormData();
+  
+        Object.entries(values).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            formData.append(key, JSON.stringify(value)); 
+          } else {
+            formData.append(key, value);
+          }
+        });
+  
+        files.forEach((file) => formData.append("files", file)); 
+  
+        const response = await UpdateProduct(product._id,  formData);
+        if (response.success) {
+          toast.success("Product updated successfully!");
+          handleClose();
+          reloadData();
+        } else {
+          throw new Error(response.message);
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        toast.error(error.message);
+      }
+    };
+  
+
+  const handleBeforeUpload = (file) => {
+    setFiles((prevFiles) => [...prevFiles, file]);
+    return false; // Prevent automatic upload
   };
 
-  const handlePrev = () => {
-    setCurrentStep(currentStep - 1);
+  const handleRemove = (file) => {
+    setFiles((prevFiles) => prevFiles.filter((f) => f.uid !== file.uid));
   };
 
-  const handleChange = (value) => {
-    console.log(`Selected: ${value}`);
-  };
-
-  const onFinish = (values) => {
-    // Implement your logic to handle form submission
-    console.log("Form values:", values);
-  };
-
-  const handleImageChange = (info) => {
-    if (info.file.status === "done") {
-      setSelectedImage(info.file.originFileObj);
-    } else if (info.file.status === "error") {
-      message.error("Image upload failed.");
+  const handleDeleteImage = async (index) => {
+    const imageToDelete = images[index];
+    try {
+      await DeleteProductImage(product._id, imageToDelete);
+      setImages((prevImages) => prevImages.filter((_, i) => i !== index));
+      toast.success("Image deleted successfully!");
+    } catch (error) {
+      toast.error("Failed to delete image");
     }
   };
+
 
   return (
     <Modal
       title="Edit Product"
       visible={showModal}
       onCancel={handleClose}
-      footer={null}
+      onOk={() => form.submit()}
+      width={800}
     >
-      <Form
-        form={form}
-        onFinish={onFinish}
-        className={`form-step-${currentStep}`}
-        labelCol={{ span: 24 }} // Set labelCol to occupy the full width
-      >
-        {currentStep === 1 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Product Name</span>}
-                  name="name"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter product name!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="product Name"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
+      <Form form={form} layout="vertical" onFinish={onFinish}>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              label="Product Name"
+              name="productName"
+              rules={[
+                { required: true, message: "Please enter product name!" },
+              ]}
+            >
+              <Input placeholder="Product name" />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="Product Quantity"
+              name="quantity"
+              rules={[
+                { required: true, message: "Please enter product quantity!" },
+              ]}
+            >
+              <Input placeholder="Product quantity" type="number" />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              label="Product Price"
+              name="price"
+              rules={[
+                { required: true, message: "Please enter product price!" },
+              ]}
+            >
+              <Input placeholder="Product price" type="number" />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item
+              label="Product Size"
+              name="productSize"
+              rules={[
+                { required: true, message: "Please enter product size!" },
+              ]}
+            >
+              <Input placeholder="Product size" />
+            </Form.Item>
+          </Col>
+        </Row>
 
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Category</span>}
-                  name="category"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter category!" },
-                  ]}
-                >
-                  <Input placeholder="Category" style={{ width: "170px" }} />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Project</span>}
-                  name="project"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please select a project" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select a project"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Project A", label: "Project A" },
-                        { value: "Project B", label: "Project B" },
-                        { value: "Project C", label: "Project C" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Quantity</span>}
-                  name="Quantity"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter quantity!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Product quantity"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item className="form-col">
-                  <Button type="primary" onClick={handleNext}>
-                    Next
-                  </Button>
-                </Form.Item>
-              </Col>
-            </Row>
-          </>
-        )}
-        {currentStep === 2 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Price</span>}
-                  name="price"
-                  className="form-col"
-                >
-                  <InputNumber
-                    defaultValue={1000}
-                    formatter={(value) =>
-                      `₦ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              label="Product Color"
+              name="productColor"
+              rules={[
+                { required: true, message: "Please enter product color!" },
+              ]}
+            >
+              <Input placeholder="Product color" />
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item label="Discount" name="discounts">
+              <Select mode="multiple" placeholder="Select discounts">
+                {discounts.map((discount) => (
+                  <Option key={discount._id} value={discount._id}>
+                    {discount.discountCode} ({discount.discountPercentage}%)
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item
+              label="Categories"
+              name="categories"
+              rules={[{ required: true, message: "Please select categories!" }]}
+            >
+              <Select mode="multiple" placeholder="Select categories">
+                {categories.map((category) => (
+                  <Option key={category._id} value={category._id}>
+                    {category.categoryName}
+                  </Option>
+                ))}
+              </Select>
+            </Form.Item>
+          </Col>
+        </Row>
+        <Row gutter={16}>
+          <Col span={24}>
+            <Form.Item
+              label="Description"
+              name="productDescription"
+              rules={[{ required: true, message: "Please enter description!" }]}
+            >
+              <Input.TextArea rows={4} placeholder="Product description" />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Form.Item label="Upload Images">
+          <Upload
+            listType="picture-card"
+            fileList={files}
+            beforeUpload={(file) => {
+              handleBeforeUpload(file);
+              return false; // Prevent automatic upload
+            }}
+            onRemove={handleRemove}
+          >
+            {(files && files.length >= 8) || files === undefined ? null : (
+              <div>
+                <PlusOutlined />
+                <div style={{ marginTop: 8 }}>Select Files</div>
+              </div>
+            )}
+          </Upload>
+          {(images && images.length > 0) || images === undefined ? (
+            <div>
+              <Text>Images</Text>
+              <Space wrap style={{ marginTop: 10 }}>
+                {images.map((image, index) => (
+                  <Card
+                    key={index}
+                    hoverable
+                    cover={
+                      <img
+                        src={image}
+                        alt={`image-${index}`}
+                        style={{ width: "100%", height: "100%" }}
+                      />
                     }
-                    parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
-                    onChange={onFinish}
+                    actions={[
+                      <Button
+                        danger
+                        shape="circle"
+                        icon={<DeleteOutlined />}
+                        size="small"
+                        onClick={() => handleDeleteImage(index)}
+                      />,
+                    ]}
+                    style={{ width: 120, height: 120, position: "relative" }}
                   />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Product Size</span>}
-                  name="size"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter product size!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Product size"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Product Color</span>
-                  }
-                  name="color"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter product color!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Product color"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Product Discount</span>
-                  }
-                  name="discount"
-                  className="form-col"
-                >
-                  <InputNumber
-                    defaultValue={0}
-                    min={0}
-                    max={100}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => value.replace("%", "")}
-                    onFinish={onFinish}
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>
-                      Product Description
-                    </span>
-                  }
-                  name="description"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter product description",
-                    },
-                  ]}
-                >
-                  <Input.TextArea rows={4} placeholder="Enter your text here" />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Product Image</span>
-                  }
-                >
-                  <Upload
-                    showUploadList={true}
-                    beforeUpload={() => true}
-                    onChange={handleImageChange}
-                  >
-                    <Button icon={<PlusOutlined />} />
-                  </Upload>
-                  {selectedImage && (
-                    <img
-                      src={URL.createObjectURL(selectedImage)}
-                      alt="Selected"
-                      style={{ maxWidth: "100%", marginTop: "10px" }}
-                    />
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row className="mt-5">
-              <Col span={12}>
-                <Button type="default" onClick={handlePrev}>
-                  Previous
-                </Button>
-              </Col>
-
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                  Save Changes
-                </Button>
-              </Col>
-            </Row>
-          </>
-        )}
+                ))}
+              </Space>
+            </div>
+          ) : null}
+        </Form.Item>
       </Form>
     </Modal>
   );

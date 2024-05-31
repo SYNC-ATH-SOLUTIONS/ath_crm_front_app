@@ -348,17 +348,12 @@ const AddContactModal = ({
           </Row>
 
           <Row>
-            <Col span={32}>
+            <Col span={24}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Address</span>}
                 name="contactAddress"
-                className="form-col"
               >
-                <Input.TextArea
-                  rows={4}
-                  placeholder="Enter contact address"
-                  style={{ width: "400px" }}
-                />
+                <Input.TextArea rows={4} placeholder="Enter contact address" />
               </Form.Item>
             </Col>
           </Row>
@@ -366,7 +361,7 @@ const AddContactModal = ({
           <Row>
             <Col span={16}>
               <Form.Item
-                label={<span style={{ fontSize: "12px" }}>Attachments</span>}
+                label={<span style={{ fontSize: "12px" }}>Images</span>}
               >
                 <div>
                   {images.map((image, index) => (

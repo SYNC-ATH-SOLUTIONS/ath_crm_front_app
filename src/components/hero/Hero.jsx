@@ -20,7 +20,7 @@ const Hero = () => {
             </div>
             <div className="col-md-6 mt-5">
               <h1 className="ath-hero-text text-align-sm-center mb-4">
-                ATH APP
+                ATH CRM
                 <br /> One Team ~ One App
               </h1>
               <p className="lead">

@@ -13,7 +13,7 @@ import {
   DatePicker,
 } from "antd";
 import { DeleteOutlined, EyeOutlined, SaveOutlined } from "@ant-design/icons";
-import { setLoading } from "../../redux/loadersSlice";
+import { setLoading,setButtonLoading  } from "../../redux/loadersSlice";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -33,6 +33,7 @@ const AddDiscountDrawer = ({ open, onClose, initialDiscount, reloadData }) => {
   const [form] = Form.useForm();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
+  const { buttonLoading } = useSelector((state) => state.loaders);
   const [project, setProject] = useState(null);
   const [discounts, setDiscounts] = useState([]);
   const [projectMembers, setProjectMembers] = useState(null);
@@ -99,7 +100,7 @@ const AddDiscountDrawer = ({ open, onClose, initialDiscount, reloadData }) => {
   const onFinish = async (values) => {
     try {
       console.log("Form values:", values);
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
 
       const { discountCode, discountPercentage, expiryDate } = values;
 
@@ -130,10 +131,10 @@ const AddDiscountDrawer = ({ open, onClose, initialDiscount, reloadData }) => {
         toast.error(response.message); // Display the error message from the response
       }
 
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
       console.error("Error:", error);
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
 
       if (error.response && error.response.data && error.response.data.message) {
         toast.error(error.response.data.message); // Display the specific error message from the backend
@@ -169,11 +170,12 @@ const AddDiscountDrawer = ({ open, onClose, initialDiscount, reloadData }) => {
         open={open}
         footer={
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <Popover title="Save discount">
+            <Popover title={buttonLoading ? "loading" : "Save Category"}>
               <Button
                 key="submit"
                 onClick={() => form.submit()}
                 icon={<SaveOutlined />}
+                loading={buttonLoading}
               />
             </Popover>
             <Popover title="View all discounts">
