@@ -1,18 +1,17 @@
 import React, { useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { UserOutlined } from "@ant-design/icons";
 import "./navbar.css";
 import { GetLoggedInUser } from "../../apicalls/users";
 import { SetUser } from "../../redux/usersSlice";
 import toast from "react-hot-toast";
+import { Avatar } from "antd";
 
 const Navbar = () => {
   const user = useSelector((state) => state.users.user);
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
-
 
   const getUser = async () => {
     try {
@@ -27,13 +26,9 @@ const Navbar = () => {
     }
   };
 
-
-
   useEffect(() => {
-      getUser();
+    getUser();
   }, []);
-
-
 
   return (
     <div>
@@ -70,12 +65,12 @@ const Navbar = () => {
           >
             <div className="offcanvas-header">
               <h5 className="offcanvas-title" id="offcanvasNavbar2Label">
-              <img
-              src="/assets/img/athbrand.png"
-              alt=""
-              className="img-fluid rounded-circle"
-              style={{ width: "80px", height: "80px" }}
-            />
+                <img
+                  src="/assets/img/athbrand.png"
+                  alt=""
+                  className="img-fluid rounded-circle"
+                  style={{ width: "80px", height: "80px" }}
+                />
               </h5>
               <button
                 type="button"
@@ -164,13 +159,12 @@ const Navbar = () => {
                 {user ? (
                   <div className="d-flex mt-3 mt-lg-0">
                     <NavLink className="" to="/account">
-                      
-                    <button
-                        className="btn border border-dark mr-2"
+                      <button
+                        className="btn shadow-rounded mr-2"
                         type="submit"
                         style={{ marginRight: "8px" }}
                       >
-                      <UserOutlined className="text-dark"/>
+                        <Avatar src={user?.avatar?.url} size={60} />
                       </button>
                     </NavLink>
                   </div>

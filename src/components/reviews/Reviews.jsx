@@ -3,10 +3,12 @@ import { List, Avatar, Row, Col, Rate, Card, Carousel, Spin } from "antd";
 import { GetReviews } from "../../apicalls/users";
 import { useMediaQuery } from "react-responsive";
 import "./reviews.css";
+import { useSelector } from "react-redux";
 
 const Reviews = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useSelector((state) => state.users);
 
   useEffect(() => {
     fetchReviews();
@@ -66,9 +68,7 @@ const Reviews = () => {
                 <Col xs={24} sm={24} md={12} lg={12} xl={12}>
                   <Card className="shadow ath-review-card">
                     <List.Item.Meta
-                      avatar={
-                        <Avatar size={64}>{item.user.firstName[0]}</Avatar>
-                      }
+                      avatar={<Avatar src={user?.avatar?.url} size={50} />}
                       title={
                         <div>
                           <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>

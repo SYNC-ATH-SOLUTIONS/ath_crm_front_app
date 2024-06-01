@@ -1,8 +1,31 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import "./hero.css";
+import { GetLoggedInUser } from "../../apicalls/users";
+import { SetUser } from "../../redux/usersSlice";
+import { useDispatch, useSelector } from "react-redux";
 
 const Hero = () => {
+  const user = useSelector((state) => state.users.user);
+  const dispatch = useDispatch();
+
+  const getUser = async () => {
+    try {
+      const response = await GetLoggedInUser();
+      if (response.success) {
+        dispatch(SetUser(response.data));
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
+
+  useEffect(() => {
+    getUser();
+  }, []);
+
   return (
     <div>
       {" "}
@@ -27,12 +50,21 @@ const Hero = () => {
                 Manage all your Digital Operations in one place for free.
               </p>
               <div className="d-grid gap-2 mt-5 mb-5 d-md-flex justify-content-md-start">
-                <NavLink
-                  to="/register"
-                  className="btn ath-button btn-lg px-4 me-md-2 shadow"
-                >
-                  Get Started
-                </NavLink>
+                {user ? (
+                  <NavLink
+                    to="/account"
+                    className="btn ath-button btn-lg px-4 me-md-2 shadow"
+                  >
+                    My Account
+                  </NavLink>
+                ) : (
+                  <NavLink
+                    to="/register"
+                    className="btn ath-button btn-lg px-4 me-md-2 shadow"
+                  >
+                    Get Started
+                  </NavLink>
+                )}
               </div>
             </div>
           </div>

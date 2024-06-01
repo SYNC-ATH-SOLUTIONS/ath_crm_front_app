@@ -81,12 +81,12 @@ const Header = ({ showNotifications, setShowNotifications }) => {
     <div className="conatiner">
       <header className="navbar sticky-top bg-dark shadow" data-bs-theme="dark">
         <NavLink className="fw-bold text-decoration-none text-light" to="/">
-        <img
-              src="/assets/img/athbrand.png"
-              alt=""
-              className="img-fluid rounded-circle"
-              style={{ width: "80px", height: "80px" }}
-            />
+          <img
+            src="/assets/img/athbrand.png"
+            alt=""
+            className="img-fluid rounded-circle"
+            style={{ width: "80px", height: "80px" }}
+          />
           {/* <span> CRM </span> */}
         </NavLink>
 
@@ -105,27 +105,32 @@ const Header = ({ showNotifications, setShowNotifications }) => {
               aria-expanded="false"
               aria-label="Toggle notifications"
             ></button>
-
-            <Button className="btn-sm px-2 mt-2 btn btn-light">
-              {user?.firstName}
-              <Badge
-                count={
-                  notifications.filter((notification) => !notification.read)
-                    .length
-                }
-                className="cursor-pointer"
-                onClick={openNotification}
-              >
-                <Avatar
-                  shape="circle"
-                  size="small"
-                  icon={<BellOutlined className="text-dark" />}
-                  onClick={() => {
-                    setShowNotifications(true);
-                  }}
-                />
-              </Badge>
+            <Button
+              className="btn-sm px-2 mt-2 btn btn-light shadow"
+              style={{ display: "flex", alignItems: "center" }}
+            >
+              <Avatar src={user?.avatar?.url} size={30} />
+              <div style={{ marginLeft: "8px", marginRight: "8px" }}>
+                <Badge
+                  count={
+                    notifications.filter((notification) => !notification.read)
+                      .length
+                  }
+                  className="cursor-pointer"
+                  onClick={openNotification}
+                >
+                  <Avatar
+                    shape="circle"
+                    size="small"
+                    icon={<BellOutlined className="text-dark" />}
+                    onClick={() => {
+                      setShowNotifications(true);
+                    }}
+                  />
+                </Badge>
+              </div>
             </Button>
+
             <Popconfirm
               title="Log out?"
               onConfirm={confirm}
@@ -176,26 +181,32 @@ const Header = ({ showNotifications, setShowNotifications }) => {
               aria-label="Toggle notifications"
             ></button>
 
-            <Button className="btn-sm px-2 mt-2 btn btn-light">
-              {user?.firstName}
-              <Badge
-                count={
-                  notifications.filter((notification) => !notification.read)
-                    .length
-                }
-                className="cursor-pointer"
-                onClick={openNotification}
-              >
-                <Avatar
-                  shape="circle"
-                  size="small"
-                  icon={<BellOutlined className="text-dark" />}
-                  onClick={() => {
-                    setShowNotifications(true);
-                  }}
-                />
-              </Badge>
+            <Button
+              className="btn-sm px-2 mt-2 btn btn-light shadow"
+              style={{ display: "flex", alignItems: "center" }}
+            >
+              <Avatar src={user?.avatar?.url} size={30} />
+              <div style={{ marginLeft: "8px", marginRight: "8px" }}>
+                <Badge
+                  count={
+                    notifications.filter((notification) => !notification.read)
+                      .length
+                  }
+                  className="cursor-pointer"
+                  onClick={openNotification}
+                >
+                  <Avatar
+                    shape="circle"
+                    size="small"
+                    icon={<BellOutlined className="text-dark" />}
+                    onClick={() => {
+                      setShowNotifications(true);
+                    }}
+                  />
+                </Badge>
+              </div>
             </Button>
+
             <Popconfirm
               title="Log out?"
               onConfirm={confirm}
