@@ -1,23 +1,36 @@
 import React from "react";
-import './auth.css'
+import "./auth.css";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Button, Form, Input } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { getAntdFormInputRules } from "../../utils/helpers";
+import { ForgotPassword } from "../../apicalls/users";
+import toast from "react-hot-toast";
+import { setButtonLoading } from "../../redux/loadersSlice";
+
 const ForgetPassword = () => {
+  const [form] = Form.useForm(); // Get the form instance
   const { buttonLoading } = useSelector((state) => state.loaders);
   const dispatch = useDispatch();
-
   const navigate = useNavigate();
 
-const onFinish = async () => {
-  try {
-
-    
-  } catch (error) {
-    console.log(error)
-  }
-}
+  const onFinish = async (values) => {
+    try {
+      dispatch(setButtonLoading(true));
+      const response = await ForgotPassword(values);
+      dispatch(setButtonLoading(false));
+      if (response.success) {
+        toast.success(response.message);
+        form.resetFields(); // Reset the form values
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      dispatch(setButtonLoading(false));
+      toast.error("Error in password reset request");
+      console.error("Error in password reset request:", error);
+    }
+  };
 
   return (
     <div>
@@ -32,8 +45,12 @@ const onFinish = async () => {
             </p>
           </div>
           <div className="col-md-10 mx-auto col-lg-5">
-            <Form className="p-4 p-md-5 border rounded-3 bg-body-transparent bg-transparent shadow"  onFinish={onFinish}>
-            <div className="form-floating mb-3">
+            <Form
+              form={form} // Bind the form instance
+              className="p-4 p-md-5 border rounded-3 bg-body-transparent bg-transparent shadow"
+              onFinish={onFinish}
+            >
+              <div className="form-floating mb-3">
                 <Form.Item
                   name="email"
                   label="Email address"
@@ -42,24 +59,25 @@ const onFinish = async () => {
                   <Input placeholder="name@example.com" />
                 </Form.Item>
               </div>
-           
-            
               <div className="d-flex justify-content-center ">
                 <Button
                   type="primary"
                   className="btn-lg ath-auth-button shadow"
                   htmlType="submit"
-                  loading={buttonLoading} 
+                  loading={buttonLoading}
                 >
-                {buttonLoading ? "loading" : "Request"}
+                  {buttonLoading ? "loading" : "Request"}
                 </Button>
-                </div>
+              </div>
               <hr className="my-4" />
               <div className=" text-center mx-auto">
-              <small className="text-body-secondary mx-auto">
-                Remember Password ?
-              <span> <NavLink to="/login">login</NavLink> </span>
-              </small>
+                <small className="text-body-secondary mx-auto">
+                  Remember Password ?
+                  <span>
+                    {" "}
+                    <NavLink to="/login">login</NavLink>{" "}
+                  </span>
+                </small>
               </div>
             </Form>
           </div>
