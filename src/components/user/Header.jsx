@@ -1,7 +1,17 @@
 import React, { useEffect } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { BellOutlined, LogoutOutlined } from "@ant-design/icons";
-import { Popconfirm, Button, Badge, Avatar } from "antd";
+import {
+  Popconfirm,
+  Badge,
+  Avatar,
+  Menu,
+  Layout,
+  Button,
+  Row,
+  Col,
+} from "antd";
+import { useMediaQuery } from "react-responsive";
 import "./usercomponents.css";
 import toast from "react-hot-toast";
 import { GetLoggedInUser } from "../../apicalls/users";
@@ -11,11 +21,36 @@ import { setLoading } from "../../redux/loadersSlice";
 import { GetAllNotifications } from "../../apicalls/notifications";
 import NotificationsModal from "../notification/NotificationsModal";
 
-const Header = ({ showNotifications, setShowNotifications }) => {
-  const navigate = useNavigate();
+const { Header } = Layout;
 
+const AppHeader = ({ showNotifications, setShowNotifications }) => {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user, notifications } = useSelector((state) => state.users);
+
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
+
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px", marginBottom: "4px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px", marginBottom: "4px" };
+    } else {
+      return { marginRight: "60px", marginBottom: "30px" };
+    }
+  };
+
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px", marginBottom: "4px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px", marginBottom: "4px" };
+    } else {
+      return { marginLeft: "60px", marginBottom: "30px" };
+    }
+  };
 
   const getUser = async () => {
     try {
@@ -62,9 +97,6 @@ const Header = ({ showNotifications, setShowNotifications }) => {
     }
   }, [user]);
 
-  const location = useLocation();
-  const isAccountPage = location.pathname.includes("/account"); // Check if the current page is the Account page
-
   const openNotification = () => {
     setShowNotifications(true);
   };
@@ -78,166 +110,86 @@ const Header = ({ showNotifications, setShowNotifications }) => {
   const cancel = () => {};
 
   return (
-    <div className="conatiner">
-      <header className="navbar sticky-top bg-dark shadow" data-bs-theme="dark">
-        <NavLink className="fw-bold text-decoration-none text-light" to="/">
-          <img
-            src="/assets/img/athbrand.png"
-            alt=""
-            className="img-fluid rounded-circle"
-            style={{ width: "80px", height: "80px" }}
-          />
-          {/* <span> CRM </span> */}
-        </NavLink>
-
-        {/* Off-canvas button for smaller screens */}
-        <ul className="navbar-nav flex-row d-md-none">
-          <li
-            className="nav-item text-nowrap mx-4"
-            style={{ display: "inline-flex" }}
-          >
-            <button
-              className="nav-link  btn-sm btn btn-light text-white position-relative"
-              type="button"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#notificationMenu"
-              aria-controls="notificationMenu"
-              aria-expanded="false"
-              aria-label="Toggle notifications"
-            ></button>
-            <Button
-              className="btn-sm px-2 mt-2 btn btn-light shadow"
+    <Layout>
+      <Header className="header bg-dark custom-header">
+        <Row justify="space-between" align="middle" className="header-row">
+          <Col>
+            <NavLink to="/">
+              <img
+                src="/assets/img/athbrand.png"
+                alt="logo"
+                className="img-fluid rounded-circle"
+                style={{
+                  width: isMobile ? "80px" : "100px",
+                  height: isMobile ? "80px" : "100px",
+                  marginTop: isMobile ? "-10px" : "0px",
+                }}
+              />
+            </NavLink>
+          </Col>
+          <Col>
+            <div
+              className="header-icons"
               style={{ display: "flex", alignItems: "center" }}
             >
-              <Avatar src={user?.avatar?.url} size={30} />
-              <div style={{ marginLeft: "8px", marginRight: "8px" }}>
-                <Badge
-                  count={
-                    notifications.filter((notification) => !notification.read)
-                      .length
-                  }
-                  className="cursor-pointer"
-                  onClick={openNotification}
-                >
-                  <Avatar
-                    shape="circle"
-                    size="small"
-                    icon={<BellOutlined className="text-dark" />}
-                    onClick={() => {
-                      setShowNotifications(true);
-                    }}
-                  />
-                </Badge>
-              </div>
-            </Button>
-
-            <Popconfirm
-              title="Log out?"
-              onConfirm={confirm}
-              onCancel={cancel}
-              okText="Yes"
-              cancelText="No"
-              placement="bottom"
-            >
-              <Button className="ms-4 mt-2">
-                <span>
-                  {" "}
-                  <LogoutOutlined />{" "}
-                </span>
-              </Button>
-            </Popconfirm>
-          </li>
-
-          {!isAccountPage && (
-            <li className="nav-item text-nowrap">
-              <button
-                className="nav-link px-3 text-white"
-                type="button"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#sidebarMenu"
-                aria-controls="sidebarMenu"
-                aria-expanded="false"
-                aria-label="Toggle navigation"
+              <Avatar
+                src={user?.avatar?.url}
+                size={isMobile ? 24 : 30}
+                style={getButtonStyle()}
+              />
+              <Badge
+                count={
+                  notifications.filter((notification) => !notification.read)
+                    .length
+                }
+                className="cursor-pointer"
+                onClick={openNotification}
+                // style={getButtonStyle()}
               >
-                <i className="bi bi-list"></i>
-              </button>
-            </li>
-          )}
-        </ul>
-
-        {/* Notification icon with pill badge on larger screens */}
-        <ul className="navbar-nav ms-2 d-none d-md-flex">
-          <li
-            className="nav-item text-nowrap mx-4"
-            style={{ display: "inline-flex" }}
-          >
-            <button
-              className="nav-link px-2 text-dark position-relative"
-              type="button"
-              data-bs-toggle="offcanvas"
-              data-bs-target="#notificationMenu"
-              aria-controls="notificationMenu"
-              aria-expanded="false"
-              aria-label="Toggle notifications"
-            ></button>
-
-            <Button
-              className="btn-sm px-2 mt-2 btn btn-light shadow"
-              style={{ display: "flex", alignItems: "center" }}
-            >
-              <Avatar src={user?.avatar?.url} size={30} />
-              <div style={{ marginLeft: "8px", marginRight: "8px" }}>
-                <Badge
-                  count={
-                    notifications.filter((notification) => !notification.read)
-                      .length
+                <BellOutlined
+                  style={{
+                    fontSize: isMobile ? "16px" : "20px",
+                    color: "white",
+                    ...getAdditionalButtonStyle(),
+                  }}
+                />
+              </Badge>
+              <Popconfirm
+                title="Log out?"
+                onConfirm={confirm}
+                onCancel={cancel}
+                okText="Yes"
+                cancelText="No"
+                placement="bottom"
+              >
+                <Button
+                  type="text"
+                  icon={
+                    <LogoutOutlined
+                      style={{
+                        fontSize: isMobile ? "16px" : "20px",
+                        color: "white",
+                        ...getAdditionalButtonStyle(),
+                      }}
+                    />
                   }
-                  className="cursor-pointer"
-                  onClick={openNotification}
-                >
-                  <Avatar
-                    shape="circle"
-                    size="small"
-                    icon={<BellOutlined className="text-dark" />}
-                    onClick={() => {
-                      setShowNotifications(true);
-                    }}
-                  />
-                </Badge>
-              </div>
-            </Button>
+                />
+              </Popconfirm>
+            </div>
+          </Col>
+        </Row>
+      </Header>
 
-            <Popconfirm
-              title="Log out?"
-              onConfirm={confirm}
-              onCancel={cancel}
-              okText="Yes"
-              cancelText="No"
-              placement="bottom"
-            >
-              <Button className="ms-4 mt-2">
-                <span>
-                  {" "}
-                  <LogoutOutlined />{" "}
-                </span>
-              </Button>
-            </Popconfirm>
-          </li>
-        </ul>
-      </header>
-
-      <>
-        {showNotifications && (
-          <NotificationsModal
-            showNotifications={showNotifications}
-            setShowNotifications={setShowNotifications}
-            reloadNotifications={getNotifications}
-            navigate={navigate}
-          />
-        )}
-      </>
-    </div>
+      {showNotifications && (
+        <NotificationsModal
+          showNotifications={showNotifications}
+          setShowNotifications={setShowNotifications}
+          reloadNotifications={getNotifications}
+          navigate={navigate}
+        />
+      )}
+    </Layout>
   );
 };
 
-export default Header;
+export default AppHeader;

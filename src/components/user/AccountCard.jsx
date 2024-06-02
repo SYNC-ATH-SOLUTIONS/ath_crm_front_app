@@ -6,14 +6,18 @@ import { getDateFormat } from "../../utils/helpers";
 import { useDispatch, useSelector } from "react-redux";
 import { GetProjectsByRole } from "../../apicalls/projects";
 import toast from "react-hot-toast";
-import { EyeOutlined } from "@ant-design/icons";
+import { useMediaQuery } from "react-responsive";
 
 const AccountCard = () => {
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.users);
   const dispatch = useDispatch();
   const [projects, setProjects] = React.useState([]);
-  
+
+  // Define breakpoints
+  const isXs = useMediaQuery({ maxWidth: 576 });
+  const isSm = useMediaQuery({ minWidth: 577, maxWidth: 768 });
+  const isMdOrLarger = useMediaQuery({ minWidth: 769 });
 
   const getData = async () => {
     try {
@@ -39,31 +43,33 @@ const AccountCard = () => {
     navigate(`/dashboard/project/${projectId}`);
   };
 
+  const getColSpan = () => {
+    if (isXs) return 24; // 1 card per row on small screens
+    return 12; // 2 cards per row on medium and larger screens
+  };
+
   return (
     <>
       <Row gutter={[16, 16]}>
         {projects.map((project) => (
-          <Col span={12} key={project._id}>
+          <Col span={getColSpan()} key={project._id}>
             <Card className="card shadow border-warning" style={{ width: "100%" }}>
               <h5 className="card-title">{project.name}</h5>
               <div className="card-body">
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
-                      <strong>Created At:</strong>{" "}
-                      {getDateFormat(project.createdAt)}
+                      <strong>Created At:</strong> {getDateFormat(project.createdAt)}
                     </p>
                   </Col>
                 </Row>
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
-                      <strong>Project Owner:</strong> {project.owner.firstName}{" "}
-                      {project.owner.lastName}
+                      <strong>Project Owner:</strong> {project.owner.firstName} {project.owner.lastName}
                     </p>
                   </Col>
                 </Row>
-
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
@@ -71,17 +77,12 @@ const AccountCard = () => {
                     </p>
                   </Col>
                 </Row>
-
-                
-
                 <Row className="mb-3">
                   <Col span={24}>
                     <p className="mb-0">
-                      <strong>Status:</strong>{" "}
+                      <strong>Status:</strong> 
                       <Badge
-                        style={{
-                          backgroundColor: "#52c41a",
-                        }}
+                        style={{ backgroundColor: "#52c41a" }}
                         className="site-badge-count-109"
                         count={project?.status} // Pass the status as the count prop
                       />

@@ -5,7 +5,6 @@ import { useMediaQuery } from "react-responsive";
 import "./reviews.css";
 import { UserOutlined } from "@ant-design/icons";
 
-
 const Reviews = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,19 +65,18 @@ const Reviews = () => {
             <div key={item._id}>
               {/* Add console logs */}
               {console.log("User object:", item.user)}
-   
 
               <Row gutter={[16, 16]} justify="center">
                 <Col xs={24} sm={24} md={12} lg={12} xl={12}>
                   <Card className="shadow ath-review-card">
                     <List.Item.Meta
-                    avatar={
-                      item.user.avatar ? (
-                        <Avatar src={item.user.avatar.url} size={50} />
-                      ) : (
-                        <Avatar icon={<UserOutlined />} size={50} />
-                      )
-                    }
+                      avatar={
+                        item.user.avatar ? (
+                          <Avatar src={item.user.avatar.url} size={50} />
+                        ) : (
+                          <Avatar icon={<UserOutlined />} size={50} />
+                        )
+                      }
                       title={
                         <div>
                           <strong>{`${item.user.firstName} ${item.user.lastName}`}</strong>

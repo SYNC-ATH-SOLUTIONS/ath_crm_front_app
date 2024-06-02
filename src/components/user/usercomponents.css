@@ -1,5 +1,10 @@
 /* Header.css */
 
+.custom-header {
+  height: 80px; /* Adjust the height value as needed */
+}
+
+
 /* Mobile responsiveness */
 @media (max-width: 767px) {
   .navbar {
