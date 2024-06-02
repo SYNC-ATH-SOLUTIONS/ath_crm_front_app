@@ -4,6 +4,10 @@
   height: 80px; /* Adjust the height value as needed */
 }
 
+.cursor-hand {
+  cursor: pointer;
+}
+
 
 /* Mobile responsiveness */
 @media (max-width: 767px) {

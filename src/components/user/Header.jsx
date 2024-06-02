@@ -34,11 +34,11 @@ const AppHeader = ({ showNotifications, setShowNotifications }) => {
 
   const getButtonStyle = () => {
     if (isMobile) {
-      return { marginRight: "8px", marginBottom: "4px" };
+      return { marginRight: "10px", marginBottom: "4px" };
     } else if (isTabletOrMobile) {
-      return { marginRight: "16px", marginBottom: "4px" };
+      return { marginRight: "20px", marginBottom: "4px" };
     } else {
-      return { marginRight: "60px", marginBottom: "30px" };
+      return { marginRight: "80px", marginBottom: "30px" };
     }
   };
 
@@ -127,55 +127,56 @@ const AppHeader = ({ showNotifications, setShowNotifications }) => {
               />
             </NavLink>
           </Col>
-          <Col>
-            <div
-              className="header-icons"
-              style={{ display: "flex", alignItems: "center" }}
+
+          <Col
+            className="header-icons"
+            style={{ display: "flex", alignItems: "center" }}
+          >
+            <Avatar
+              src={user?.avatar?.url}
+              size={isMobile ? 24 : 30}
+              style={getButtonStyle()}
+            />
+
+            <Badge
+              count={
+                notifications.filter((notification) => !notification.read)
+                  .length
+              }
+              className="cursor-hand"
+              onClick={openNotification}
+              style={getButtonStyle()}
             >
-              <Avatar
-                src={user?.avatar?.url}
-                size={isMobile ? 24 : 30}
-                style={getButtonStyle()}
+              <BellOutlined
+                style={{
+                  fontSize: isMobile ? "16px" : "20px",
+                  color: "white",
+                  ...getButtonStyle(),
+                }}
               />
-              <Badge
-                count={
-                  notifications.filter((notification) => !notification.read)
-                    .length
+            </Badge>
+
+            <Popconfirm
+              title="Log out?"
+              onConfirm={confirm}
+              onCancel={cancel}
+              okText="Yes"
+              cancelText="No"
+              placement="bottom"
+            >
+              <Button
+                type="text"
+                icon={
+                  <LogoutOutlined
+                    style={{
+                      fontSize: isMobile ? "16px" : "20px",
+                      color: "white",
+                      ...getAdditionalButtonStyle(),
+                    }}
+                  />
                 }
-                className="cursor-pointer"
-                onClick={openNotification}
-                // style={getButtonStyle()}
-              >
-                <BellOutlined
-                  style={{
-                    fontSize: isMobile ? "16px" : "20px",
-                    color: "white",
-                    ...getAdditionalButtonStyle(),
-                  }}
-                />
-              </Badge>
-              <Popconfirm
-                title="Log out?"
-                onConfirm={confirm}
-                onCancel={cancel}
-                okText="Yes"
-                cancelText="No"
-                placement="bottom"
-              >
-                <Button
-                  type="text"
-                  icon={
-                    <LogoutOutlined
-                      style={{
-                        fontSize: isMobile ? "16px" : "20px",
-                        color: "white",
-                        ...getAdditionalButtonStyle(),
-                      }}
-                    />
-                  }
-                />
-              </Popconfirm>
-            </div>
+              />
+            </Popconfirm>
           </Col>
         </Row>
       </Header>

@@ -10,10 +10,14 @@ import {
   Col,
   Popover,
 } from "antd";
-import { PlusOutlined, EyeOutlined,  FilterOutlined,
+import {
+  PlusOutlined,
+  EyeOutlined,
+  FilterOutlined,
   ExportOutlined,
   ToolOutlined,
-  ImportOutlined, } from "@ant-design/icons";
+  ImportOutlined,
+} from "@ant-design/icons";
 import AddContactModal from "../../components/addcontact/AddContactModal";
 import { NavLink, useParams } from "react-router-dom";
 import { setLoading } from "../../redux/loadersSlice";
@@ -70,21 +74,21 @@ const Contact = ({ contact }) => {
     try {
       dispatch(setLoading(true));
       let filtersToSend = { project: project?._id };
-  
+
       // Handle filtering logic for createdBy field
       if (filters.createdBy !== "all") {
         filtersToSend.createdBy = filters.createdBy;
       }
-  
+
       // Include filters for gender and assignedTo if they are not "all"
       if (filters.gender !== "all") {
         filtersToSend.gender = filters.gender;
       }
-  
+
       if (filters.assignedTo !== "all") {
         filtersToSend.assignedTo = filters.assignedTo;
       }
-  
+
       console.log("Fetching contacts with filters:", filters);
 
       const response = await GetAllContacts({
@@ -102,14 +106,10 @@ const Contact = ({ contact }) => {
       toast.error(error.message);
     }
   };
-  
-  
 
   const handleAddContact = () => {
     setShowAddContactModal(true);
   };
-
-
 
   // Define breakpoints
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
@@ -135,24 +135,23 @@ const Contact = ({ contact }) => {
     }
   };
 
-
   const columns = [
-    { 
+    {
       title: "First Name",
       dataIndex: "contactFirstName",
-      ellipsis: true,
+
       render: (text, record) => record.contactFirstName,
     },
     {
       title: "Last Name",
       dataIndex: "contactLastName",
-      ellipsis: true,
+
       render: (text, record) => record.contactLastName,
     },
     {
       title: "Gender",
       dataIndex: "gender",
-      ellipsis: true,
+
       render: (text, record) => {
         return record.gender;
       },
@@ -160,33 +159,33 @@ const Contact = ({ contact }) => {
     {
       title: "Owner",
       dataIndex: "createdBy",
-      ellipsis: true,
+
       render: (text, record) =>
         record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
     },
     {
       title: "Assigned To",
       dataIndex: "assignedTo",
-      ellipsis: true,
+
       render: (text, record) =>
         record?.assignedTo?.firstName + " " + record?.assignedTo?.lastName,
     },
     {
       title: "Assigned On",
       dataIndex: "createdAt",
-      ellipsis: true,
-      render: (text, record) => getDateFormat(text,  "datetime"),
+
+      render: (text, record) => getDateFormat(text, "datetime"),
     },
     {
       title: "Source",
       dataIndex: "contactSource",
-      ellipsis: true,
+
       render: (text, record) => record.contactSource,
     },
     {
       title: "Phone",
       dataIndex: "phoneNumbers",
-      ellipsis: true,
+
       render: (phoneNumbers, record) => {
         // Extract the first phone number without JSON parsing
         const firstPhoneNumber = phoneNumbers[0]
@@ -199,7 +198,7 @@ const Contact = ({ contact }) => {
     {
       title: "Email",
       dataIndex: "contactEmail",
-      ellipsis: true,
+
       render: (text, record) => record.contactEmail,
     },
     {
@@ -234,37 +233,34 @@ const Contact = ({ contact }) => {
     <>
       <div className="container-fluid">
         <div className="row">
-        <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
+          <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
             <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
             <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
               <h1 className="h2">Contact Module</h1>
-     
+
               <div className="btn-toolbar mb-2 mb-md-0">
-              <Popover title="Add Contacts">
+                <Popover title="Add Contacts">
                   <Button
                     type="default"
                     style={getButtonStyle()}
-                    onClick={handleAddContact} 
+                    onClick={handleAddContact}
                     icon={<PlusOutlined />}
                   />
                 </Popover>
-
-               
 
                 <Popover title="Filter Contacts">
                   <Button
                     type="default"
                     style={getButtonStyle()}
                     icon={<FilterOutlined />}
-                     onClick={() => setShowFilterModal(true)} 
+                    onClick={() => setShowFilterModal(true)}
                   />
                 </Popover>
 
                 <div className="btn-group me-3">
-
-                <Popover title="Contact Settings">
+                  <Popover title="Contact Settings">
                     <Button
                       type="default"
                       style={getAdditionalButtonStyle()}
@@ -274,15 +270,15 @@ const Contact = ({ contact }) => {
                   </Popover>
 
                   <Popover title="Import File">
-                  <Button
-                    type="default"
-                    style={getAdditionalButtonStyle()}
-                    icon={<ImportOutlined />}
-                    disabled
-                  />
-                </Popover>
+                    <Button
+                      type="default"
+                      style={getAdditionalButtonStyle()}
+                      icon={<ImportOutlined />}
+                      disabled
+                    />
+                  </Popover>
 
-                <Popover title="Export File">
+                  <Popover title="Export File">
                     <Button
                       type="default"
                       style={getAdditionalButtonStyle()}
@@ -290,7 +286,7 @@ const Contact = ({ contact }) => {
                       disabled
                     />
                   </Popover>
-              </div>
+                </div>
               </div>
             </div>
             <h2 className="mt-5">All Contacts</h2>

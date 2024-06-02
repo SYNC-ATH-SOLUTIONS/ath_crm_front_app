@@ -51,7 +51,7 @@ const UserDetailsCard = ({ project, currentUserRole }) => {
         </Row>
 
         <Row>
-        <Row className="mb-3">
+          <Row className="mb-3">
             <Col span={24}>
               <p className="mb-0">
                 <strong>Company Phone Number:</strong> {project.phone}

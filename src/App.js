@@ -29,6 +29,7 @@ import { useSelector } from "react-redux";
 import Spinner from "./components/spinner/Spinner";
 import Setting from "./pages/admin/Setting";
 import FixedReviewBox from "./components/fixedReviewBox/FixedReviewBox";
+import ErrorBoundary from "./utils/errorBoundary"
 
 const App = () => {
   const { loading } = useSelector((state) => state.loaders);
@@ -38,6 +39,7 @@ const App = () => {
   }, []);
   return (
     <Router>
+       <ErrorBoundary>
       <>
         <Toaster position="top-right" />
 
@@ -192,6 +194,7 @@ const App = () => {
         {loading && <Spinner />}
         {/* <Footer /> */}
       </>
+      </ErrorBoundary>
     </Router>
   );
 };

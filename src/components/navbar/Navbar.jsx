@@ -1,17 +1,27 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import "./navbar.css";
 import { GetLoggedInUser } from "../../apicalls/users";
 import { SetUser } from "../../redux/usersSlice";
-import toast from "react-hot-toast";
-import { Avatar } from "antd";
+import { Avatar, Menu, Drawer, Button } from "antd";
+import {
+  HomeOutlined,
+  InfoCircleOutlined,
+  DollarOutlined,
+  MenuUnfoldOutlined,
+  UserOutlined,
+  UserAddOutlined,
+  CloseOutlined,
+} from "@ant-design/icons";
+
+const { SubMenu } = Menu;
 
 const Navbar = () => {
   const user = useSelector((state) => state.users.user);
   const navigate = useNavigate();
-
   const dispatch = useDispatch();
+  const [showDrawer, setShowDrawer] = useState(false);
 
   const getUser = async () => {
     try {
@@ -30,13 +40,18 @@ const Navbar = () => {
     getUser();
   }, []);
 
+  const toggleDrawer = () => {
+    setShowDrawer(!showDrawer);
+  };
+
+  const closeDrawer = () => {
+    setShowDrawer(false);
+  };
+
   return (
     <div>
-      <nav
-        className="navbar navbar-expand-lg bg-transparent"
-        aria-label="Offcanvas navbar large"
-      >
-        <div className="container-fluid">
+      <nav className="navbar bg-transparent" aria-label="Navbar">
+        <div className="container-fluid mb-5">
           <NavLink className="fw-bold text-decoration-none text-light" to="/">
             <img
               src="/assets/img/athbrand.png"
@@ -44,156 +59,164 @@ const Navbar = () => {
               className="img-fluid rounded-circle"
               style={{ width: "150px", height: "150px" }}
             />
-            {/* <span> CRM </span> */}
           </NavLink>
 
-          <button
-            className="navbar-toggler"
-            type="button"
-            data-bs-toggle="offcanvas"
-            data-bs-target="#offcanvasNavbar2"
-            aria-controls="offcanvasNavbar2"
-            aria-label="Toggle navigation"
+          <Button
+            className="d-lg-none"
+            type="default"
+            onClick={toggleDrawer}
+            icon={<MenuUnfoldOutlined />}
+          />
+
+          {/* <Menu
+            mode="horizontal"
+            className="d-none d-lg-flex"
+            style={{ flexGrow: 1, justifyContent: "center" }}
+         
           >
-            <span className="navbar-toggler-icon" />
-          </button>
-          <div
-            className="offcanvas offcanvas-end text-bg-dark"
-            tabIndex={-1}
-            id="offcanvasNavbar2"
-            aria-labelledby="offcanvasNavbar2Label"
+            <Menu.Item key="home">
+              <NavLink to="#">Home</NavLink>
+            </Menu.Item>
+            <Menu.Item key="about">
+              <NavLink to="#">About</NavLink>
+            </Menu.Item>
+            <Menu.Item key="pricing">
+              <NavLink to="#">Pricing</NavLink>
+            </Menu.Item>
+            <SubMenu key="ourProducts" title="Our Products">
+              <Menu.Item key="ath_crm">ATH CRM</Menu.Item>
+              <Menu.Item key="ath_crm_plus">ATH CRM Plus</Menu.Item>
+              <Menu.Item key="ath_crm_business">ATH CRM Business</Menu.Item>
+              <Menu.Divider />
+              <Menu.Item key="forums">Forums</Menu.Item>
+              <Menu.Item key="documentations">Documentations</Menu.Item>
+            </SubMenu>
+          </Menu> */}
+
+          <Menu
+            mode="vertical"
+            className="d-none d-lg-flex"
+            style={{ justifyContent: "flex-end" }}
+            ellipsis="false"
           >
-            <div className="offcanvas-header">
-              <h5 className="offcanvas-title" id="offcanvasNavbar2Label">
-                <img
-                  src="/assets/img/athbrand.png"
-                  alt=""
-                  className="img-fluid rounded-circle"
-                  style={{ width: "80px", height: "80px" }}
-                />
-              </h5>
-              <button
-                type="button"
-                className="btn-close btn-close-white"
-                data-bs-dismiss="offcanvas"
-                aria-label="Close"
-              />
-            </div>
-            <div className="offcanvas-body">
-              <ul className="navbar-nav justify-content-end flex-grow-1 pe-3">
-                {/* <li className="nav-item">
-                  <NavLink
-                    className="nav-link active"
-                    aria-current="page"
-                    to="#"
-                  >
-                    Home
+            {user ? (
+              <Menu.Item key="account">
+                <NavLink to="/account">
+                  <Avatar
+                    src={user?.avatar?.url}
+                    size={40}
+                    style={{ marginBottom: "70px" }}
+                  />
+                </NavLink>
+              </Menu.Item>
+            ) : (
+              <>
+                <Menu.Item key="login">
+                  <NavLink to="/login">
+                    <button
+                      className="btn btn-sm ath-auth-button mr-2 shadow"
+                      type="submit"
+                      style={{ marginRight: "8px", marginBottom: "70px" }}
+                    >
+                      Login
+                    </button>
                   </NavLink>
-                </li> 
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="#">
-                    About
+                </Menu.Item>
+                <Menu.Item key="register">
+                  <NavLink to="/register">
+                    <button
+                      className="btn btn-sm ath-auth-button-2 shadow"
+                      type="submit"
+                      style={{ marginLeft: "8px", marginBottom: "70px" }}
+                    >
+                      Register
+                    </button>
                   </NavLink>
-                </li>
-              <li className="nav-item">
-                  <NavLink className="nav-link" to="#">
-                    Pricing
-                  </NavLink>
-                </li>
-               <li className="nav-item dropdown">
-                  <NavLink
-                    className="nav-link dropdown-toggle"
-                    to="#"
-                    role="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                    Our Products
-                  </NavLink>
-                  <ul className="dropdown-menu">
-                    <li>
-                      <NavLink
-                        className="dropdown-item bg-transparent text-dark"
-                        to="#"
-                      >
-                        ATH CRM
-                      </NavLink>
-                    </li>
-                    <li>
-                      <NavLink
-                        className="dropdown-item bg-transparent text-dark"
-                        href="#"
-                      >
-                        ATH CRM Plus
-                      </NavLink>
-                    </li>
-                    <li>
-                      <NavLink
-                        className="dropdown-item bg-transparent text-dark"
-                        href="#"
-                      >
-                        ATH CRM Business
-                      </NavLink>
-                    </li>
-                    <li>
-                      <hr className="dropdown-divider" />
-                    </li>
-                    <li>
-                      <NavLink
-                        className="dropdown-item bg-transparent text-dark"
-                        href="#"
-                      >
-                        Forums
-                      </NavLink>
-                    </li>
-                    <li>
-                      <NavLink
-                        className="dropdown-item bg-transparent text-dark"
-                        href="#"
-                      >
-                        Documentations
-                      </NavLink>
-                    </li>
-                  </ul>
-                </li>  */}
-                {user ? (
-                  <div className="d-flex mt-3 mt-lg-0">
-                    <NavLink className="" to="/account">
-                      <button
-                        className="btn shadow-rounded mr-2"
-                        type="submit"
-                        style={{ marginRight: "8px" }}
-                      >
-                        <Avatar src={user?.avatar?.url} size={60} />
-                      </button>
-                    </NavLink>
-                  </div>
-                ) : (
-                  <div className="d-flex mt-3 mt-lg-0">
-                    <NavLink to="/login">
-                      <button
-                        className="btn btn-md ath-auth-button mr-2 shadow"
-                        type="submit"
-                        style={{ marginRight: "8px" }}
-                      >
-                        Login
-                      </button>
-                    </NavLink>
-                    <NavLink to="/register">
-                      <button
-                        className="btn btn-md ath-auth-button-2 shadow"
-                        type="submit"
-                      >
-                        Register
-                      </button>
-                    </NavLink>
-                  </div>
-                )}
-              </ul>
-            </div>
-          </div>
+                </Menu.Item>
+              </>
+            )}
+          </Menu>
         </div>
       </nav>
+
+      <Drawer
+        placement="right"
+        closable={false}
+        onClose={closeDrawer}
+        visible={showDrawer}
+        bodyStyle={{ padding: 0 }}
+      >
+        <Menu
+          mode="inline"
+          onClick={closeDrawer}
+          style={{ width: "100%", textAlign: "center" }}
+        >
+          {/* <Menu.Item key="home">
+            <NavLink to="#">Home</NavLink>
+          </Menu.Item>
+          <Menu.Item key="about">
+            <NavLink to="#">About</NavLink>
+          </Menu.Item>
+          <Menu.Item key="pricing">
+            <NavLink to="#">Pricing</NavLink>
+          </Menu.Item>
+          <SubMenu key="ourProducts" title="Our Products">
+            <Menu.Item key="ath_crm">ATH CRM</Menu.Item>
+            <Menu.Item key="ath_crm_plus">ATH CRM Plus</Menu.Item>
+            <Menu.Item key="ath_crm_business">ATH CRM Business</Menu.Item>
+            <Menu.Divider />
+            <Menu.Item key="forums">Forums</Menu.Item>
+            <Menu.Item key="documentations">Documentations</Menu.Item>
+          </SubMenu> */}
+          {!user && (
+            <>
+              <Menu
+                mode="inline"
+                onClick={closeDrawer}
+                className="d-flex mt-5 mb-5"
+              >
+                <Menu.Item key="login">
+                  <NavLink to="/login">
+                    <button
+                      className="btn btn-sm ath-auth-button shadow"
+                      type="submit"
+                    >
+                      Login
+                    </button>
+                  </NavLink>
+                </Menu.Item>
+                <Menu.Item key="register">
+                  <NavLink to="/register">
+                    <button
+                      className="btn btn-sm ath-auth-button-2 shadow"
+                      type="submit"
+                    >
+                      Register
+                    </button>
+                  </NavLink>
+                </Menu.Item>
+              </Menu>
+            </>
+          )}
+          {user && (
+            <Menu.Item key="account">
+              <NavLink to="/account">
+                <Avatar
+                  src={user?.avatar?.url}
+                  size={40}
+                  style={{ marginBottom: "30px", marginTop: "30px" }}
+                />
+              </NavLink>
+            </Menu.Item>
+          )}
+          <Button
+            onClick={closeDrawer}
+            style={{ width: "20%", marginTop: "25px" }}
+          >
+            <CloseOutlined />
+          </Button>
+        </Menu>
+      </Drawer>
     </div>
   );
 };

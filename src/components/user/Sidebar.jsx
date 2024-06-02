@@ -206,7 +206,7 @@ const Sidebar = () => {
       ) : (
         // Show drawer and toggle icons on smaller screens
         <>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-start', padding: '10px', marginTop:"10px", marginBottom:"10px" }}>
             {drawerVisible ? (
               <MenuFoldOutlined onClick={toggleDrawer} />
             ) : (

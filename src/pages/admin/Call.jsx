@@ -10,7 +10,7 @@ import {
   Col,
   Popover,
 } from "antd";
-import { 
+import {
   PlusOutlined,
   EyeOutlined,
   PhoneOutlined,
@@ -145,7 +145,7 @@ const Call = ({ call }) => {
     {
       title: "Contact",
       dataIndex: "contact",
-      ellipsis: true,
+
       render: (contact) => {
         if (contact && contact.contactFirstName && contact.contactLastName) {
           return `${contact.contactFirstName} ${contact.contactLastName}`;
@@ -158,62 +158,62 @@ const Call = ({ call }) => {
     {
       title: "Call Type",
       dataIndex: "callType",
-      ellipsis: true,
+
       render: (text, record) => record.callType,
     },
     {
       title: "Call Outcome",
       dataIndex: "callOutcome",
-      ellipsis: true,
+
       render: (text, record) => record.callOutcome,
     },
     {
       title: "Call Status",
       dataIndex: "callStatus",
-      ellipsis: true,
+
       render: (text, record) => record.callStatus,
     },
     {
       title: "Time of Call",
       dataIndex: "timeOfCall",
-      ellipsis: true,
+
       render: (text, record) => getDateFormat(text, "time"),
     },
     {
       title: "Call Duration",
       dataIndex: "callDuration",
-      ellipsis: true,
+
       render: (text, record) => getDateFormat(text, "time"),
     },
     {
       title: "Owner",
       dataIndex: "createdBy",
-      ellipsis: true,
+
       render: (text, record) =>
         record?.createdBy?.firstName + " " + record?.createdBy?.lastName,
     },
     {
       title: "Created On",
       dataIndex: "createdAt",
-      ellipsis: true,
+
       render: (text, record) => getDateFormat(text, "datetime"),
     },
     {
       title: "Call Start Time",
       dataIndex: "callStartTime",
-      ellipsis: true,
+
       render: (callStartTime) => getDateFormat(callStartTime, "time"),
     },
     {
       title: "Call End Time",
       dataIndex: "callEndTime",
-      ellipsis: true,
+
       render: (callEndTime) => getDateFormat(callEndTime, "time"),
     },
     {
       title: "Mobile Phone No",
       dataIndex: "contact",
-      ellipsis: true,
+
       render: (contact) => {
         if (
           contact &&
@@ -232,7 +232,7 @@ const Call = ({ call }) => {
     {
       title: "Work Phone No",
       dataIndex: "contact",
-      ellipsis: true,
+
       render: (contact) => {
         if (
           contact &&
@@ -280,11 +280,9 @@ const Call = ({ call }) => {
 
   return (
     <>
-     
       <div className="container-fluid">
-        
         <div className="row">
-        <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
+          <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
             <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">

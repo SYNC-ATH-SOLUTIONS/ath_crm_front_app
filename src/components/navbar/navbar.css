@@ -30,3 +30,12 @@ navbar-bg {
    border-color: #fbc43a;
    color: #082e67;
  }
+
+/* Custom styles for antd Menu */
+/* .ant-menu-horizontal {
+  border-bottom: none !important;
+}
+
+.ant-menu {
+  border: none!important; 
+} */
