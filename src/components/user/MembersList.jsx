@@ -30,7 +30,11 @@ const MembersList = ({ project, reloadData }) => {
   const handleShowModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
   const { projectId } = useParams();
+
   const isOwner = project && project.owner && project.owner._id === user._id;
+  const isAdmin = project && project.members && project.members.some(
+    (member) => member.role === "Admin" && member.user._id === user._id
+  );
 
   // Function to delete a member
   const deleteMember = async (memberId) => {
@@ -76,7 +80,7 @@ const MembersList = ({ project, reloadData }) => {
     };
 
     fetchData();
-  }, [dispatch, user]);
+  }, [dispatch, user, projectId]);
 
   // Define table columns
   const columns = [
@@ -98,7 +102,6 @@ const MembersList = ({ project, reloadData }) => {
       ellipsis: true,
       render: (text, record) => record.user.email,
     },
-
     {
       title: "Phone Number",
       dataIndex: "phoneNumber",
@@ -115,30 +118,28 @@ const MembersList = ({ project, reloadData }) => {
       title: "Delete Member",
       key: "action",
       render: (text, record) => (
-      
-          <Popconfirm
-            title="Remove member"
-            description="Are you sure to remove member?"
-            onClick={() => deleteMember(record._id)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Popover title="Remove Member">
-              <Button
-                type="default"
-                style={getButtonStyle()}
-                danger
-                icon={<DeleteOutlined />}
-              />
-            </Popover>
-          </Popconfirm>
-       
+        <Popconfirm
+          title="Remove member"
+          description="Are you sure to remove member?"
+          onConfirm={() => deleteMember(record._id)}
+          okText="Yes"
+          cancelText="No"
+        >
+          <Popover title="Remove Member">
+            <Button
+              type="default"
+              style={getButtonStyle()}
+              danger
+              icon={<DeleteOutlined />}
+            />
+          </Popover>
+        </Popconfirm>
       ),
     },
   ];
 
-  // Remove action column if not an owner
-  if (!isOwner) {
+  // Remove action column if not an owner or admin
+  if (!isOwner && !isAdmin) {
     columns.pop();
   }
 
@@ -185,17 +186,15 @@ const MembersList = ({ project, reloadData }) => {
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 className="h2">Members Page</h1>
         <div className="btn-toolbar mb-2 mb-md-0">
-          {isOwner && (
-            <>
-              <Popover title="Add Members">
-                <Button
-                  type="default"
-                  style={getButtonStyle()}
-                  onClick={handleShowModal}
-                  icon={<PlusOutlined />}
-                />
-              </Popover>
-            </>
+          {(isOwner || isAdmin) && (
+            <Popover title="Add Members">
+              <Button
+                type="default"
+                style={getButtonStyle()}
+                onClick={handleShowModal}
+                icon={<PlusOutlined />}
+              />
+            </Popover>
           )}
           <Popover title="Filter members">
             <Button
@@ -204,7 +203,6 @@ const MembersList = ({ project, reloadData }) => {
               icon={<FilterOutlined />}
             />
           </Popover>
-
           <div className="btn-group me-3">
             <Popover title="Share Report">
               <Button

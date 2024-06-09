@@ -9,8 +9,8 @@ export const GetAllProducts = async (filters) =>
 export const GetProductById = async (productId) =>
   apiRequest("get", `/api/products/get-product-by-id/${productId}`);
 
-export const UpdateProduct = async (product) =>
-  apiRequest("post", "/api/products/update-product", product);
+  export const UpdateProduct = async (productId, product) =>
+  apiRequest("put", `/api/products/update-product/${productId}`, product);
 
 export const DeleteProduct = async (id) =>
   apiRequest("post", "/api/products/delete-product", { _id: id });

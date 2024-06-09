@@ -86,10 +86,11 @@ const Product = ({ product }) => {
         const projectResponse = await GetProjectById(projectId);
         if (projectResponse.success) {
           setProject(projectResponse.data);
+          dispatch(setLoading(false));
+          getProducts(); // Fetch products after project data is set
         } else {
           throw new Error(projectResponse.message);
         }
-        dispatch(setLoading(false));
       } catch (error) {
         dispatch(setLoading(false));
         toast.error(error.message);
@@ -165,7 +166,6 @@ const Product = ({ product }) => {
     });
     setUniqueDiscounts(Array.from(discounts));
   }, [products]);
-
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
   const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
 

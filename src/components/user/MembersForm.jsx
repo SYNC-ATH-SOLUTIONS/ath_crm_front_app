@@ -81,6 +81,21 @@ const MembersForm = ({
               >
                 <Select.Option value="Admin">Admin</Select.Option>
                 <Select.Option value="Employee">Employee</Select.Option>
+                <Select.Option value="Finance">Finance</Select.Option>
+                <Select.Option value="Credit recorvery">Credit recovery</Select.Option>
+                <Select.Option value="Projects">Projects</Select.Option>
+                <Select.Option value="Logistics">Logistics</Select.Option>
+                <Select.Option value="Customer Service">Customer Service</Select.Option>
+                <Select.Option value="Sales">Sales</Select.Option>
+                <Select.Option value="IOT">IOT</Select.Option>
+                <Select.Option value="Software Developer">Software Developer</Select.Option>
+                <Select.Option value="Human Reasources">Human Reasources</Select.Option>
+                <Select.Option value="Digital Marketing">Digital Marketing</Select.Option>
+                <Select.Option value="Engineer">Engineer</Select.Option>
+                <Select.Option value="Operations">Operations</Select.Option>
+                <Select.Option value="Visuals">Visuals</Select.Option>
+                <Select.Option value="Advertising">Advertising</Select.Option>
+                <Select.Option value="Intern">Intern</Select.Option>
               </Select>
             </Form.Item>
           </Col>

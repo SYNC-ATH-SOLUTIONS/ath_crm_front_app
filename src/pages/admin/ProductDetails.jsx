@@ -116,7 +116,7 @@ const ProductDetails = () => {
         fetchComments(); // Reload comments after adding a new one
         toast.success("Comment added successfully");
 
-        // Check if the call has a project associated with it
+        // Check if the product has a project associated with it
         if (project) {
           // Notify the project members
           for (const member of projectMembers) {
