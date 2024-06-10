@@ -65,7 +65,14 @@ const AddContactModal = ({
           member.user._id === assignedToId &&
           (member.role === "owner" ||
             member.role === "Admin" ||
-            member.role === "Employee")
+            member.role === "Employee" || member.role === "Finance"
+            || member.role === "Credit recorvery" || member.role ===  "Projects"
+            || member.role === "Logistics" || member.role === "Customer Service" ||
+            member.role === "Sales" || member.role === "IOT" || member.role === "Software Developer" ||
+            member.role === "Human Reasources" || member.role === "Digital Marketing" || member.role ===  "Engineer" ||
+            member.role === "Operations" || member.role === "Visuals" || member.role ===  "Advertising" || member.role === "Intern"
+            
+            )
       );
     }
     return false;

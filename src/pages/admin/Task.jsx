@@ -312,7 +312,13 @@ const Task = ({ task }) => {
                     <Option value="all">All</Option>
                     {project?.members
                       ?.filter((m) =>
-                        ["owner", "admin", "employee"].includes(
+                        ["owner", "admin", "employee",
+                        "finance", "credit recorvery", 
+                        "projects", "logistics", "customer service",
+                        "sales", "iot", "software developer", 
+                        "human reasources", "digital marketing",
+                        "engineer", "operations", "visuals", 
+                        "advertising", "intern"].includes(
                           m.role.toLowerCase()
                         )
                       )
@@ -341,7 +347,13 @@ const Task = ({ task }) => {
                     <Option value="all">All</Option>
                     {project?.members
                       ?.filter((m) =>
-                        ["owner", "admin", "employee"].includes(
+                        ["owner", "admin", "employee",
+                        "finance", "credit recorvery", 
+                        "projects", "logistics", "customer service",
+                        "sales", "iot", "software developer", 
+                        "human reasources", "digital marketing",
+                        "engineer", "operations", "visuals", 
+                        "advertising", "intern"].includes(
                           m.role.toLowerCase()
                         )
                       )

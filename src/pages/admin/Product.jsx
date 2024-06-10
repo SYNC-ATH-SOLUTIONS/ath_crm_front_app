@@ -42,10 +42,7 @@ const { Option } = Select;
 
 const Product = ({ product }) => {
   const [filters, setFilters] = useState({
-    categories: "all",
-    updatedBy: "all",
     createdBy: "all",
-    discounts: "all",
   });
 
   const { projectId } = useParams();
@@ -115,24 +112,9 @@ const Product = ({ product }) => {
         filtersToSend.createdBy = filters.createdBy;
       }
 
-      if (filters.categories !== "all") {
-        filtersToSend.categories = filters.categories;
-      }
-
-      if (filters.updatedBy !== "all") {
-        filtersToSend.updatedBy = filters.updatedBy;
-      }
-
-      if (filters.discounts !== "all") {
-        filtersToSend.discounts = filters.discounts;
-      }
-
       console.log("Fetching products with filters:", filtersToSend);
 
-      const response = await GetAllProducts({
-        project: project?._id,
-        filters: filtersToSend,
-      });
+      const response = await GetAllProducts(filtersToSend); // Updated this line
 
       if (response.success) {
         setProducts(response.data);
@@ -231,7 +213,7 @@ const Product = ({ product }) => {
     <>
       <div className="container-fluid">
         <div className="row">
-        <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
+          <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
             <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
@@ -410,32 +392,6 @@ const Product = ({ product }) => {
               <Row>
                 <Col span={12}>
                   <div>
-                    <span>Updated By</span>
-                    <Select
-                      defaultValue="all"
-                      style={{ width: 120 }}
-                      onChange={(value) =>
-                        setFilters({ ...filters, updatedBy: value })
-                      }
-                    >
-                      <Option value="all">All</Option>
-                      {project?.members
-                        ?.filter((m) =>
-                          ["owner", "admin", "employee"].includes(
-                            m.role.toLowerCase()
-                          )
-                        )
-                        .map((m) => (
-                          <Option key={m.user._id} value={m.user._id}>
-                            {m.user.firstName + " " + m.user.lastName}
-                          </Option>
-                        ))}
-                    </Select>
-                  </div>
-                </Col>
-
-                <Col span={12}>
-                  <div>
                     <span>Created By</span>
                     <Select
                       defaultValue="all"
@@ -447,7 +403,16 @@ const Product = ({ product }) => {
                       <Option value="all">All</Option>
                       {project?.members
                         ?.filter((m) =>
-                          ["owner", "admin", "employee"].includes(
+                          ["owner", "admin", "employee",
+                          "finance", "credit recorvery", 
+                          "projects", "logistics", "customer service",
+                          "sales", "iot", "software developer", 
+                          "human reasources", "digital marketing",
+                          "engineer", "operations", "visuals", 
+                          "advertising", "intern"
+                        
+                        
+                        ].includes(
                             m.role.toLowerCase()
                           )
                         )
@@ -456,48 +421,6 @@ const Product = ({ product }) => {
                             {m.user.firstName + " " + m.user.lastName}
                           </Option>
                         ))}
-                    </Select>
-                  </div>
-                </Col>
-              </Row>
-
-              <Row>
-                <Col span={12}>
-                  <div>
-                    <span>Product Categories</span>
-                    <Select
-                      defaultValue="all"
-                      style={{ width: 120 }}
-                      onChange={(value) =>
-                        setFilters({ ...filters, categories: value })
-                      }
-                    >
-                      <Option value="all">All</Option>
-                      {uniqueCategories.map((category) => (
-                        <Option key={category} value={category}>
-                          {category}
-                        </Option>
-                      ))}
-                    </Select>
-                  </div>
-                </Col>
-
-                <Col span={12}>
-                  <div>
-                    <span>Product Discount</span>
-                    <Select
-                      defaultValue="all"
-                      style={{ width: 120 }}
-                      onChange={(value) =>
-                        setFilters({ ...filters, discounts: value })
-                      }
-                    >
-                      <Option value="all">All</Option>
-                      {uniqueDiscounts.map((discount) => (
-                        <Option key={discount} value={discount}>
-                          {discount}
-                        </Option>
-                      ))}
                     </Select>
                   </div>
                 </Col>
