@@ -43,6 +43,9 @@ const { Option } = Select;
 const Product = ({ product }) => {
   const [filters, setFilters] = useState({
     createdBy: "all",
+    categories: [],
+    discounts: [],
+    updatedBy: "",
   });
 
   const { projectId } = useParams();
@@ -103,32 +106,41 @@ const Product = ({ product }) => {
     }
   }, [project, filters]);
 
+  // Function to fetch products
   const getProducts = async () => {
     try {
+      console.log("Fetching products with filters:", filters);
       dispatch(setLoading(true));
+
       let filtersToSend = { project: project?._id };
 
       if (filters.createdBy !== "all") {
         filtersToSend.createdBy = filters.createdBy;
       }
 
-      console.log("Fetching products with filters:", filtersToSend);
+      if (filters.updatedBy !== "all") {
+        filtersToSend.updatedBy = filters.updatedBy;
+      }
 
-      const response = await GetAllProducts(filtersToSend); // Updated this line
-
+      const response = await GetAllProducts({
+        project: project?._id,
+        filters: filtersToSend,
+      });
+      dispatch(setLoading(false));
       if (response.success) {
         setProducts(response.data);
-        console.log("Products fetched successfully:", response.data);
       } else {
-        console.error("Error fetching products:", response.message);
-        toast.error(response.message || "Error fetching products");
+        throw new Error(response.message);
       }
     } catch (error) {
-      console.error("Error during product fetch:", error);
-      toast.error(error.message || "Unexpected error occurred");
-    } finally {
       dispatch(setLoading(false));
+      toast.error(error.message);
     }
+  };
+
+  const handleFilterChange = (field, value) => {
+    console.log("Filter changed:", field, value);
+    setFilters({ ...filters, [field]: value });
   };
 
   useEffect(() => {
@@ -148,6 +160,7 @@ const Product = ({ product }) => {
     });
     setUniqueDiscounts(Array.from(discounts));
   }, [products]);
+
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
   const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
 
@@ -389,38 +402,129 @@ const Product = ({ product }) => {
                 </Button>,
               ]}
             >
-              <Row>
+              <Row gutter={[16, 16]}>
                 <Col span={12}>
                   <div>
                     <span>Created By</span>
                     <Select
                       defaultValue="all"
-                      style={{ width: 120 }}
+                      style={{ width: "100%" }}
                       onChange={(value) =>
-                        setFilters({ ...filters, createdBy: value })
+                        handleFilterChange("createdBy", value)
                       }
                     >
                       <Option value="all">All</Option>
                       {project?.members
                         ?.filter((m) =>
-                          ["owner", "admin", "employee",
-                          "finance", "credit recorvery", 
-                          "projects", "logistics", "customer service",
-                          "sales", "iot", "software developer", 
-                          "human reasources", "digital marketing",
-                          "engineer", "operations", "visuals", 
-                          "advertising", "intern"
-                        
-                        
-                        ].includes(
-                            m.role.toLowerCase()
-                          )
+                          [
+                            "owner",
+                            "admin",
+                            "employee",
+                            "finance",
+                            "credit recorvery",
+                            "projects",
+                            "logistics",
+                            "customer service",
+                            "sales",
+                            "iot",
+                            "software developer",
+                            "human reasources",
+                            "digital marketing",
+                            "engineer",
+                            "operations",
+                            "visuals",
+                            "advertising",
+                            "intern",
+                          ].includes(m.role.toLowerCase())
                         )
                         .map((m) => (
                           <Option key={m.user._id} value={m.user._id}>
                             {m.user.firstName + " " + m.user.lastName}
                           </Option>
                         ))}
+                    </Select>
+                  </div>
+                </Col>
+
+                <Col span={12}>
+                  <div>
+                    <span>Updated By</span>
+                    <Select
+                      defaultValue="all"
+                      style={{ width: "100%" }}
+                      onChange={(value) =>
+                        handleFilterChange("updatedBy", value)
+                      }
+                    >
+                      <Option value="all">All</Option>
+                      {project?.members
+                        ?.filter((m) =>
+                          [
+                            "owner",
+                            "admin",
+                            "employee",
+                            "finance",
+                            "credit recorvery",
+                            "projects",
+                            "logistics",
+                            "customer service",
+                            "sales",
+                            "iot",
+                            "software developer",
+                            "human reasources",
+                            "digital marketing",
+                            "engineer",
+                            "operations",
+                            "visuals",
+                            "advertising",
+                            "intern",
+                          ].includes(m.role.toLowerCase())
+                        )
+                        .map((m) => (
+                          <Option key={m.user._id} value={m.user._id}>
+                            {m.user.firstName + " " + m.user.lastName}
+                          </Option>
+                        ))}
+                    </Select>
+                  </div>
+                </Col>
+              </Row>
+              <Row gutter={[16, 16]}>
+                <Col span={12}>
+                  <div>
+                    <span>Categories</span>
+                    <Select
+                      mode="multiple"
+                      style={{ width: "100%" }}
+                      placeholder="Select categories"
+                      onChange={(value) =>
+                        handleFilterChange("categories", value)
+                      }
+                    >
+                      {uniqueCategories.map((category) => (
+                        <Option key={category} value={category}>
+                          {category}
+                        </Option>
+                      ))}
+                    </Select>
+                  </div>
+                </Col>
+                <Col span={12}>
+                  <div>
+                    <span>Discounts</span>
+                    <Select
+                      mode="multiple"
+                      style={{ width: "100%" }}
+                      placeholder="Select discounts"
+                      onChange={(value) =>
+                        handleFilterChange("discounts", value)
+                      }
+                    >
+                      {uniqueDiscounts.map((discount) => (
+                        <Option key={discount} value={discount}>
+                          {discount}
+                        </Option>
+                      ))}
                     </Select>
                   </div>
                 </Col>
