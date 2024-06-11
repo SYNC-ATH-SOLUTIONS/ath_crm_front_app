@@ -35,7 +35,8 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
   const dispatch = useDispatch();
   const [project, setProject] = useState(null);
   const { user } = useSelector((state) => state.users);
-  const [products, setProducts] = useState([]);
+  const [categoryNamesToIds, setCategoryNamesToIds] = useState({});
+  const [discountCodesToIds, setDiscountCodesToIds] = useState({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -62,6 +63,11 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       const response = await GetAllCategories({ project: project?._id });
       if (response.success) {
         setCategories(response.data);
+        const categoryMap = {};
+        response.data.forEach((category) => {
+          categoryMap[category.categoryName] = category._id;
+        });
+        setCategoryNamesToIds(categoryMap);
       } else {
         throw new Error(response.message);
       }
@@ -69,12 +75,17 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       toast.error(error.message);
     }
   };
-  
+
   const fetchDiscounts = async () => {
     try {
       const response = await GetAllDiscounts({ project: project?._id });
       if (response.success) {
         setDiscounts(response.data);
+        const discountMap = {};
+        response.data.forEach((discount) => {
+          discountMap[discount.discountCode] = discount._id;
+        });
+        setDiscountCodesToIds(discountMap);
       } else {
         throw new Error(response.message);
       }
@@ -82,14 +93,13 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       toast.error(error.message);
     }
   };
-  
+
   useEffect(() => {
     if (project) {
       fetchCategories();
       fetchDiscounts();
     }
   }, [project]);
-  
 
   useEffect(() => {
     if (product) {
@@ -107,18 +117,15 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       setImages(product.attachments || []);
     }
   }, [form, product]);
-  
 
   const onFinish = async (values) => {
     try {
-      console.log("Updating product...");
-
       const formData = new FormData();
-      const categories = Array.isArray(values.categories) ? values.categories : [values.categories];
-      const discounts = Array.isArray(values.discounts) ? values.discounts : [values.discounts];
 
-      formData.append("categories", JSON.stringify(categories));
-      formData.append("discounts", JSON.stringify(discounts));
+      // Ensure categories and discounts are arrays
+      formData.append('categories', values.categories || []);
+      formData.append('discounts', values.discounts || []);
+      
 
       Object.entries(values).forEach(([key, value]) => {
         if (key !== "categories" && key !== "discounts") {
@@ -126,30 +133,29 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
         }
       });
 
-      formData.append('updatedBy', user._id); // Set the updatedBy field
+      formData.append('updatedBy', user._id);
       files.forEach((file) => formData.append("attachments", file));
 
-      console.log("Submitting form data:", formData); // Log the form data before sending
+      // Log the form data before sending
+      console.log('Form data being sent:', values);
+      console.log('FormData entries:', Array.from(formData.entries()));
 
       const response = await UpdateProduct(product._id, formData);
       if (response.success) {
-        console.log("Product updated successfully:", response); // Log the success response
         toast.success("Product updated successfully!");
-        setProducts()
         handleClose();
         reloadData();
       } else {
         throw new Error(response.message);
       }
     } catch (error) {
-      console.error("Error updating product:", error); // Log the error
       toast.error(error.message);
     }
   };
 
   const handleBeforeUpload = (file) => {
     setFiles((prevFiles) => [...prevFiles, file]);
-    return false; // Prevent automatic upload
+    return false;
   };
 
   const handleRemove = (file) => {
@@ -224,7 +230,6 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
             </Form.Item>
           </Col>
         </Row>
-
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item
@@ -280,21 +285,26 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
         <Form.Item label="Upload Images">
           <Upload
             listType="picture-card"
-            fileList={files}
+            fileList={files.map(file => ({
+              uid: file.uid,
+              name: file.name,
+              status: 'done',
+              url: URL.createObjectURL(file)
+            }))}
             beforeUpload={(file) => {
               handleBeforeUpload(file);
-              return false; // Prevent automatic upload
+              return false;
             }}
             onRemove={handleRemove}
           >
-            {(files && files.length >= 8) || files === undefined ? null : (
+            {(files.length >= 8) ? null : (
               <div>
                 <PlusOutlined />
                 <div style={{ marginTop: 8 }}>Select Files</div>
               </div>
             )}
           </Upload>
-          {(images && images.length > 0) || images === undefined ? (
+          {(images && images.length > 0) && (
             <div>
               <Text>Images</Text>
               <Space wrap style={{ marginTop: 10 }}>
@@ -323,7 +333,7 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
                 ))}
               </Space>
             </div>
-          ) : null}
+          )}
         </Form.Item>
       </Form>
     </Modal>
