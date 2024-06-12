@@ -303,7 +303,7 @@ const Product = ({ product }) => {
             <div>
               {renderedproducts.length === 0 ? (
                 <div className="text-center my-5">
-                  <h3>No products found with the applied filters.</h3>
+                  <h3>No products found.</h3>
                 </div>
               ) : (
                 <>
