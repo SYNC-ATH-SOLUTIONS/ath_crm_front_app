@@ -13,7 +13,7 @@ import {
   InputNumber,
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { setLoading } from "../../redux/loadersSlice";
+import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { GetProjectById } from "../../apicalls/projects";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,6 +21,7 @@ import { useParams } from "react-router-dom";
 import { CreateProduct } from "../../apicalls/product";
 import { GetAllCategories } from "../../apicalls/category";
 import { GetAllDiscounts } from "../../apicalls/discount";
+
 
 const { Option } = Select;
 
@@ -40,6 +41,7 @@ const AddProductModal = ({
   const [projectMembers, setProjectMembers] = useState(null);
   const [categories, setCategories] = useState([]);
   const [discounts, setDiscounts] = useState([]);
+  const { buttonLoading } = useSelector((state) => state.loaders);
 
   useEffect(() => {
     if (initialProduct) {
@@ -108,12 +110,13 @@ const AddProductModal = ({
 
   const onFinish = async (values) => {
     try {
+     
       let productId = null;
       if (initialProduct) {
         productId = initialProduct._id;
       }
 
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
       const formData = new FormData();
 
       formData.append("productName", values.productName);
@@ -149,9 +152,9 @@ const AddProductModal = ({
       } else {
         toast.error(response.message);
       }
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -171,9 +174,14 @@ const AddProductModal = ({
         <Button key="back" onClick={handleClose}>
           Cancel
         </Button>,
-        <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Create Product
-        </Button>,
+       <Button
+       key="submit"
+       type="primary"
+       onClick={() => form.submit()}
+       loading={buttonLoading}
+     >
+       {buttonLoading ? "loading" : "Create Product"}
+     </Button>,
       ]}
     >
       <Form

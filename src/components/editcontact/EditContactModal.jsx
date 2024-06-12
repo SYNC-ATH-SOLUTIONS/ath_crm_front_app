@@ -16,7 +16,7 @@ import { UpdateContact } from "../../apicalls/contact";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
-import { setLoading } from "../../redux/loadersSlice";
+import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
 
@@ -37,6 +37,7 @@ const EditContactModal = ({
   const dispatch = useDispatch();
   const [country, setCountry] = useState("");
   const [state, setState] = useState("");
+  const { buttonLoading } = useSelector((state) => state.loaders);
 
   useEffect(() => {
     if (contact) {
@@ -64,7 +65,7 @@ const EditContactModal = ({
 
   const onFinish = async (values) => {
     try {
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
       const { phoneNumbers, additionalPhoneNumbers, ...restValues } = values;
 
       const updatedValues = {
@@ -99,9 +100,9 @@ const EditContactModal = ({
       } else {
         throw new Error(response.message);
       }
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -115,9 +116,14 @@ const EditContactModal = ({
         <Button key="back" onClick={handleClose}>
           Cancel
         </Button>,
-        <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Save Changes
-        </Button>,
+        <Button
+        key="submit"
+        type="primary"
+        onClick={() => form.submit()}
+        loading={buttonLoading}
+      >
+        {buttonLoading ? "loading" : "Save Changes"}
+      </Button>,
       ]}
     >
       <Form form={form} onFinish={onFinish} labelCol={{ span: 24 }}>

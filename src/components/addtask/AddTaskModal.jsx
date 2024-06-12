@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Form, Input, Select, Button, Upload, Row, Col } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { setLoading } from "../../redux/loadersSlice";
+import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
 import { CreateTask, DeleteImage } from "../../apicalls/task";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
@@ -25,6 +25,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const [contactId, setContactId] = useState(null);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
+  const { buttonLoading } = useSelector((state) => state.loaders);
   
 
   useEffect(() => {
@@ -118,7 +119,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
 
   const onFinish = async (values) => {
     try {
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
   
       const { taskName, description, assignedTo, status } = values;
   
@@ -158,10 +159,10 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
         toast.error(response.message);
       }
   
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
       console.error("Error:", error);
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -176,9 +177,14 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
         <Button key="back" onClick={handleClose}>
           Cancel
         </Button>,
-        <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Save Changes
-        </Button>,
+        <Button
+        key="submit"
+        type="primary"
+        onClick={() => form.submit()}
+        loading={buttonLoading}
+      >
+        {buttonLoading ? "loading" : "Save Changes"}
+      </Button>,
       ]}
     >
       <Form

@@ -6,7 +6,7 @@ import { getAntdFormInputRules } from "../../utils/helpers";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
-import { setLoading } from "../../redux/loadersSlice";
+import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 
 const { Option } = Select;
@@ -24,6 +24,7 @@ const EditTaskModal = ({
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
   const dispatch = useDispatch();
+  const { buttonLoading } = useSelector((state) => state.loaders);
 
   useEffect(() => {
     if (task) {
@@ -40,7 +41,7 @@ const EditTaskModal = ({
 
   const onFinish = async (values) => {
     try {
-      dispatch(setLoading(true)); 
+      dispatch(setButtonLoading(true));
       const updatedTask = {
         ...task,
         ...values,
@@ -66,9 +67,9 @@ const EditTaskModal = ({
       } else {
         throw new Error(response.message);
       }
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -93,9 +94,14 @@ const EditTaskModal = ({
         <Button key="back" onClick={handleClose}>
           Cancel
         </Button>,
-        <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Save Changes
-        </Button>,
+       <Button
+       key="submit"
+       type="primary"
+       onClick={() => form.submit()}
+       loading={buttonLoading}
+     >
+       {buttonLoading ? "loading" : "Save Changes"}
+     </Button>,
       ]}
     >
       <Form form={form} onFinish={onFinish} labelCol={{ span: 24 }}>

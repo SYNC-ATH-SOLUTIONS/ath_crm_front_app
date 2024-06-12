@@ -174,13 +174,13 @@ const Call = ({ call }) => {
       render: (text, record) => record.callStatus,
     },
     {
-      title: "Time of Call",
+      title: "Time",
       dataIndex: "timeOfCall",
 
       render: (text, record) => getDateFormat(text, "time"),
     },
     {
-      title: "Call Duration",
+      title: "Duration",
       dataIndex: "callDuration",
 
       render: (text, record) => getDateFormat(text, "time"),
@@ -199,19 +199,19 @@ const Call = ({ call }) => {
       render: (text, record) => getDateFormat(text, "datetime"),
     },
     {
-      title: "Call Start Time",
+      title: "Start Time",
       dataIndex: "callStartTime",
 
       render: (callStartTime) => getDateFormat(callStartTime, "time"),
     },
     {
-      title: "Call End Time",
+      title: "End Time",
       dataIndex: "callEndTime",
 
       render: (callEndTime) => getDateFormat(callEndTime, "time"),
     },
     {
-      title: "Mobile Phone No",
+      title: "Mobile Phone",
       dataIndex: "contact",
 
       render: (contact) => {
@@ -230,7 +230,7 @@ const Call = ({ call }) => {
     },
 
     {
-      title: "Work Phone No",
+      title: "Work Phone",
       dataIndex: "contact",
 
       render: (contact) => {

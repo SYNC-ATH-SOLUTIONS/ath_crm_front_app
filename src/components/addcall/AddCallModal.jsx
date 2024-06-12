@@ -11,7 +11,7 @@ import {
   Col,
   InputNumber,
 } from "antd";
-import { setLoading } from "../../redux/loadersSlice";
+import { setLoading, setButtonLoading } from "../../redux/loadersSlice";
 import { CreateCall } from "../../apicalls/call";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -27,6 +27,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.users) || {};
   const [project, setProject] = useState(null);
+  const { buttonLoading } = useSelector((state) => state.loaders);
   const [projectContacts, setProjectContacts] = useState(null);
   const [contactId, setContactId] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
@@ -81,7 +82,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
   const onFinish = async (values) => {
     try {
       console.log("Form values:", values);
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
 
       const {
         callType,
@@ -125,10 +126,10 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
         toast.error(response.message);
       }
 
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
       console.error("Error:", error);
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -145,9 +146,14 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
           <Button key="back" onClick={handleClose}>
             Cancel
           </Button>,
-          <Button key="submit" type="primary" onClick={() => form.submit()}>
-            Save Changes
-          </Button>,
+         <Button
+         key="submit"
+         type="primary"
+         onClick={() => form.submit()}
+         loading={buttonLoading}
+       >
+         {buttonLoading ? "loading" : "Save Changes"}
+       </Button>,
         ]}
       >
         <Form form={form} onFinish={onFinish} labelCol={{ span: 24 }}>

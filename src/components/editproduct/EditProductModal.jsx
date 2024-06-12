@@ -17,7 +17,7 @@ import { UpdateProduct, DeleteProductImage } from "../../apicalls/product";
 import { toast } from "react-hot-toast";
 import { GetAllCategories } from "../../apicalls/category";
 import { GetAllDiscounts } from "../../apicalls/discount";
-import { setLoading } from "../../redux/loadersSlice";
+import { setLoading, setButtonLoading } from "../../redux/loadersSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import { useParams } from "react-router-dom";
@@ -35,6 +35,7 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
   const dispatch = useDispatch();
   const [project, setProject] = useState(null);
   const { user } = useSelector((state) => state.users);
+  const { buttonLoading } = useSelector((state) => state.loaders);
   const [categoryNamesToIds, setCategoryNamesToIds] = useState({});
   const [discountCodesToIds, setDiscountCodesToIds] = useState({});
 
@@ -120,12 +121,12 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
 
   const onFinish = async (values) => {
     try {
+      dispatch(setButtonLoading(true));
       const formData = new FormData();
 
       // Ensure categories and discounts are arrays
-      formData.append('categories', values.categories || []);
-      formData.append('discounts', values.discounts || []);
-      
+      formData.append("categories", values.categories || []);
+      formData.append("discounts", values.discounts || []);
 
       Object.entries(values).forEach(([key, value]) => {
         if (key !== "categories" && key !== "discounts") {
@@ -133,12 +134,12 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
         }
       });
 
-      formData.append('updatedBy', user._id);
+      formData.append("updatedBy", user._id);
       files.forEach((file) => formData.append("attachments", file));
 
       // Log the form data before sending
-      console.log('Form data being sent:', values);
-      console.log('FormData entries:', Array.from(formData.entries()));
+      console.log("Form data being sent:", values);
+      console.log("FormData entries:", Array.from(formData.entries()));
 
       const response = await UpdateProduct(product._id, formData);
       if (response.success) {
@@ -148,7 +149,10 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       } else {
         throw new Error(response.message);
       }
+      dispatch(setButtonLoading(false));
     } catch (error) {
+      console.error("Error:", error);
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -178,7 +182,20 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       title="Edit Product"
       visible={showModal}
       onCancel={handleClose}
-      onOk={() => form.submit()}
+      footer={[
+        <Button key="back" onClick={handleClose}>
+          Cancel
+        </Button>,
+
+        <Button
+          key="submit"
+          type="primary"
+          onClick={() => form.submit()}
+          loading={buttonLoading}
+        >
+          {buttonLoading ? "loading" : "Save Changes"}
+        </Button>,
+      ]}
       width={800}
     >
       <Form form={form} layout="vertical" onFinish={onFinish}>
@@ -285,11 +302,11 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
         <Form.Item label="Upload Images">
           <Upload
             listType="picture-card"
-            fileList={files.map(file => ({
+            fileList={files.map((file) => ({
               uid: file.uid,
               name: file.name,
-              status: 'done',
-              url: URL.createObjectURL(file)
+              status: "done",
+              url: URL.createObjectURL(file),
             }))}
             beforeUpload={(file) => {
               handleBeforeUpload(file);
@@ -297,14 +314,14 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
             }}
             onRemove={handleRemove}
           >
-            {(files.length >= 8) ? null : (
+            {files.length >= 8 ? null : (
               <div>
                 <PlusOutlined />
                 <div style={{ marginTop: 8 }}>Select Files</div>
               </div>
             )}
           </Upload>
-          {(images && images.length > 0) && (
+          {images && images.length > 0 && (
             <div>
               <Text>Images</Text>
               <Space wrap style={{ marginTop: 10 }}>

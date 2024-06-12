@@ -14,7 +14,7 @@ import {
 import "./editcall.css";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { setLoading } from "../../redux/loadersSlice";
+import { setLoading, setButtonLoading } from "../../redux/loadersSlice";
 import { UpdateCall } from "../../apicalls/call";
 import toast from "react-hot-toast";
 import { getDateFormat } from "../../utils/helpers";
@@ -34,6 +34,7 @@ const EditCallModal = ({
   const { projectId } = useParams();
   const { user } = useSelector((state) => state.users);
   const dispatch = useDispatch();
+  const { buttonLoading } = useSelector((state) => state.loaders);
 
   useEffect(() => {
     if (call) {
@@ -55,7 +56,7 @@ const EditCallModal = ({
   const onFinish = async (values) => {
     console.log("Form values:", values);
     try {
-      dispatch(setLoading(true));
+      dispatch(setButtonLoading(true));
 
       const updatedCall = {
         ...call,
@@ -72,9 +73,9 @@ const EditCallModal = ({
       } else {
         throw new Error(response.message);
       }
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
     } catch (error) {
-      dispatch(setLoading(false));
+      dispatch(setButtonLoading(false));
       toast.error(error.message);
     }
   };
@@ -88,9 +89,14 @@ const EditCallModal = ({
         <Button key="back" onClick={handleClose}>
           Cancel
         </Button>,
-        <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Save Changes
-        </Button>,
+        <Button
+        key="submit"
+        type="primary"
+        onClick={() => form.submit()}
+        loading={buttonLoading}
+      >
+        {buttonLoading ? "loading" : "Save Changes"}
+      </Button>,
       ]}
     >
       <Form
