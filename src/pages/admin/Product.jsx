@@ -106,42 +106,62 @@ const Product = ({ product }) => {
     }
   }, [project, filters]);
 
-  // Function to fetch products
-  const getProducts = async () => {
-    try {
-      console.log("Fetching products with filters:", filters);
-      dispatch(setLoading(true));
-
-      let filtersToSend = { project: project?._id };
-
-      if (filters.createdBy !== "all") {
-        filtersToSend.createdBy = filters.createdBy;
-      }
-
-      if (filters.updatedBy !== "all") {
-        filtersToSend.updatedBy = filters.updatedBy;
-      }
-
-      const response = await GetAllProducts({
-        project: project?._id,
-        filters: filtersToSend,
-      });
-      dispatch(setLoading(false));
-      if (response.success) {
-        setProducts(response.data);
-      } else {
-        throw new Error(response.message);
-      }
-    } catch (error) {
-      dispatch(setLoading(false));
-      toast.error(error.message);
-    }
-  };
 
   const handleFilterChange = (field, value) => {
     console.log("Filter changed:", field, value);
-    setFilters({ ...filters, [field]: value });
+    // Ensure categories are sent as an array of valid ObjectId strings or as needed
+    if (field === "categories") {
+      setFilters({ ...filters, [field]: value.map(String) });
+    } else {
+      setFilters({ ...filters, [field]: value });
+    }
   };
+  
+
+
+// Function to fetch products
+const getProducts = async () => {
+  try {
+    console.log('Fetching products with filters:', filters);
+    dispatch(setLoading(true));
+
+    let filtersToSend = { project: project?._id };
+
+    if (filters.createdBy !== 'all') {
+      filtersToSend.createdBy = filters.createdBy;
+    }
+
+    if (filters.updatedBy !== 'all') {
+      filtersToSend.updatedBy = filters.updatedBy;
+    }
+
+    if (filters.categories.length > 0) {
+      filtersToSend.categories = filters.categories; // Ensure categories are sent as an array of strings
+    }
+
+    if (filters.discounts.length > 0) {
+      filtersToSend.discounts = filters.discounts;
+    }
+
+    const response = await GetAllProducts({
+      project: project?._id,
+      filters: filtersToSend,
+    });
+
+    dispatch(setLoading(false));
+    if (response.success) {
+      setProducts(response.data);
+    } else {
+      throw new Error(response.message);
+    }
+  } catch (error) {
+    dispatch(setLoading(false));
+    toast.error(error.message);
+  }
+};
+
+
+
 
   useEffect(() => {
     const categories = new Set();
@@ -494,19 +514,18 @@ const Product = ({ product }) => {
                   <div>
                     <span>Categories</span>
                     <Select
-                      mode="multiple"
-                      style={{ width: "100%" }}
-                      placeholder="Select categories"
-                      onChange={(value) =>
-                        handleFilterChange("categories", value)
-                      }
-                    >
-                      {uniqueCategories.map((category) => (
-                        <Option key={category} value={category}>
-                          {category}
-                        </Option>
-                      ))}
-                    </Select>
+  mode="multiple"
+  style={{ width: '100%' }}
+  placeholder="Select categories"
+  onChange={(value) => handleFilterChange('categories', value)}
+>
+  {uniqueCategories.map((category) => (
+    <Option key={category} value={category}>
+      {category}
+    </Option>
+  ))}
+</Select>
+
                   </div>
                 </Col>
                 <Col span={12}>

@@ -123,32 +123,42 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
     try {
       dispatch(setButtonLoading(true));
       const formData = new FormData();
-
-      // Ensure categories and discounts are arrays
-      formData.append("categories", values.categories || []);
-      formData.append("discounts", values.discounts || []);
-
+  
+      // Append form values to formData
       Object.entries(values).forEach(([key, value]) => {
         if (key !== "categories" && key !== "discounts") {
           formData.append(key, value);
         }
       });
-
+  
+      // Append categories and discounts
+      formData.append("categories", JSON.stringify(values.categories));
+      formData.append("discounts", JSON.stringify(values.discounts));
+  
+      // Append other necessary fields
       formData.append("updatedBy", user._id);
+      formData.append("project", project._id);  // Ensure the project ID is appended
       files.forEach((file) => formData.append("attachments", file));
-
+  
       // Log the form data before sending
       console.log("Form data being sent:", values);
       console.log("FormData entries:", Array.from(formData.entries()));
-
-      const response = await UpdateProduct(product._id, formData);
+  
+      const productId = product._id;
+  
+      const response = await UpdateProduct(productId, formData);
       if (response.success) {
         toast.success("Product updated successfully!");
+        form.resetFields(); // Reset the form fields
+        setFiles([]); // Clear the file list
+        setImages([]); // Clear the images list
         handleClose();
         reloadData();
       } else {
         throw new Error(response.message);
       }
+      console.log('Response:', response.data);
+      
       dispatch(setButtonLoading(false));
     } catch (error) {
       console.error("Error:", error);
@@ -156,7 +166,8 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       toast.error(error.message);
     }
   };
-
+  
+  
   const handleBeforeUpload = (file) => {
     setFiles((prevFiles) => [...prevFiles, file]);
     return false;
@@ -260,11 +271,15 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item label="Discounts" name="discounts">
+            <Form.Item
+              name="discounts"
+              label="Discounts"
+              rules={[{ required: true, message: "Please select the discounts!" }]}
+            >
               <Select mode="multiple" placeholder="Select discounts">
                 {discounts.map((discount) => (
                   <Option key={discount._id} value={discount._id}>
-                    {discount.discountCode} ({discount.discountPercentage}%)
+                    {discount.discountCode}
                   </Option>
                 ))}
               </Select>
@@ -272,11 +287,11 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
           </Col>
         </Row>
         <Row gutter={16}>
-          <Col span={12}>
+        <Col span={12}>
             <Form.Item
-              label="Categories"
               name="categories"
-              rules={[{ required: true, message: "Please select categories!" }]}
+              label="Categories"
+              rules={[{ required: true, message: "Please select the categories!" }]}
             >
               <Select mode="multiple" placeholder="Select categories">
                 {categories.map((category) => (
