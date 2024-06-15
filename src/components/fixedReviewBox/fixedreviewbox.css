@@ -3,7 +3,7 @@
 .fixed-review-box {
   position: fixed;
   bottom: 20px;
-  right: 20px;
+  left: 20px;
   padding: 10px;
   background-color: white;
   box-shadow: 0 4px 8px #fbc43a;
