@@ -27,6 +27,7 @@ import { GetAllTasks } from "../../apicalls/task";
 import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
 import { useMediaQuery } from "react-responsive";
+import "./admin.css";
 
 const { Option } = Select;
 
@@ -207,7 +208,7 @@ const Task = ({ task }) => {
             <div className="btn-toolbar mb-2 mb-md-0">
               <Popover title="Add Tasks">
                 <Button
-                  type="default"
+                  className="topbar-button-ath-color"
                   style={getButtonStyle()}
                   onClick={handleAddTask}
                   icon={<PlusOutlined />}
@@ -216,7 +217,7 @@ const Task = ({ task }) => {
 
               <Popover title="Filter Tasks">
                 <Button
-                  type="default"
+                   className="topbar-button-ath-color"
                   style={getButtonStyle()}
                   icon={<FilterOutlined />}
                   onClick={() => setShowFilterModal(true)}
@@ -225,7 +226,7 @@ const Task = ({ task }) => {
               <div className="btn-group me-3">
                 <Popover title="Task Settings">
                   <Button
-                    type="default"
+                    className="topbar-button-ath-color"
                     style={getAdditionalButtonStyle()}
                     icon={<ToolOutlined />}
                     disabled
@@ -234,7 +235,7 @@ const Task = ({ task }) => {
 
                 <Popover title="Export File">
                   <Button
-                    type="default"
+                    className="topbar-button-ath-color"
                     style={getAdditionalButtonStyle()}
                     icon={<ExportOutlined />}
                     disabled
@@ -268,7 +269,7 @@ const Task = ({ task }) => {
             footer={[
               <Button
                 key="submit"
-                type="primary"
+            className="save-button-ath-color"
                 onClick={() => {
                   setShowFilterModal(false);
                   getTasks(); // Fetch tasks with updated filters
@@ -276,7 +277,7 @@ const Task = ({ task }) => {
               >
                 Apply
               </Button>,
-              <Button key="cancel" onClick={() => setShowFilterModal(false)}>
+              <Button  className="cancel-button-ath-color" key="cancel" onClick={() => setShowFilterModal(false)}>
                 Cancel
               </Button>,
             ]}

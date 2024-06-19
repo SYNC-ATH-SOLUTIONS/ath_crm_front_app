@@ -27,6 +27,7 @@ import toast from "react-hot-toast";
 import { GetAllCalls } from "../../apicalls/call";
 import { getDateFormat } from "../../utils/helpers";
 import { useMediaQuery } from "react-responsive";
+import "./admin.css"
 
 const { Option } = Select;
 
@@ -292,7 +293,7 @@ const Call = ({ call }) => {
               <div className="btn-toolbar mb-2 mb-md-0">
                 <Popover title="Log Call">
                   <Button
-                    type="default"
+                  className="topbar-button-ath-color"
                     style={getButtonStyle()}
                     onClick={handleAddCall}
                     icon={<PlusOutlined />}
@@ -301,7 +302,7 @@ const Call = ({ call }) => {
 
                 <Popover title="Filter Calls">
                   <Button
-                    type="default"
+                  className="topbar-button-ath-color"
                     style={getButtonStyle()}
                     icon={<FilterOutlined />}
                     onClick={() => setShowFilterModal(true)}
@@ -311,7 +312,7 @@ const Call = ({ call }) => {
                 <div className="btn-group me-3">
                   <Popover title="Calls Settings">
                     <Button
-                      type="default"
+                       className="topbar-button-ath-color"
                       style={getAdditionalButtonStyle()}
                       icon={<ToolOutlined />}
                       disabled
@@ -320,7 +321,7 @@ const Call = ({ call }) => {
 
                   <Popover title="Export File">
                     <Button
-                      type="default"
+                      className="topbar-button-ath-color"
                       style={getAdditionalButtonStyle()}
                       icon={<ExportOutlined />}
                       disabled
@@ -353,8 +354,9 @@ const Call = ({ call }) => {
               onCancel={() => setShowFilterModal(false)}
               footer={[
                 <Button
+
                   key="submit"
-                  type="primary"
+                className="save-button-ath-color"
                   onClick={() => {
                     setShowFilterModal(false);
                     getCalls(); // Fetch tasks with updated filters
@@ -362,7 +364,7 @@ const Call = ({ call }) => {
                 >
                   Apply
                 </Button>,
-                <Button key="cancel" onClick={() => setShowFilterModal(false)}>
+                <Button  className="cancel-button-ath-color" key="cancel" onClick={() => setShowFilterModal(false)}>
                   Cancel
                 </Button>,
               ]}

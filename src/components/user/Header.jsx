@@ -20,6 +20,7 @@ import { SetNotifications, SetUser } from "../../redux/usersSlice";
 import { setLoading } from "../../redux/loadersSlice";
 import { GetAllNotifications } from "../../apicalls/notifications";
 import NotificationsModal from "../notification/NotificationsModal";
+// import "./usercomponents.css";
 
 const { Header } = Layout;
 

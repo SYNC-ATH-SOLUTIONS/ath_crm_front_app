@@ -19,6 +19,7 @@ import { UpdateCall } from "../../apicalls/call";
 import toast from "react-hot-toast";
 import { getDateFormat } from "../../utils/helpers";
 import moment from "moment";
+import "./editcall.css"
 
 const { Option } = Select;
 
@@ -86,12 +87,12 @@ const EditCallModal = ({
       open={showModal}
       onCancel={handleClose}
       footer={[
-        <Button key="back" onClick={handleClose}>
+        <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
           Cancel
         </Button>,
         <Button
         key="submit"
-        type="primary"
+     className="save-button-ath-color"
         onClick={() => form.submit()}
         loading={buttonLoading}
       >

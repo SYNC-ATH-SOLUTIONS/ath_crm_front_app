@@ -19,6 +19,7 @@ import { AddNotification } from "../../apicalls/notifications";
 import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { CountryDropdown, RegionDropdown } from "react-country-region-selector";
+import "./editcontact.css";
 
 // const { Option } = Select;
 
@@ -113,12 +114,12 @@ const EditContactModal = ({
       open={showModal}
       onCancel={handleClose}
       footer={[
-        <Button key="back" onClick={handleClose}>
+        <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
           Cancel
         </Button>,
         <Button
         key="submit"
-        type="primary"
+        className="save-button-ath-color"
         onClick={() => form.submit()}
         loading={buttonLoading}
       >

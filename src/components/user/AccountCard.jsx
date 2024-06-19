@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { GetProjectsByRole } from "../../apicalls/projects";
 import toast from "react-hot-toast";
 import { useMediaQuery } from "react-responsive";
+import "./usercomponents.css";
 
 const AccountCard = () => {
   const navigate = useNavigate();
@@ -93,7 +94,7 @@ const AccountCard = () => {
                 <Row justify="end">
                   <Col>
                     <Button
-                      type="primary"
+                    className="save-button-ath-color"
                       size="small"
                       onClick={() => handleNav(project._id)}
                     >

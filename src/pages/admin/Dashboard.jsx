@@ -56,7 +56,6 @@ const Dashboard = () => {
     fetchTasks();
   }, [projectId]);
 
-
   useEffect(() => {
     const fetchCalls = async () => {
       try {
@@ -74,37 +73,35 @@ const Dashboard = () => {
     fetchCalls();
   }, [projectId]);
 
+  // Define breakpoints
+  const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
 
-    // Define breakpoints
-    const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
-    const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
-  
-    const getButtonStyle = () => {
-      if (isMobile) {
-        return { marginRight: "8px" };
-      } else if (isTabletOrMobile) {
-        return { marginRight: "16px" };
-      } else {
-        return { marginRight: "60px" };
-      }
-    };
-  
-    const getAdditionalButtonStyle = () => {
-      if (isMobile) {
-        return { marginLeft: "8px" };
-      } else if (isTabletOrMobile) {
-        return { marginLeft: "16px" };
-      } else {
-        return { marginLeft: "60px" };
-      }
-    };
+  const getButtonStyle = () => {
+    if (isMobile) {
+      return { marginRight: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginRight: "16px" };
+    } else {
+      return { marginRight: "60px" };
+    }
+  };
 
+  const getAdditionalButtonStyle = () => {
+    if (isMobile) {
+      return { marginLeft: "8px" };
+    } else if (isTabletOrMobile) {
+      return { marginLeft: "16px" };
+    } else {
+      return { marginLeft: "60px" };
+    }
+  };
 
   return (
     <>
       <div className="container-fluid">
         <div className="row">
-        <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
+          <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
             <Sidebar projectId={projectId} />
           </div>
           <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
@@ -112,51 +109,46 @@ const Dashboard = () => {
               <h1 className="h2">Dashboard</h1>
               <div className="btn-toolbar mb-2 mb-md-0">
                 <div className="btn-group me-2">
-                <Popover title="Filter Products">
-                  <Button
-                    type="default"
-                    style={getButtonStyle()}
-                    icon={<FilterOutlined />}
-                    disabled
-                  />
-                </Popover>
-                <Popover title="Share Report">
+                  <Popover title="Filter Products">
                     <Button
-                      type="default"
+                      className="topbar-button-ath-color"
+                      style={getButtonStyle()}
+                      icon={<FilterOutlined />}
+                      disabled
+                    />
+                  </Popover>
+                  <Popover title="Share Report">
+                    <Button
+                      className="topbar-button-ath-color"
                       style={getAdditionalButtonStyle()}
-                      icon={<ShareAltOutlined/>}
+                      icon={<ShareAltOutlined />}
                       disabled
                     />
                   </Popover>
                 </div>
                 <Popover title="Calls Settings">
-                    <Button
-                      type="default"
-                      style={getAdditionalButtonStyle()}
-                      icon={<ToolOutlined />}
-                      disabled
-                    />
-                  </Popover>
+                  <Button
+                    className="topbar-button-ath-color"
+                    style={getAdditionalButtonStyle()}
+                    icon={<ToolOutlined />}
+                    disabled
+                  />
+                </Popover>
               </div>
             </div>
 
-      
-               {/* Dashboard cards starts */}
+            {/* Dashboard cards starts */}
 
-
-
-               <div className="mb-5 mt-5">
-              <DashboardCard 
-              contacts={contacts} 
-              tasks={tasks} 
-              calls={calls}
-              projectId={projectId} />
+            <div className="mb-5 mt-5">
+              <DashboardCard
+                contacts={contacts}
+                tasks={tasks}
+                calls={calls}
+                projectId={projectId}
+              />
             </div>
 
-
             {/* Dashboard cards ends */}
-
-           
 
             {/* Dashboard chartss starts */}
             <div className="mb-5 mt-5">

@@ -1,0 +1,27 @@
+.cancel-button-ath-color{
+   background-color: #ff4d4f!important;
+   border-color: #ff4d4f !important;
+   color: #fff !important;
+   border-radius: 5px;
+  }
+ 
+  .cancel-button-ath-color:hover{
+   background-color: #ffff!important;
+   border-color: #fbc43a!important;
+   color: #ff4d4f !important;
+   border-radius: 5px;
+  }
+ 
+  .save-button-ath-color{
+   background-color: #fbc43a !important;
+   border-color: #fbc43a !important;
+   color: #ffffff ;
+   border-radius: 5px;
+  }
+ 
+  .save-button-ath-color:hover{
+   background-color: #ffffff !important;
+   border-color: #fbc43a !important;
+   color: #082e67  !important;
+   border-radius: 5px;
+  }

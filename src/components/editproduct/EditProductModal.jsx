@@ -21,6 +21,7 @@ import { setLoading, setButtonLoading } from "../../redux/loadersSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { GetProjectById } from "../../apicalls/projects";
 import { useParams } from "react-router-dom";
+import "./editproduct.css";
 
 const { Option } = Select;
 const { Text } = Typography;
@@ -194,13 +195,13 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
       visible={showModal}
       onCancel={handleClose}
       footer={[
-        <Button key="back" onClick={handleClose}>
+        <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
           Cancel
         </Button>,
 
         <Button
           key="submit"
-          type="primary"
+        className="save-button-ath-color"
           onClick={() => form.submit()}
           loading={buttonLoading}
         >

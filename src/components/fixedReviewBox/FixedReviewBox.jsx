@@ -88,7 +88,7 @@ const FixedReviewBox = () => {
                   Submit Review
                 </Button>
               </Form.Item>
-            </Form>
+            </Form> 
           )}
         </>
 
@@ -100,7 +100,6 @@ const FixedReviewBox = () => {
           footer={[
             <Button
               key="submit"
-              type="primary"
               className="ath-review-button"
               onClick={handleOk}
             >

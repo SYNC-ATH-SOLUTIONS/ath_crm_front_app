@@ -21,7 +21,7 @@ import { useParams } from "react-router-dom";
 import { CreateProduct } from "../../apicalls/product";
 import { GetAllCategories } from "../../apicalls/category";
 import { GetAllDiscounts } from "../../apicalls/discount";
-
+import "./addproduct.css";
 
 const { Option } = Select;
 
@@ -171,12 +171,12 @@ const AddProductModal = ({
       visible={showModal}
       onCancel={handleClose}
       footer={[
-        <Button key="back" onClick={handleClose}>
+        <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
           Cancel
         </Button>,
        <Button
        key="submit"
-       type="primary"
+      className="save-button-ath-color"
        onClick={() => form.submit()}
        loading={buttonLoading}
      >

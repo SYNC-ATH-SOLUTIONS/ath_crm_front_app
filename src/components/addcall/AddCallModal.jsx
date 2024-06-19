@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import { useParams } from "react-router-dom";
 import { GetProjectById } from "../../apicalls/projects";
 import { GetAllContacts } from "../../apicalls/contact";
+import "./addcall.css"
 
 const { Option } = Select;
 
@@ -143,12 +144,12 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
         open={showModal}
         onCancel={handleClose}
         footer={[
-          <Button key="back" onClick={handleClose}>
+          <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
             Cancel
           </Button>,
          <Button
          key="submit"
-         type="primary"
+        className="save-button-ath-color"
          onClick={() => form.submit()}
          loading={buttonLoading}
        >

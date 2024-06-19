@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AddNotification } from "../../apicalls/notifications";
 import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
+import "./edittask.css";
 
 const { Option } = Select;
 
@@ -91,12 +92,12 @@ const EditTaskModal = ({
       open={showModal}
       onCancel={handleClose}
       footer={[
-        <Button key="back" onClick={handleClose}>
+        <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
           Cancel
         </Button>,
        <Button
        key="submit"
-       type="primary"
+     className="save-button-ath-color"
        onClick={() => form.submit()}
        loading={buttonLoading}
      >

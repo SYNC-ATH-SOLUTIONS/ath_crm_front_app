@@ -27,6 +27,8 @@ import { GetAllContacts } from "../../apicalls/contact";
 import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
 import { useMediaQuery } from "react-responsive";
+import "./admin.css"
+
 
 const { Option } = Select;
 
@@ -243,7 +245,7 @@ const Contact = ({ contact }) => {
               <div className="btn-toolbar mb-2 mb-md-0">
                 <Popover title="Add Contacts">
                   <Button
-                    type="default"
+                   className="topbar-button-ath-color"
                     style={getButtonStyle()}
                     onClick={handleAddContact}
                     icon={<PlusOutlined />}
@@ -252,7 +254,7 @@ const Contact = ({ contact }) => {
 
                 <Popover title="Filter Contacts">
                   <Button
-                    type="default"
+                     className="topbar-button-ath-color"
                     style={getButtonStyle()}
                     icon={<FilterOutlined />}
                     onClick={() => setShowFilterModal(true)}
@@ -262,7 +264,7 @@ const Contact = ({ contact }) => {
                 <div className="btn-group me-3">
                   <Popover title="Contact Settings">
                     <Button
-                      type="default"
+                     className="topbar-button-ath-color"
                       style={getAdditionalButtonStyle()}
                       icon={<ToolOutlined />}
                       disabled
@@ -271,7 +273,7 @@ const Contact = ({ contact }) => {
 
                   <Popover title="Import File">
                     <Button
-                      type="default"
+                     className="topbar-button-ath-color"
                       style={getAdditionalButtonStyle()}
                       icon={<ImportOutlined />}
                       disabled
@@ -280,7 +282,7 @@ const Contact = ({ contact }) => {
 
                   <Popover title="Export File">
                     <Button
-                      type="default"
+                       className="topbar-button-ath-color"
                       style={getAdditionalButtonStyle()}
                       icon={<ExportOutlined />}
                       disabled
@@ -312,7 +314,7 @@ const Contact = ({ contact }) => {
               footer={[
                 <Button
                   key="submit"
-                  type="primary"
+                 className="save-button-ath-color"
                   onClick={() => {
                     setShowFilterModal(false);
                     getContacts(); // Fetch tasks with updated filters
@@ -320,7 +322,7 @@ const Contact = ({ contact }) => {
                 >
                   Apply
                 </Button>,
-                <Button key="cancel" onClick={() => setShowFilterModal(false)}>
+                <Button className="cancel-button-ath-color" key="cancel" onClick={() => setShowFilterModal(false)}>
                   Cancel
                 </Button>,
               ]}

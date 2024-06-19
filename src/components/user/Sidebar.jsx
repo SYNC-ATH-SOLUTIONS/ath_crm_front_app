@@ -13,12 +13,12 @@ import {
   HomeOutlined,
   LinkOutlined,
   LogoutOutlined,
-  NodeIndexOutlined,
+ 
   OrderedListOutlined,
   PhoneOutlined,
   SettingOutlined,
   ShopOutlined,
-  SlidersOutlined,
+
   TagsOutlined,
   ThunderboltOutlined,
   TrophyOutlined,
@@ -106,18 +106,11 @@ const Sidebar = () => {
           Tasks
         </NavLink>
       </Menu.Item>
-      <SubMenu key="deals" icon={<TrophyOutlined />} title="Deals">
-        <Menu.Item key="allDeals" icon={<SlidersOutlined />}>
-          <NavLink to={`/deal/project/${projectId}`}>
-            All Deals
-          </NavLink>
-        </Menu.Item>
-        <Menu.Item key="managePipeline" icon={<NodeIndexOutlined />}>
-          <NavLink to={`/deal/pipeline/project/${projectId}`}>
-            Manage Pipeline
-          </NavLink>
-        </Menu.Item>
-      </SubMenu>
+      <Menu.Item key="deals" icon={<TrophyOutlined />}>
+      <NavLink to={`/deal/project/${projectId}`}>
+      All Deals
+        </NavLink>
+      </Menu.Item>
       <Menu.Item key="products" icon={<ShopOutlined />}>
         <NavLink to={`/product/project/${projectId}`}>
           Products
