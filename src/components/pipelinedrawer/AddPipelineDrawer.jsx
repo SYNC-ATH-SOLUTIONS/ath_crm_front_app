@@ -91,16 +91,9 @@ const AddPipelineDrawer = ({ open, onClose, initialPipeline, reloadData }) => {
 
   const onFinish = async (values) => {
     try {
-      console.log("Form values:", values);
       dispatch(setButtonLoading(true));
-
       const { pipelineName, progressPercentage } = values;
-
-      let pipelineId = null;
-      if (initialPipeline) {
-        pipelineId = initialPipeline._id;
-      }
-
+      let pipelineId = initialPipeline ? initialPipeline._id : null;
       const data = {
         project: project._id,
         pipelineName,
@@ -111,28 +104,24 @@ const AddPipelineDrawer = ({ open, onClose, initialPipeline, reloadData }) => {
       };
 
       const response = await CreatePipeline(data);
-      console.log("Response:", response);
-
       if (response.success) {
-        form.resetFields(); // Clear the form input
-        getPipelines(); // Refresh the discounts list
+        form.resetFields();
+        getPipelines();
         toast.success(response.message);
         showChildrenDrawer();
       } else {
-        toast.error(response.message); // Display the error message from the response
+        toast.error(response.message);
       }
-
       dispatch(setButtonLoading(false));
     } catch (error) {
       console.error("Error:", error);
       dispatch(setButtonLoading(false));
-
       if (
         error.response &&
         error.response.data &&
         error.response.data.message
       ) {
-        toast.error(error.response.data.message); // Display the specific error message from the backend
+        toast.error(error.response.data.message);
       } else {
         toast.error("An unexpected error occurred");
       }
@@ -205,13 +194,27 @@ const AddPipelineDrawer = ({ open, onClose, initialPipeline, reloadData }) => {
 
             <Col span={24}>
               <Form.Item
-                label={<span className="form-label">Progress Percentage,</span>}
+                label={<span className="form-label">Progress Percentage</span>}
                 name="progressPercentage"
                 className="form-item-centered"
                 rules={[
                   {
                     required: true,
                     message: "Please set pipeline percentage!",
+                  },
+                  {
+                    type: "number",
+                    min: 10,
+                    max: 100,
+                    message: "Percentage must be between 10 and 100!",
+                  },
+                  {
+                    validator: (_, value) =>
+                      value % 10 === 0
+                        ? Promise.resolve()
+                        : Promise.reject(
+                            new Error("Percentage must be a multiple of 10!")
+                          ),
                   },
                 ]}
               >
