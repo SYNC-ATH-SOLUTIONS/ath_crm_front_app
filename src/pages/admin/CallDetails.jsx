@@ -6,7 +6,7 @@ import {
   Col,
   Input,
   Popconfirm,
-  Row,
+  Row, 
   Form,
   Mentions,
   Popover,
@@ -28,7 +28,7 @@ import {
   GetCommentsByCallId,
 } from "../../apicalls/call";
 import moment from "moment";
-import { getDateFormat } from "../../utils/helpers";
+import { getDateFormat } from "../../utils/helpers"; 
 import { AddNotification } from "../../apicalls/notifications";
 import { useMediaQuery } from "react-responsive";
 
@@ -115,7 +115,7 @@ const CallDetails = () => {
       if (response.success) {
         toast.success(response.message);
         // Redirect to call listing page or any other desired action after successful deletion
-        navigate(`/product/project/${projectId}`);
+        navigate(`/call/project/${projectId}`);
       } else {
         throw new Error(response.message);
       }

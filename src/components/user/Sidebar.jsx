@@ -13,12 +13,10 @@ import {
   HomeOutlined,
   LinkOutlined,
   LogoutOutlined,
- 
   OrderedListOutlined,
   PhoneOutlined,
   SettingOutlined,
   ShopOutlined,
-
   TagsOutlined,
   ThunderboltOutlined,
   TrophyOutlined,
@@ -85,49 +83,46 @@ const Sidebar = () => {
   };
 
   const renderMenuItems = () => (
-    <Menu mode="inline"  className="mt-5 shadow-right border-right">
+    <Menu mode="inline" className="mt-5 shadow-right border-right">
       <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
-        <NavLink to={`/dashboard/project/${projectId}`}>
-          Dashboard
-        </NavLink>
+        <NavLink to={`/dashboard/project/${projectId}`}>Dashboard</NavLink>
       </Menu.Item>
       <Menu.Item key="contact" icon={<ContactsOutlined />}>
-        <NavLink to={`/contact/project/${projectId}`}>
-          Contact
-        </NavLink>
+        <NavLink to={`/contact/project/${projectId}`}>Contact</NavLink>
       </Menu.Item>
       <Menu.Item key="calls" icon={<PhoneOutlined />}>
-        <NavLink to={`/call/project/${projectId}`}>
-          Calls
-        </NavLink>
+        <NavLink to={`/call/project/${projectId}`}>Calls</NavLink>
       </Menu.Item>
       <Menu.Item key="tasks" icon={<OrderedListOutlined />}>
-        <NavLink to={`/task/project/${projectId}`}>
-          Tasks
-        </NavLink>
+        <NavLink to={`/task/project/${projectId}`}>Tasks</NavLink>
       </Menu.Item>
       <Menu.Item key="deals" icon={<TrophyOutlined />}>
-      <NavLink to={`/deal/project/${projectId}`}>
-      All Deals
-        </NavLink>
+        <NavLink to={`/deal/project/${projectId}`}>All Deals</NavLink>
       </Menu.Item>
       <Menu.Item key="products" icon={<ShopOutlined />}>
-        <NavLink to={`/product/project/${projectId}`}>
-          Products
-        </NavLink>
+        <NavLink to={`/product/project/${projectId}`}>Products</NavLink>
       </Menu.Item>
-      <Menu.Item key="tickets" icon={<TagsOutlined />}>
-        <NavLink to={`/ticket/project/${projectId}`}>
-          Tickets
-        </NavLink>
+      <Menu.Item
+        key="tickets"
+        icon={<TagsOutlined />}
+        disabled={disabledItem === "tickets"}
+        onClick={() => handleClick("tickets")}
+      >
+        Tickets{" "}
+        {disabledItem === "tickets" && (
+          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+        )}
       </Menu.Item>
       <Menu.Item
         key="socials"
-        icon={<CommentOutlined />}
+        icon={<TagsOutlined />}
         disabled={disabledItem === "socials"}
         onClick={() => handleClick("socials")}
       >
-        Socials {disabledItem === "socials" && <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>}
+        Socials{" "}
+        {disabledItem === "socials" && (
+          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+        )}
       </Menu.Item>
       <Menu.Item
         key="meetings"
@@ -135,7 +130,10 @@ const Sidebar = () => {
         disabled={disabledItem === "meetings"}
         onClick={() => handleClick("meetings")}
       >
-        Meetings {disabledItem === "meetings" && <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>}
+        Meetings{" "}
+        {disabledItem === "meetings" && (
+          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+        )}
       </Menu.Item>
       <Menu.Item
         key="reports"
@@ -143,7 +141,10 @@ const Sidebar = () => {
         disabled={disabledItem === "reports"}
         onClick={() => handleClick("reports")}
       >
-        Reports {disabledItem === "reports" && <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>}
+        Reports{" "}
+        {disabledItem === "reports" && (
+          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+        )}
       </Menu.Item>
       <Menu.Item
         key="marketplace"
@@ -151,7 +152,10 @@ const Sidebar = () => {
         disabled={disabledItem === "marketplace"}
         onClick={() => handleClick("marketplace")}
       >
-        SYNC APPS {disabledItem === "marketplace" && <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>}
+        SYNC APPS{" "}
+        {disabledItem === "marketplace" && (
+          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+        )}
       </Menu.Item>
       <Menu.Item
         key="syncbots"
@@ -159,18 +163,17 @@ const Sidebar = () => {
         disabled={disabledItem === "syncbots"}
         onClick={() => handleClick("syncbots")}
       >
-        SYNC BOTS {disabledItem === "syncbots" && <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>}
+        SYNC BOTS{" "}
+        {disabledItem === "syncbots" && (
+          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
+        )}
       </Menu.Item>
-      <Menu.Divider color="#082e67"/>
+      <Menu.Divider color="#082e67" />
       <Menu.Item key="account" icon={<HomeOutlined />}>
-        <NavLink to="/account">
-          My Account
-        </NavLink>
+        <NavLink to="/account">My Account</NavLink>
       </Menu.Item>
       <Menu.Item key="settings" icon={<SettingOutlined />}>
-        <NavLink to={`/setting/project/${projectId}`}>
-          Project Settings
-        </NavLink>
+        <NavLink to={`/setting/project/${projectId}`}>Project Settings</NavLink>
       </Menu.Item>
       <Menu.Item key="logout" icon={<LogoutOutlined />}>
         <Popconfirm
@@ -199,7 +202,15 @@ const Sidebar = () => {
       ) : (
         // Show drawer and toggle icons on smaller screens
         <>
-          <div style={{ display: 'flex', justifyContent: 'flex-start', padding: '10px', marginTop:"10px", marginBottom:"10px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-start",
+              padding: "10px",
+              marginTop: "10px",
+              marginBottom: "10px",
+            }}
+          >
             {drawerVisible ? (
               <MenuFoldOutlined onClick={toggleDrawer} />
             ) : (

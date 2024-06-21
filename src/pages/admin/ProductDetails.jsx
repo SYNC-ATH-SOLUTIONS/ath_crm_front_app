@@ -41,7 +41,7 @@ const ProductDetails = () => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
 
-  useEffect(() => {
+  useEffect(() => { 
     fetchProductDetails();
     fetchProjectMembers();
     fetchComments();
@@ -267,7 +267,7 @@ const ProductDetails = () => {
                                   <span style={{ fontSize: "12px" }}>
                                     Product price:
                                   </span>
-                                }
+                                } 
                                 className="form-col"
                               >
                              <Input value={`₦${product.price}`} readOnly />
