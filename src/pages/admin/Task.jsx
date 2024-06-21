@@ -9,6 +9,7 @@ import {
   Row,
   Col,
   Popover,
+  DatePicker,
 } from "antd";
 import {
   PlusOutlined,
@@ -28,11 +29,14 @@ import { getDateFormat } from "../../utils/helpers";
 import { GetProjectById } from "../../apicalls/projects";
 import { useMediaQuery } from "react-responsive";
 import "./admin.css";
+import moment from "moment";
 
 const { Option } = Select;
+const { RangePicker } = DatePicker;
 
 const Task = ({ task }) => {
   const [filters, setFilters] = useState({
+    createdAt: "all",
     status: "all",
     assignedTo: "all",
     assignedBy: "all",
@@ -79,6 +83,13 @@ const Task = ({ task }) => {
       // Handle filtering logic for createdBy field
       if (filters.assignedBy !== "all") {
         filtersToSend.assignedBy = filters.assignedBy;
+      }
+
+      // Convert createdAt filters to JavaScript Date format
+      if (filters.createdAt && filters.createdAt !== "all") {
+        filtersToSend.createdAt = filters.createdAt.map(
+          (date) => new Date(date)
+        );
       }
 
       // Include filters for gender and assignedTo if they are not "all"
@@ -136,6 +147,13 @@ const Task = ({ task }) => {
 
   const columns = [
     {
+      title: "Date",
+      dataIndex: "createdAt",
+
+      render: (text, record) => getDateFormat(text, "datetime"),
+    },
+
+    {
       title: "Task Name",
       dataIndex: "taskName",
 
@@ -155,12 +173,7 @@ const Task = ({ task }) => {
       render: (text, record) =>
         record?.assignedBy?.firstName + " " + record?.assignedBy?.lastName,
     },
-    {
-      title: "Assigned On",
-      dataIndex: "createdAt",
 
-      render: (text, record) => getDateFormat(text, "datetime"),
-    },
     {
       title: "Task Status",
       dataIndex: "status",
@@ -191,6 +204,67 @@ const Task = ({ task }) => {
     },
   };
 
+  const handleFilterChange = (key, value) => {
+    setFilters({
+      ...filters,
+      [key]: value,
+    });
+  };
+
+  const handleDateRangeChange = (dates) => {
+    if (dates) {
+      setFilters({
+        ...filters,
+        createdAt: dates,
+      });
+    } else {
+      setFilters({
+        ...filters,
+        createdAt: "all",
+      });
+    }
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      createdAt: "all",
+      createdBy: "all",
+      dealStatus: "all",
+      paymentType: "all",
+    });
+  };
+
+  // Function to handle preset date selections
+  const handlePresetDate = (preset) => {
+    let startDate, endDate;
+
+    switch (preset) {
+      case "today":
+        startDate = moment().startOf("day");
+        endDate = moment().endOf("day");
+        break;
+      case "yesterday":
+        startDate = moment().subtract(1, "day").startOf("day");
+        endDate = moment().subtract(1, "day").endOf("day");
+        break;
+      case "last7days":
+        startDate = moment().subtract(6, "days").startOf("day");
+        endDate = moment().endOf("day");
+        break;
+      case "thismonth":
+        startDate = moment().startOf("month");
+        endDate = moment().endOf("month");
+        break;
+      default:
+        return;
+    }
+
+    setFilters({
+      ...filters,
+      createdAt: [startDate, endDate],
+    });
+  };
+
   useEffect(() => {
     getTasks();
   }, [filters]);
@@ -217,7 +291,7 @@ const Task = ({ task }) => {
 
               <Popover title="Filter Tasks">
                 <Button
-                   className="topbar-button-ath-color"
+                  className="topbar-button-ath-color"
                   style={getButtonStyle()}
                   icon={<FilterOutlined />}
                   onClick={() => setShowFilterModal(true)}
@@ -246,6 +320,29 @@ const Task = ({ task }) => {
           </div>
 
           <h2 className="mt-5">All Task</h2>
+          <div style={{ marginTop: "20px", marginBottom: "20px" }}>
+            <Button
+              onClick={() => handlePresetDate("today")}
+              style={{ marginRight: "10px" }}
+            >
+              Today
+            </Button>
+            <Button
+              onClick={() => handlePresetDate("yesterday")}
+              style={{ marginRight: "10px" }}
+            >
+              Yesterday
+            </Button>
+            <Button
+              onClick={() => handlePresetDate("last7days")}
+              style={{ marginRight: "10px" }}
+            >
+              Last 7 Days
+            </Button>
+            <Button onClick={() => handlePresetDate("thismonth")}>
+              This Month
+            </Button>
+          </div>
           <div className="table-responsive">
             <AntTable
               columns={columns}
@@ -259,7 +356,6 @@ const Task = ({ task }) => {
             showModal={showAddTaskModal}
             handleClose={() => setShowAddTaskModal(false)}
             project={project}
-            reloadData={getTasks}
             initialTask={task} // Pass initialTask here instead of task
           />
           <Modal
@@ -269,7 +365,7 @@ const Task = ({ task }) => {
             footer={[
               <Button
                 key="submit"
-            className="save-button-ath-color"
+                className="save-button-ath-color"
                 onClick={() => {
                   setShowFilterModal(false);
                   getTasks(); // Fetch tasks with updated filters
@@ -277,23 +373,61 @@ const Task = ({ task }) => {
               >
                 Apply
               </Button>,
-              <Button  className="cancel-button-ath-color" key="cancel" onClick={() => setShowFilterModal(false)}>
+              <Button
+                className="cancel-button-ath-color"
+                key="cancel"
+                onClick={() => setShowFilterModal(false)}
+              >
                 Cancel
+              </Button>,
+              <Button
+                key="reset"
+                className="reset-button-ath-color"
+                onClick={() => {
+                  resetFilters();
+                  getTasks();
+                }}
+              >
+                Reset
               </Button>,
             ]}
           >
-            <Row>
+            <Row gutter={[16, 16]}>
+              <Col span={12}>
+                <div>
+                  <span>Created At</span>
+                  <RangePicker
+                    style={{ width: "100%" }}
+                    onChange={handleDateRangeChange}
+                    ranges={{
+                      Today: [moment().startOf("day"), moment().endOf("day")],
+                      Yesterday: [
+                        moment().subtract(1, "day").startOf("day"),
+                        moment().subtract(1, "day").endOf("day"),
+                      ],
+                      "Last 7 Days": [
+                        moment().subtract(6, "days").startOf("day"),
+                        moment().endOf("day"),
+                      ],
+                      "This Month": [
+                        moment().startOf("month"),
+                        moment().endOf("month"),
+                      ],
+                    }}
+                  />
+                </div>
+              </Col>
+
               <Col span={12}>
                 <div>
                   <span>Status</span>
                   <Select
                     defaultValue="all"
-                    style={{ width: 120 }}
-                    onChange={(value) =>
-                      setFilters({ ...filters, status: value })
-                    }
+                    style={{ width: "100%" }}
+                    onChange={(value) => handleFilterChange("status", value)}
+                    value={filters.status}
                   >
-                    <Option value="all">All</Option>
+                    ><Option value="all">All</Option>
                     <Option value="pending">Pending</Option>
                     <Option value="inprogress">In Progress</Option>
                     <Option value="completed">Completed</Option>
@@ -302,26 +436,38 @@ const Task = ({ task }) => {
               </Col>
               <Col span={12}>
                 <div>
-                  <span>Created By</span>
+                  <span>Assigned By</span>
                   <Select
                     defaultValue="all"
-                    style={{ width: 120 }}
+                    style={{ width: "100%" }}
                     onChange={(value) =>
-                      setFilters({ ...filters, assignedBy: value })
+                      handleFilterChange("assignedBy", value)
                     }
+                    value={filters.assignedBy}
                   >
                     <Option value="all">All</Option>
                     {project?.members
                       ?.filter((m) =>
-                        ["owner", "admin", "employee",
-                        "finance", "credit recorvery", 
-                        "projects", "logistics", "customer service",
-                        "sales", "iot", "software developer", 
-                        "human reasources", "digital marketing",
-                        "engineer", "operations", "visuals", 
-                        "advertising", "intern"].includes(
-                          m.role.toLowerCase()
-                        )
+                        [
+                          "owner",
+                          "admin",
+                          "employee",
+                          "finance",
+                          "credit recorvery",
+                          "projects",
+                          "logistics",
+                          "customer service",
+                          "sales",
+                          "iot",
+                          "software developer",
+                          "human reasources",
+                          "digital marketing",
+                          "engineer",
+                          "operations",
+                          "visuals",
+                          "advertising",
+                          "intern",
+                        ].includes(m.role.toLowerCase())
                       )
                       .map((m) => (
                         <Option key={m.user._id} value={m.user._id}>
@@ -332,31 +478,41 @@ const Task = ({ task }) => {
                   {/* {console.log("Assigned By options:", project?.members)} */}
                 </div>
               </Col>
-            </Row>
 
-            <Row>
               <Col span={12}>
                 <div className="mt-3">
                   <span>Assigned To</span>
                   <Select
                     defaultValue="all"
-                    style={{ width: 120 }}
+                    style={{ width: "100%" }}
                     onChange={(value) =>
-                      setFilters({ ...filters, assignedTo: value })
+                      handleFilterChange("assignedTo", value)
                     }
+                    value={filters.assignedTo}
                   >
                     <Option value="all">All</Option>
                     {project?.members
                       ?.filter((m) =>
-                        ["owner", "admin", "employee",
-                        "finance", "credit recorvery", 
-                        "projects", "logistics", "customer service",
-                        "sales", "iot", "software developer", 
-                        "human reasources", "digital marketing",
-                        "engineer", "operations", "visuals", 
-                        "advertising", "intern"].includes(
-                          m.role.toLowerCase()
-                        )
+                        [
+                          "owner",
+                          "admin",
+                          "employee",
+                          "finance",
+                          "credit recorvery",
+                          "projects",
+                          "logistics",
+                          "customer service",
+                          "sales",
+                          "iot",
+                          "software developer",
+                          "human reasources",
+                          "digital marketing",
+                          "engineer",
+                          "operations",
+                          "visuals",
+                          "advertising",
+                          "intern",
+                        ].includes(m.role.toLowerCase())
                       )
                       .map((m) => (
                         <Option key={m.user._id} value={m.user._id}>

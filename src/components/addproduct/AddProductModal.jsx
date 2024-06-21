@@ -102,7 +102,7 @@ const AddProductModal = ({
       }
     };
 
-    if (project) {
+    if (project) { 
       fetchCategories();
       fetchDiscounts();
     }
@@ -115,7 +115,7 @@ const AddProductModal = ({
       if (initialProduct) {
         productId = initialProduct._id;
       }
-
+ 
       dispatch(setButtonLoading(true));
       const formData = new FormData();
 
@@ -140,7 +140,7 @@ const AddProductModal = ({
       files.forEach((file) => {
         formData.append("attachments", file.originFileObj);
       });
-
+ 
       const response = await CreateProduct(formData);
       if (response.success) {
         form.resetFields(); // Reset the form fields
