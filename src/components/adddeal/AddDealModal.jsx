@@ -374,7 +374,6 @@ const AddDealModal = ({ showModal, handleClose, reloadData, initialDeal }) => {
                 ]}
               >
                 <Select
-                  mode="multiple"
                   placeholder="Select pipeline"
                   style={{ width: "170px" }}
                   onChange={(value) => {

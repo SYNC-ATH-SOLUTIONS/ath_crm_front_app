@@ -15,3 +15,5 @@ export const UpdatePipeline = async (pipeline) =>
 
 export const DeletePipeline = async (id) =>
   apiRequest("post", "/api/pipelines/delete-pipeline", { _id: id });
+
+  

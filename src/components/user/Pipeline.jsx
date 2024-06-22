@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Steps } from 'antd';
-import { GetAllPipelines} from '../../apicalls/pipeline';
+import { CheckOutlined, LoadingOutlined, TrophyOutlined } from '@ant-design/icons';
+import { GetAllPipelines } from '../../apicalls/pipeline';
 import { useDispatch } from 'react-redux';
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { useParams } from 'react-router-dom';
 import { GetProjectById } from '../../apicalls/projects';
 
-const Pipeline = () => {
+const Pipeline = ({ dealPipeline }) => {
   const { projectId } = useParams();
   const [projectPipelines, setProjectPipelines] = useState([]);
   const [project, setProject] = useState(null);
@@ -54,58 +55,51 @@ const Pipeline = () => {
     if (project) {
       fetchPipelines();
     }
-  }, [dispatch, project]);
+  }, [dispatch, project, dealPipeline]);
 
   if (projectPipelines.length === 0) {
     return <p>Loading pipeline data...</p>;
   }
 
-  // Sort pipelines by progressPercentage from lowest to highest
   const sortedPipelines = projectPipelines.slice().sort((a, b) => a.progressPercentage - b.progressPercentage);
+  const currentStepIndex = sortedPipelines.findIndex(pipeline => pipeline._id === dealPipeline);
 
   const steps = sortedPipelines.map((pipeline, index) => {
-    let status = 'process';
-    if (pipeline.progressPercentage === 100) {
-      status = 'finish';
-    } else if (index === 0) {
-      status = 'wait';
+    let icon = null;
+    let color = '';
+
+    if (index < currentStepIndex) {
+      icon = <CheckOutlined />;
+    } else if (index === currentStepIndex) {
+      icon = <LoadingOutlined />;
+      color = 'grey';
+    } else if (index === sortedPipelines.length - 1 && pipeline.progressPercentage === 100) {
+      icon = <TrophyOutlined />;
+      color = 'green';
     }
 
     return {
       title: pipeline.pipelineName,
       description: pipeline.progressPercentage ? `${pipeline.progressPercentage}%` : '',
-      status,
+      icon,
+      color,
     };
-  });
-
-  // Custom CSS for connecting lines
-  const stepLines = steps.map((step, index) => {
-    if (index === 0) return null; // No line before the first step
-    const lineStyle = {
-      height: '20px', // Adjust based on your design
-      margin: '0 4px', // Adjust spacing between steps
-    };
-    return <div key={index} style={lineStyle}></div>;
   });
 
   return (
     <div className='container shadow'>
       <p>Pipeline Steps</p>
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <Steps current={steps.findIndex(step => step.status === 'process')} direction="horizontal">
-          {steps.map((step, index) => (
-            <Steps.Step
-            className='fs-2 display-8'
-              key={index}
-              title={step.title}
-              description={step.description}
-              status={step.status}
-              icon={step.status === 'finish' ? <span>&#10003;</span> : null}
-            />
-          ))}
-        </Steps>
-        {stepLines}
-      </div>
+      <Steps current={currentStepIndex} direction="horizontal">
+        {steps.map((step, index) => (
+          <Steps.Step
+            key={index}
+            title={step.title}
+            description={step.description}
+            icon={step.icon}
+            style={{ color: step.color }}
+          />
+        ))}
+      </Steps>
     </div>
   );
 };

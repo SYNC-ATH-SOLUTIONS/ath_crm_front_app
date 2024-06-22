@@ -263,6 +263,10 @@ const DealsDetails = () => {
     }
   };
 
+  const handleReloadData = () => {
+    fetchDealDetails();
+  };
+
   console.log("Deal:", deal);
   console.log("Pipeline:", pipeline);
 
@@ -304,27 +308,33 @@ const DealsDetails = () => {
                       style={getAdditionalButtonStyle()}
                       icon={<DeleteOutlined />}
                     />
-                  </Popconfirm>
+                  </Popconfirm> 
                 )}
               </div>
-              <EditDealModal
-                showModal={showModal}
-                handleClose={handleCloseModal}
-                reloadData={fetchDealDetails}
-                deal={deal}
-                projectMembers={projectMembers}
-              />
+        
             </div>
 
             <div className="container">
               <div className="mt-5">
                 <h4 className="h4 mt-3">Deal pipeline</h4>
-                {deal && deal.pipeline ? (
-  <Pipeline dealPipeline={deal.pipeline._id} />
-) : (
-  <p>Loading pipeline data...</p>
-)}
+              
 
+                {deal && (
+        <>
+        
+        <Pipeline dealPipeline={deal.pipeline} />
+              
+              <EditDealModal
+              showModal={showModal}
+              handleClose={handleCloseModal}
+              reloadData={handleReloadData}
+              deal={deal}
+              projectMembers={projectMembers}
+              projectPipelines={project?.pipelines}
+            />
+            
+        </>
+              )}
               </div>
 
               <div className="mt-5 mt-4">

@@ -40,7 +40,7 @@ const EditProductModal = ({ showModal, handleClose, reloadData, product }) => {
   const [categoryNamesToIds, setCategoryNamesToIds] = useState({});
   const [discountCodesToIds, setDiscountCodesToIds] = useState({});
 
-  useEffect(() => {
+  useEffect(() => { 
     const fetchData = async () => {
       try {
         dispatch(setLoading(true));

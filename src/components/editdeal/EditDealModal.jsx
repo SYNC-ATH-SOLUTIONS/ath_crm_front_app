@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Modal,
   Form,
@@ -6,44 +6,136 @@ import {
   Select,
   Button,
   Upload,
-  message,
+  Typography,
   Space,
   Row,
   Col,
   InputNumber,
+  Card,
 } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import toast from "react-hot-toast";
+import { setButtonLoading, setLoading } from "../../redux/loadersSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import { GetProjectById } from "../../apicalls/projects";
+import { GetAllPipelines } from "../../apicalls/pipeline";
+import { DeleteDealImage, UpdateDeal } from "../../apicalls/deal";
 
 const { Option } = Select;
+const { Text } = Typography;
 
-const EditDealModal = ({ showModal, handleClose }) => {
-  const [currentStep, setCurrentStep] = useState(1);
+const EditDealModal = ({ showModal, handleClose, reloadData, deal }) => {
+  const { projectId } = useParams();
   const [form] = Form.useForm();
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [images, setImages] = useState([]);
+  const dispatch = useDispatch();
+  const { buttonLoading } = useSelector((state) => state.loaders);
+  const [project, setProject] = useState(null);
+  const [projectPipelines, setProjectPipelines] = useState([]);
+  const [pipelineId, setPipelineId] = useState(null);
 
-  const handleNext = () => {
-    setCurrentStep(currentStep + 1);
+  useEffect(() => {
+    const fetchProject = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        toast.error(error.message);
+      }
+    };
+
+    fetchProject();
+  }, [dispatch, projectId]);
+
+  const fetchPipelines = async () => {
+    try {
+      if (!project) return;
+      dispatch(setLoading(true));
+      const response = await GetAllPipelines({ project: project._id });
+      if (response.success) {
+        setProjectPipelines(response.data);
+      } else {
+        throw new Error(response.message);
+      }
+      dispatch(setLoading(false));
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
   };
 
-  const handlePrev = () => {
-    setCurrentStep(currentStep - 1);
-  };
-  
+  useEffect(() => {
+    if (project) {
+      fetchPipelines();
+    }
+  }, [project]);
 
-  const handleChange = (value) => {
-    console.log(`Selected: ${value}`);
+  useEffect(() => {
+    if (deal) {
+      // Set initial values of the form fields when deal is available
+      form.setFieldsValue({
+        dealName: deal.dealName,
+        paymentType: deal.paymentType,
+        dealPrice: deal.dealPrice,
+        dealStatus: deal.dealStatus,
+        dealDescription: deal.dealDescription,
+        pipeline: deal.pipeline,
+      });
+      setImages(deal.images || []);
+    }
+  }, [deal, form]);
+
+  const onFinish = async (values) => {
+    try {
+      dispatch(setButtonLoading(true));
+      const formData = new FormData();
+      Object.keys(values).forEach((key) => {
+        formData.append(key, values[key]);
+      });
+      files.forEach((file) => {
+        formData.append("attachments", file);
+      });
+      const response = await UpdateDeal(deal._id, formData);
+      if (response.success) {
+        toast.success(response.message);
+        reloadData(); // Refresh pipeline data
+        handleClose();
+      } else {
+        throw new Error(response.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      dispatch(setButtonLoading(false));
+    }
   };
 
-  const onFinish = (values) => {
-    // Implement your logic to handle form submission
-    console.log("Form values:", values);
+  const handleBeforeUpload = (file) => {
+    setFiles((prevFiles) => [...prevFiles, file]);
+    return false;
   };
 
-  const handleImageChange = (info) => {
-    if (info.file.status === "done") {
-      setSelectedImage(info.file.originFileObj);
-    } else if (info.file.status === "error") {
-      message.error("Image upload failed.");
+  const handleRemove = (file) => {
+    setFiles((prevFiles) => prevFiles.filter((f) => f.uid !== file.uid));
+  };
+
+  const handleDeleteImage = async (index) => {
+    const imageToDelete = images[index];
+    try {
+      await DeleteDealImage(deal._id, imageToDelete);
+      setImages((prevImages) => prevImages.filter((_, i) => i !== index));
+      toast.success("Image deleted successfully!");
+    } catch (error) {
+      toast.error("Failed to delete image");
     }
   };
 
@@ -52,351 +144,212 @@ const EditDealModal = ({ showModal, handleClose }) => {
       title="Edit Deal"
       visible={showModal}
       onCancel={handleClose}
-      footer={null}
+      footer={[
+        <Button key="back" onClick={handleClose} className="cancel-button-ath-color">
+          Cancel
+        </Button>,
+        <Button
+          key="submit"
+          className="save-button-ath-color"
+          onClick={() => form.submit()}
+          loading={buttonLoading}
+        >
+          {buttonLoading ? "loading" : "Save Changes"}
+        </Button>,
+      ]}
+      width={800}
     >
       <Form
         form={form}
         onFinish={onFinish}
-        className={`form-step-${currentStep}`}
         labelCol={{ span: 24 }} // Set labelCol to occupy the full width
       >
-        {currentStep === 1 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Deal ID</span>}
-                  name="dealId"
-                  className="form-col"
-                >
-                  <Input
-                    type="text"
-                    placeholder="Deal ID"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-              </Col>
+        <>
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Deal Name</span>}
+                name="dealName"
+                className="form-col"
+                rules={[{ required: true, message: "Please enter deal name!" }]}
+              >
+                <Input placeholder="Deal Name" style={{ width: "170px" }} />
+              </Form.Item>
+            </Col>
 
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Deal Name</span>}
-                  name="name"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please enter deal name!" },
-                  ]}
-                >
-                  <Input placeholder="Deal Name" style={{ width: "170px" }} />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Select Contact</span>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Price</span>}
+                name="dealPrice"
+                className="form-col"
+              >
+                <InputNumber
+                  min={0}
+                  formatter={(value) =>
+                    `₦ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                   }
-                  name="contactName"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please choose a contact!" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Choose Contact"
-                      onChange={handleChange}
-                      options={[
-                        { value: "Mr A", label: "Mr A" },
-                        { value: "Miss B", label: "Miss B" },
-                        { value: "Mrs ABC", label: "Mrs ABC" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
+                  parser={(value) => value.replace(/₦\s?|(,*)/g, "")}
+                  style={{ width: "100%" }}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Product/Services</span>
-                  }
-                  name="productServices"
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select a product or service!",
-                    },
-                  ]}
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Payment Type</span>}
+                name="paymentType"
+                className="form-col"
+                rules={[
+                  { required: true, message: "Please select payment type" },
+                ]}
+              >
+                <Select
+                  style={{ width: "170px" }}
+                  placeholder="Select payment type"
                 >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select Product/Service"
-                      onChange={handleChange}
-                      options={[
-                        { value: "Product A", label: "Product A" },
-                        { value: "Product B", label: "Product B" },
-                        { value: "Service A", label: "Service A" },
-                        { value: "Service B", label: "Service B" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-            </Row>
+                  <Option value="full payment">full payment</Option>
+                  <Option value="upfront payment">upfront payment</Option>
+                  <Option value="monthly payment">monthly payment</Option>
+                  <Option value="free">free</Option>
+                </Select>
+              </Form.Item>
+            </Col>
 
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Asign To</span>}
-                  name="asignTo"
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select user!",
-                    },
-                  ]}
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Deal Status</span>}
+                name="dealStatus"
+                className="form-col"
+                rules={[
+                  { required: true, message: "Please enter deal status!" },
+                ]}
+              >
+                <Select
+                  style={{ width: "170px" }}
+                  placeholder="Select deal status"
                 >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Asign Deal"
-                      onChange={handleNext}
-                      options={[
-                        { value: "John", label: "John" },
-                        { value: "Mary", label: "Mary" },
-                        { value: "Ade", label: "Ade" },
-                        { value: "Bimbo", label: "Bimbo" },
-                        { value: "Bella", label: "Bella" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
+                  <Option value="pending">Pending</Option>
+                  <Option value="in progress">In progress</Option>
+                  <Option value="canceled">Cancel</Option>
+                  <Option value="closed">Closed Deal</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
 
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Project</span>}
-                  name="project"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please select a project" },
-                  ]}
+          <Row>
+            <Col span={12}>
+              <Form.Item
+                label={<span style={{ fontSize: "12px" }}>Pipeline</span>}
+                name="pipeline"
+                className="form-col"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please select deal pipeline stage",
+                  },
+                ]}
+              >
+                <Select
+                  placeholder="Select pipeline"
+                  style={{ width: "170px" }}
+                  onChange={(value) => {
+                    setPipelineId(value);
+                    form.setFieldsValue({ pipeline: value }); // Update form state
+                  }}
                 >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select a project"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Project A", label: "Project A" },
-                        { value: "Project B", label: "Project B" },
-                        { value: "Project C", label: "Project C" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-            </Row>
+                  {projectPipelines &&
+                    projectPipelines.map((pipeline) => (
+                      <Option key={pipeline._id} value={pipeline._id}>
+                        {pipeline.pipelineName} ({pipeline.progressPercentage}%)
+                      </Option>
+                    ))}
+                </Select>
+              </Form.Item>
+            </Col>
 
-            <Row>
-              <Col span={12}>
-                <Form.Item className="form-col">
-                  <Button type="primary" onClick={handleNext}>
-                    Next
-                  </Button>
-                </Form.Item>
-              </Col>
-            </Row>
-          </>
-        )}
-        {currentStep === 2 && (
-          <>
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Amount Paid</span>}
-                  name="dealId"
-                  className="form-col"
-                >
-                  <InputNumber
-                    defaultValue={1000}
-                    formatter={(value) =>
-                      `₦ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-                    }
-                    parser={(value) => value.replace(/\$\s?|(,*)/g, "")}
-                    onChange={onFinish}
-                  />
-                </Form.Item>
-              </Col>
+            <Col span={12}>
+              <Form.Item
+                label={
+                  <span style={{ fontSize: "12px" }}>Deal Description</span>
+                }
+                name="dealDescription"
+                rules={[
+                  {
+                    required: true,
+                    message: "Please enter deal description",
+                  },
+                ]}
+              >
+                <Input.TextArea rows={4} placeholder="Enter your text here" />
+              </Form.Item>
+            </Col>
+          </Row>
 
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Payment Type</span>}
-                  name="payment"
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select a payment type!",
-                    },
-                  ]}
+          <Row>
+            <Col span={16}>
+              <Form.Item label="Upload Images">
+                <Upload
+                  listType="picture-card"
+                  fileList={files.map((file) => ({
+                    uid: file.uid,
+                    name: file.name,
+                    status: "done",
+                    url: URL.createObjectURL(file),
+                  }))}
+                  beforeUpload={(file) => {
+                    handleBeforeUpload(file);
+                    return false;
+                  }}
+                  onRemove={handleRemove}
                 >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select a payment type" 
-                      onChange={handleNext}
-                      options={[
-                        { value: "Full Payment", label: "Full Payment" },
-                        { value: "Upfront Payment", label: "Upfront Payment" },
-                        { value: "Free", label: "Free" },
-                        { value: "Monthly Payment", label: "Monthly Payment" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Assigned By</span>}
-                  name="assignBy"
-                  className="form-col"
-                >
-                  <Input
-                    type="text"
-                    placeholder="Assigned by"
-                    style={{ width: "170px" }}
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Deal Status</span>}
-                  name="status"
-                  className="form-col"
-                  rules={[
-                    { required: true, message: "Please select a deal status!" },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select a deal status"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Following up", label: "Following up" },
-                        { value: "Pending", label: "Pending" },
-                        { value: "In progress", label: "In progress" },
-                        { value: "Deal Canceled", label: "Deal Cancled" },
-                        { value: "Deal Completed", label: "Deal Completed" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Deal Description</span>
-                  }
-                  name="description"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please enter deal description",
-                    },
-                  ]}
-                >
-                  <Input.TextArea rows={4} placeholder="Enter your text here" />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col span={12}>
-                <Form.Item
-                  label={
-                    <span style={{ fontSize: "12px" }}>Deal Pipe Line</span>
-                  }
-                  name="pipeLine"
-                  className="form-col"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please select deal pipeline stage",
-                    },
-                  ]}
-                >
-                  <Space wrap>
-                    <Select
-                      style={{ width: "170px" }}
-                      placeholder="Select Pipeline Stage"
-                      onChange={handleNext}
-                      options={[
-                        { value: "Lead", label: "Lead" },
-                        { value: "Follow Up", label: "Follow Up" },
-                        { value: "KYC", label: "KYC" },
-                        { value: "Paid", label: "Paid" },
-                        { value: "Delivery", label: "Delivery" },
-                        { value: "Installation", label: "Installation" },
-                        { value: "Onboarding", label: "Onboarding" },
-                        {
-                          value: "Customer Success",
-                          label: "Customer Success",
-                        },
-                        { value: "Deal Closed", label: "Deal Closed" },
-                      ]}
-                    />
-                  </Space>
-                </Form.Item>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  label={<span style={{ fontSize: "12px" }}>Attachments</span>}
-                >
-                  <Upload
-                    showUploadList={false}
-                    beforeUpload={() => false}
-                    onChange={handleImageChange}
-                  >
-                    <Button icon={<PlusOutlined />} />
-                  </Upload>
-                  {selectedImage && (
-                    <img
-                      src={URL.createObjectURL(selectedImage)}
-                      alt="Selected"
-                      style={{ maxWidth: "100%", marginTop: "10px" }}
-                    />
+                  {files.length >= 8 ? null : (
+                    <div>
+                      <PlusOutlined />
+                      <div style={{ marginTop: 8 }}>Select Files</div>
+                    </div>
                   )}
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row className="mt-5">
-              <Col span={12}>
-                <Button type="default" onClick={handlePrev}>
-                  Previous
-                </Button>
-              </Col>
-
-              <Col span={12}>
-                <Button type="primary" htmlType="submit">
-                  Save Changes
-                </Button>
-              </Col>
-            </Row>
-          </>
-        )}
+                </Upload>
+                {images && images.length > 0 && (
+                  <div>
+                    <Text>Images</Text>
+                    <Space wrap style={{ marginTop: 10 }}>
+                      {images.map((image, index) => (
+                        <Card
+                          key={index}
+                          hoverable
+                          cover={
+                            <img
+                              src={image}
+                              alt={`image-${index}`}
+                              style={{ width: "100%", height: "100%" }}
+                            />
+                          }
+                          actions={[
+                            <Button
+                              danger
+                              shape="circle"
+                              icon={<DeleteOutlined />}
+                              size="small"
+                              onClick={() => handleDeleteImage(index)}
+                            />,
+                          ]}
+                          style={{
+                            width: 120,
+                            height: 120,
+                            position: "relative",
+                          }}
+                        />
+                      ))}
+                    </Space>
+                  </div>
+                )}
+              </Form.Item>
+            </Col>
+          </Row>
+        </>
       </Form>
     </Modal>
   );
