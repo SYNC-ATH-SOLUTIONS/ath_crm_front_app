@@ -5,16 +5,15 @@ const Features = () => {
   return (
     <div>
       <div className="container px-4 py-5 ath-custom-margin" id="custom-cards">
-        <h2 className="ath-feature-text">Easy To Use CRM Tools</h2>
-
-        <p className="italic-text">
-          Our CRM tools are designed and developed for modern day Nigerian
-          business and Africa beyond.
+        <h2 className="ath-feature-text">Easy-to-Use CRM Tools</h2>
+        <p className="ath-content-text">
+          Our CRM tools are meticulously crafted for modern businesses in
+          Nigeria and beyond.
           <br />
-          Our available app features helps boost team work and daily
-          productivity.
+          Enhance teamwork and daily productivity with our comprehensive app
+          features.
           <br />
-          Register for free to get started today!!
+          Sign up for free today to start optimizing your operations!
         </p>
 
         <div className="row row-cols-1 row-cols-lg-3 align-items-stretch g-4 py-5">

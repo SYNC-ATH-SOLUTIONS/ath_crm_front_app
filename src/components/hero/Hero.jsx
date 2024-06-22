@@ -43,11 +43,11 @@ const Hero = () => {
             </div>
             <div className="col-md-6 mt-5">
               <h1 className="ath-hero-text text-align-sm-center mb-4">
-                ATH CRM
-                <br /> One Team ~ One App
+              ATH CRM
+    <br /> One Team, One App
               </h1>
               <p className="lead">
-                Manage all your Digital Operations in one place for free.
+              Streamline and manage all your digital operations seamlessly in a single platform, free of charge.
               </p>
               <div className="d-grid gap-2 mt-5 mb-5 d-md-flex justify-content-md-start">
                 {user ? (
