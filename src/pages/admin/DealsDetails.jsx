@@ -267,8 +267,8 @@ const DealsDetails = () => {
     fetchDealDetails();
   };
 
-  console.log("Deal:", deal);
-  console.log("Pipeline:", pipeline);
+  // console.log("Deal:", deal);
+  // console.log("Pipeline:", pipeline);
 
   return (
     <>

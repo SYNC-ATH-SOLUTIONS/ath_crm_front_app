@@ -7,19 +7,17 @@ import { useParams } from "react-router-dom";
 import { GetAllContacts } from "../../apicalls/contact";
 import { GetAllTasks } from "../../apicalls/task";
 import { GetAllCalls } from "../../apicalls/call";
+import { GetAllDeals } from "../../apicalls/deal";
 import { useMediaQuery } from "react-responsive";
-
-import {
-  FilterOutlined,
-  ShareAltOutlined,
-  ToolOutlined,
-} from "@ant-design/icons";
+import { FilterOutlined, ShareAltOutlined, ToolOutlined } from "@ant-design/icons";
 import { Button, Popover } from "antd";
 
 const Dashboard = () => {
+  
   const [contacts, setContacts] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [calls, setCalls] = useState([]);
+  const [deals, setDeals] = useState([]);
   const { projectId } = useParams();
 
   useEffect(() => {
@@ -72,6 +70,27 @@ const Dashboard = () => {
 
     fetchCalls();
   }, [projectId]);
+
+
+  useEffect(() => {
+    const fetchDeals = async () => {
+      try {
+        const response = await GetAllDeals({ project: projectId });
+        if (response.success) {
+          setDeals(response.data); // Update the 'deals' state with fetched data
+      
+        } else {
+          console.error(response.message);
+        }
+      } catch (error) {
+        console.error("Error fetching deals:", error);
+      }
+    };
+  
+    fetchDeals();
+  }, [projectId]);
+  
+    
 
   // Define breakpoints
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
@@ -144,13 +163,14 @@ const Dashboard = () => {
                 contacts={contacts}
                 tasks={tasks}
                 calls={calls}
+                deals={deals} 
                 projectId={projectId}
               />
             </div>
 
             {/* Dashboard cards ends */}
 
-            {/* Dashboard chartss starts */}
+            {/* Dashboard charts starts */}
             <div className="mb-5 mt-5">
               <DataChart />
             </div>
