@@ -30,6 +30,7 @@ const MembersList = ({ project, reloadData }) => {
   const handleShowModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
   const { projectId } = useParams();
+  const [totalMembers, setTotalMembers] = useState(0); // State to hold total members count
 
   const isOwner = project && project.owner && project.owner._id === user._id;
   const isAdmin = project && project.members && project.members.some(
@@ -69,6 +70,7 @@ const MembersList = ({ project, reloadData }) => {
             (member) => member.user._id === user._id
           );
           setCurrentUserRole(currentUser.role);
+          setTotalMembers(response.data.members.length); // Set total members count
         } else {
           throw new Error(response.message);
         }
@@ -186,14 +188,36 @@ const MembersList = ({ project, reloadData }) => {
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
         <h1 className="h2">Members Page</h1>
         <div className="btn-toolbar mb-2 mb-md-0">
-          {(isOwner || isAdmin) && (
-            <Popover title="Add Members">
+          {(isOwner || isAdmin) && ( // Check if owner or admin
+            <Popover
+              title="Add Members"
+              content={
+                totalMembers >= 10 ? ( // Check if total members reached limit
+                  <span>
+                    You cannot add more members. Please upgrade your plan.
+                  </span>
+                ) : (
+                  <Button
+                    type="default"
+                    style={getButtonStyle()}
+                    onClick={handleShowModal}
+                    icon={<PlusOutlined />}
+                  >
+                    Add Members
+                  </Button>
+                )
+              }
+              trigger="click"
+              placement="bottom"
+              disabled={totalMembers >= 10}
+            >
               <Button
                 type="default"
                 style={getButtonStyle()}
-                onClick={handleShowModal}
                 icon={<PlusOutlined />}
-              />
+              >
+                Add Members
+              </Button>
             </Popover>
           )}
           <Popover title="Filter members">
