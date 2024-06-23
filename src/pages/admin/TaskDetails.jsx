@@ -397,17 +397,6 @@ const TaskDetails = () => {
                                 className="form-col"
                               >
                                 <Input value={task.status} readOnly />
-                                {task.updatedBy && (
-                                  <span
-                                    style={{
-                                      fontSize: "12px",
-                                      marginLeft: "10px",
-                                    }}
-                                  >
-                                    Updated by: {task.updatedBy.firstName}{" "}
-                                    {task.updatedBy.lastName}
-                                  </span>
-                                )}
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -471,6 +460,29 @@ const TaskDetails = () => {
                           </Row>
 
                           <Row>
+
+                          <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Last Updated By
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    task && task.updatedBy
+                                      ? task.updatedBy.firstName +
+                                        " " +
+                                        task.updatedBy.lastName
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+
                             <Col span={24}>
                               <Form.Item
                                 label="Task Images"

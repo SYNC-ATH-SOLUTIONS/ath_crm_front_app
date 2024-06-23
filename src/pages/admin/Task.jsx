@@ -352,12 +352,13 @@ const Task = ({ task }) => {
             />
           </div>
 
-          <AddTaskModal
+          <AddTaskModal 
             showModal={showAddTaskModal}
             handleClose={() => setShowAddTaskModal(false)}
             project={project}
+            reloadData={getTasks}
             initialTask={task} // Pass initialTask here instead of task
-          />
+          /> 
           <Modal
             title="Filter Options"
             visible={showFilterModal}
@@ -411,7 +412,7 @@ const Task = ({ task }) => {
                       ],
                       "This Month": [
                         moment().startOf("month"),
-                        moment().endOf("month"),
+                        moment().endOf("month"), 
                       ],
                     }}
                   />
@@ -427,7 +428,7 @@ const Task = ({ task }) => {
                     onChange={(value) => handleFilterChange("status", value)}
                     value={filters.status}
                   >
-                    ><Option value="all">All</Option>
+                    <Option value="all">All</Option>
                     <Option value="pending">Pending</Option>
                     <Option value="inprogress">In Progress</Option>
                     <Option value="completed">Completed</Option>

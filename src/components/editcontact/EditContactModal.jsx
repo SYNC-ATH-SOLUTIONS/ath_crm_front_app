@@ -51,7 +51,7 @@ const EditContactModal = ({
         contactAddress: contact.contactAddress || "",
         occupation: contact.occupation || "",
         phoneNumbers: contact.phoneNumbers[0] || "", // Set the first phone number
-        additionalPhoneNumbers: contact.phoneNumbers[1] || "", // Set the second phone number
+        additionalPhoneNumbers: contact.phoneNumbers.slice(1).join("\n") || "", // Set additional phone numbers joined by newline
         assignedTo: contact.assignedTo || "",
         location: {
           state: contact.location.state || "",
@@ -64,6 +64,7 @@ const EditContactModal = ({
     }
   }, [form, contact]);
 
+
   const onFinish = async (values) => {
     try {
       dispatch(setButtonLoading(true));
@@ -71,10 +72,7 @@ const EditContactModal = ({
 
       const updatedValues = {
         ...restValues,
-        phoneNumbers,
-        additionalPhoneNumbers: additionalPhoneNumbers
-          .split("\n")
-          .filter(Boolean), // Split additional phone numbers by newline and remove empty strings
+        phoneNumbers: [phoneNumbers, ...additionalPhoneNumbers.split("\n").filter(Boolean)], // Combine main and additional phone numbers
       };
 
       const updatedContact = {
@@ -107,6 +105,7 @@ const EditContactModal = ({
       toast.error(error.message);
     }
   };
+
 
   return (
     <Modal
@@ -266,13 +265,17 @@ const EditContactModal = ({
               </Form.Item>
             </Col>
 
-            <Col span={12}>
+      <Col span={12}>
               <Form.Item
                 label={<span style={{ fontSize: "12px" }}>Work Phone</span>}
                 name="additionalPhoneNumbers"
                 className="form-col"
               >
-                <Input placeholder="Work Phone" style={{ width: "170px" }} />
+                <Input.TextArea
+                  placeholder="Work Phone"
+                  style={{ width: "170px" }}
+                  autoSize={{ minRows: 2, maxRows: 6 }}
+                />
               </Form.Item>
             </Col>
           </Row>

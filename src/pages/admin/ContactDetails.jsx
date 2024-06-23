@@ -21,7 +21,7 @@ const ContactDetails = () => {
   const [projectMembers, setProjectMembers] = useState([]);
   const navigate = useNavigate();
 
-  useEffect(() => {
+  useEffect(() => { 
     fetchContactDetails();
     fetchProjectMembers();
   }, []);
@@ -465,6 +465,28 @@ const ContactDetails = () => {
                           </Row>
 
                           <Row>
+                          <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Last Updated By:
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                                <Input
+                                  value={
+                                    contact && contact.updatedBy
+                                      ? contact.updatedBy.firstName +
+                                        " " +
+                                        contact.updatedBy.lastName
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
+                              </Form.Item>
+                            </Col>
+
                             <Col span={24}>
                               <Form.Item
                                 label="Contact Images"

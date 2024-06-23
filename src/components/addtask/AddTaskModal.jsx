@@ -136,6 +136,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
       formData.append("contact", contactId);
       formData.append("assignedTo", assignedTo);
       formData.append("assignedBy", user._id);
+      formData.append("updatedBy", user._id);
       formData.append("taskId", taskId);
   
       files.forEach((file, index) => {

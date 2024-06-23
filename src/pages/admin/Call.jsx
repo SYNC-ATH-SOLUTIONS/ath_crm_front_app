@@ -444,7 +444,7 @@ const Call = ({ call }) => {
               project={project}
               reloadData={getCalls}
               initialCall={call}
-            />
+            /> 
 
             <Modal
               title="Filter Options"

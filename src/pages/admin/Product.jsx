@@ -3,7 +3,7 @@ import Sidebar from "../../components/user/Sidebar";
 import {
   Avatar,
   Button,
-  Card,
+  Card, 
   Col,
   Image,
   Modal,
@@ -153,7 +153,7 @@ const getProducts = async () => {
       setProducts(response.data);
     } else {
       throw new Error(response.message);
-    }
+    } 
   } catch (error) {
     dispatch(setLoading(false));
     toast.error(error.message);

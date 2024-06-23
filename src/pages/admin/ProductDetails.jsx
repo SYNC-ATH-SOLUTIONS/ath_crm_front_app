@@ -414,7 +414,7 @@ const ProductDetails = () => {
                               <Form.Item
                                 label={
                                   <span style={{ fontSize: "12px" }}>
-                                    Updated By
+                                    Last Updated By
                                   </span>
                                 }
                                 className="form-col"

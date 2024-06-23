@@ -9,7 +9,7 @@ import {
   Row, 
   Form,
   Mentions,
-  Popover,
+  Popover, 
 } from "antd";
 import {
   DeleteOutlined,
@@ -468,17 +468,7 @@ const CallDetails = () => {
                                 className="form-col"
                               >
                                 <Input value={call.callStatus} readOnly />
-                                {call.updatedBy && (
-                                  <span
-                                    style={{
-                                      fontSize: "12px",
-                                      marginLeft: "10px",
-                                    }}
-                                  >
-                                    Updated by: {call.updatedBy.firstName}{" "}
-                                    {call.updatedBy.lastName}
-                                  </span>
-                                )}
+                              
                               </Form.Item>
                             </Col>
 
@@ -583,6 +573,29 @@ const CallDetails = () => {
                                 ) : (
                                   <Input value="N/A" readOnly />
                                 )}
+                              </Form.Item>
+                            </Col>
+
+
+                          <Col span={12}>
+                              <Form.Item
+                                label={
+                                  <span style={{ fontSize: "12px" }}>
+                                    Last Updated By
+                                  </span>
+                                }
+                                className="form-col"
+                              >
+                            <Input
+                                  value={
+                                    call && call.updatedBy
+                                      ? call.updatedBy.firstName +
+                                        " " +
+                                        call.updatedBy.lastName
+                                      : "N/A"
+                                  }
+                                  readOnly
+                                />
                               </Form.Item>
                             </Col>
                           </Row>

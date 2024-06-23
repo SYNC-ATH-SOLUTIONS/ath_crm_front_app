@@ -19,7 +19,7 @@ const AddContactModal = ({
   reloadData,
   initialContact,
   handleClose,
-}) => {
+}) => { 
   const { projectId } = useParams();
   const [form] = Form.useForm();
   const dispatch = useDispatch();
@@ -125,7 +125,7 @@ const AddContactModal = ({
       formData.append("occupation", occupation);
       formData.append("location[state]", state);
       formData.append("location[country]", country);
-
+      formData.append("updatedBy", user._id);
       formData.append("phoneNumbers", phoneNumbers);
       formData.append("phoneNumbers", additionalPhoneNumbers);
       formData.append("assignedTo", assignedTo);

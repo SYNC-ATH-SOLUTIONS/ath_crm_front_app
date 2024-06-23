@@ -8,7 +8,7 @@ import {
   DatePicker,
   TimePicker,
   Row,
-  Col,
+  Col, 
   InputNumber,
 } from "antd";
 import { setLoading, setButtonLoading } from "../../redux/loadersSlice";
@@ -113,6 +113,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
         callStartTime: callStartTime,
         callEndTime: callEndTime,
         createdBy: user._id, // store the user who created the call
+        updatedBy: user._id, 
         callId: callId,
       };
 
@@ -222,6 +223,7 @@ const AddCallModal = ({ handleClose, reloadData, initialCall, showModal }) => {
                       { value: "Canceled", label: "Canceled" },
                       { value: "Bad Network", label: "Bad Network" },
                       { value: "Wrong Number", label: "Wrong Number" },
+                      { value: "Call Completed", label: "Call Completed" },
                     ]}
                   />
                 </Form.Item>
