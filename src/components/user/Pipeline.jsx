@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Steps } from 'antd';
-import { CheckOutlined, LoadingOutlined, TrophyOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, LoadingOutlined, TrophyOutlined } from '@ant-design/icons';
 import { GetAllPipelines } from '../../apicalls/pipeline';
 import { useDispatch } from 'react-redux';
 import { setLoading } from "../../redux/loadersSlice";
@@ -69,13 +69,15 @@ const Pipeline = ({ dealPipeline }) => {
     let color = '';
 
     if (index < currentStepIndex) {
-      icon = <CheckOutlined />;
+      icon = <CheckCircleFilled style={{ color: '#082e67' }} />;
     } else if (index === currentStepIndex) {
-      icon = <LoadingOutlined />;
-      color = 'grey';
-    } else if (index === sortedPipelines.length - 1 && pipeline.progressPercentage === 100) {
-      icon = <TrophyOutlined />;
-      color = 'green';
+      if (pipeline.progressPercentage === 100) {
+        icon = <TrophyOutlined style={{ color: 'green' }} />;
+      } else {
+        icon = <LoadingOutlined style={{ color: '#fbc43a' }} />;
+      }
+    } else if (pipeline.progressPercentage === 100) {
+      icon = <TrophyOutlined style={{ color: 'grey' }} />;
     }
 
     return {
@@ -87,14 +89,14 @@ const Pipeline = ({ dealPipeline }) => {
   });
 
   return (
-    <div className='container shadow'>
-      <p>Pipeline Steps</p>
+    <div className='container shadow border border-warning'>
+      <p style={{ fontSize: '10px', fontWeight: 'bold' }}>Pipeline Steps</p>
       <Steps current={currentStepIndex} direction="horizontal">
         {steps.map((step, index) => (
           <Steps.Step
             key={index}
-            title={step.title}
-            description={step.description}
+            title={<span style={{ fontSize: '9px' }}>{step.title}</span>}
+            description={<span style={{ fontSize: '9px' }}>{step.description}</span>}
             icon={step.icon}
             style={{ color: step.color }}
           />
