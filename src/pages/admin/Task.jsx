@@ -15,7 +15,7 @@ import {
   PlusOutlined,
   UserAddOutlined,
   EyeOutlined,
-  FilterOutlined,
+  FilterOutlined, 
   ExportOutlined,
   ToolOutlined,
 } from "@ant-design/icons";
@@ -228,9 +228,9 @@ const Task = ({ task }) => {
   const resetFilters = () => {
     setFilters({
       createdAt: "all",
-      createdBy: "all",
-      dealStatus: "all",
-      paymentType: "all",
+      assignedBy: "all",
+      assignedTo: "all",
+      status: "all"
     });
   };
 
@@ -429,9 +429,11 @@ const Task = ({ task }) => {
                     value={filters.status}
                   >
                     <Option value="all">All</Option>
-                    <Option value="pending">Pending</Option>
-                    <Option value="inprogress">In Progress</Option>
-                    <Option value="completed">Completed</Option>
+                    <Option value="Pending">Pending</Option>
+                  <Option value="Following up">Following up</Option>
+                  <Option value="In progress">In progress</Option>
+                  <Option value="Task Canceled">Task Cancelled</Option>
+                  <Option value="Closed Task">Task Completed</Option>
                   </Select>
                 </div>
               </Col>

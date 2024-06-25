@@ -22,8 +22,8 @@ import ContactDetails from "./pages/admin/ContactDetails";
 import CallDetails from "./pages/admin/CallDetails";
 import TaskDetails from "./pages/admin/TaskDetails";
 import ProductDetails from "./pages/admin/ProductDetails";
-import Ticket from "./pages/admin/Ticket";
-import TicketDetails from "./pages/admin/TicketDetails";
+import Lead from "./pages/admin/Lead";
+import LeadDetails from "./pages/admin/LeadDetails";
 import { useSelector } from "react-redux";
 import Spinner from "./components/spinner/Spinner";
 import Setting from "./pages/admin/Setting";
@@ -105,10 +105,10 @@ const App = () => {
           />
 
           <Route
-            path="/ticket/project/:projectId"
+            path="/lead/project/:projectId"
             element={
               <ProtectedRoutes>
-                <Ticket />
+                <Lead />
               </ProtectedRoutes>
             }
           />
@@ -157,10 +157,10 @@ const App = () => {
           />
 
           <Route
-            path="/ticket/detail/:projectId"
+            path="/lead/detail/:projectId/:leadId"
             element={
               <ProtectedRoutes>
-                <TicketDetails />
+                <LeadDetails />
               </ProtectedRoutes>
             }
           />

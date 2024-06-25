@@ -22,7 +22,7 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
   const [project, setProject] = useState(null);
   const [projectMembers, setProjectMembers] = useState(null);
   const [projectContacts, setProjectContacts] = useState(null);
-  const [assignedToId, setAssignedToId] = useState(null);
+  const [assignedToId, setAssignedToId] = useState(null); 
   const [contactId, setContactId] = useState(null);
   const [files, setFiles] = useState([]);
   const [images, setImages] = useState([]);
@@ -248,11 +248,11 @@ const AddTaskModal = ({ handleClose, reloadData, initialTask, showModal }) => {
                   style={{ width: "170px" }}
                   placeholder="Select a task status"
                 >
-                  <Option value="Pending">Pending</Option>
+                   <Option value="Pending">Pending</Option>
                   <Option value="Following up">Following up</Option>
                   <Option value="In progress">In progress</Option>
-                  <Option value="Ticket Created">Task Cancelled</Option>
-                  <Option value="Closed Ticket">Task Completed</Option>
+                  <Option value="Task Canceled">Task Cancelled</Option>
+                  <Option value="Closed Task">Task Completed</Option>
                 </Select>
               </Form.Item>
             </Col>

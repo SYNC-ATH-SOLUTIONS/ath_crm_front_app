@@ -51,18 +51,6 @@ const EditTaskModal = ({
       const response = await UpdateTask(updatedTask);
       if (response.success) {
         toast.success(response.message);
-
-        // Use existing user IDs to send notifications
-        if (project) {
-          await AddNotification({
-            title: `Task "${task.taskName}" in ${project.name} has been updated by ${task.assignedBy.firstName} ${task.assignedBy.lastName} to ${values.status}`,
-            user: task.assignedTo,
-            onClick: `/task/detail/${projectId}/${response.data._id}`,
-            description: values.description,
-            taskName: values.taskName,
-          });
-        }
-
         reloadData();
         handleClose(); // Close modal after successful update
       } else {
@@ -132,8 +120,8 @@ const EditTaskModal = ({
                   <Option value="Pending">Pending</Option>
                   <Option value="Following up">Following up</Option>
                   <Option value="In progress">In progress</Option>
-                  <Option value="Task Cancelled">Task Cancelled</Option>
-                  <Option value="Task Completed">Task Completed</Option>
+                  <Option value="Task Canceled">Task Cancelled</Option>
+                  <Option value="Closed Task">Task Completed</Option>
                 </Select>
               </Form.Item>
             </Col>

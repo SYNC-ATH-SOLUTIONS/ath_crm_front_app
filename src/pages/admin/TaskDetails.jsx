@@ -17,7 +17,7 @@ import EditTaskModal from "../../components/edittask/EditTaskModal";
 import toast from "react-hot-toast";
 import {
   GetTaskById,
-  DeleteTask,
+  DeleteTask, 
   AddComment,
   GetCommentsByTaskId,
 } from "../../apicalls/task";
@@ -67,6 +67,7 @@ const TaskDetails = () => {
       console.error("Error fetching task details:", error);
     }
   };
+
   const fetchProjectMembers = async () => {
     try {
       const projectResponse = await GetProjectById(projectId);
@@ -271,7 +272,7 @@ const TaskDetails = () => {
 
                 {shouldShowDeleteButton() && (
                   <Popconfirm
-                    title="Delete call"
+                    title="Delete lead"
                     description="Are you sure to delete this task?"
                     onConfirm={confirmDelete}
                     okText="Yes"

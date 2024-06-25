@@ -24,6 +24,7 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   CloseOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { useMediaQuery } from "react-responsive";
 
@@ -87,6 +88,9 @@ const Sidebar = () => {
       <Menu.Item key="dashboard" icon={<DashboardOutlined />}>
         <NavLink to={`/dashboard/project/${projectId}`}>Dashboard</NavLink>
       </Menu.Item>
+      <Menu.Item key="leads" icon={<UserOutlined />}>
+        <NavLink to={`/lead/project/${projectId}`}>Leads</NavLink>
+      </Menu.Item>
       <Menu.Item key="contact" icon={<ContactsOutlined />}>
         <NavLink to={`/contact/project/${projectId}`}>Contact</NavLink>
       </Menu.Item>
@@ -102,20 +106,11 @@ const Sidebar = () => {
       <Menu.Item key="products" icon={<ShopOutlined />}>
         <NavLink to={`/product/project/${projectId}`}>Products</NavLink>
       </Menu.Item>
-      <Menu.Item
-        key="tickets"
-        icon={<TagsOutlined />}
-        disabled={disabledItem === "tickets"}
-        onClick={() => handleClick("tickets")}
-      >
-        Tickets{" "}
-        {disabledItem === "tickets" && (
-          <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
-        )}
-      </Menu.Item>
+
+     
       <Menu.Item
         key="socials"
-        icon={<TagsOutlined />}
+        icon={<CommentOutlined />}
         disabled={disabledItem === "socials"}
         onClick={() => handleClick("socials")}
       >
