@@ -22,6 +22,7 @@ import ContactDetails from "./pages/admin/ContactDetails";
 import CallDetails from "./pages/admin/CallDetails";
 import TaskDetails from "./pages/admin/TaskDetails";
 import ProductDetails from "./pages/admin/ProductDetails";
+import SyncBotsSetup from "./pages/admin/SyncBotsSetup";
 import Lead from "./pages/admin/Lead";
 import LeadDetails from "./pages/admin/LeadDetails";
 import { useSelector } from "react-redux";
@@ -109,6 +110,15 @@ const App = () => {
             element={
               <ProtectedRoutes>
                 <Lead />
+              </ProtectedRoutes>
+            }
+          />
+
+<Route
+            path="/syncbot/project/:projectId"
+            element={
+              <ProtectedRoutes>
+                <SyncBotsSetup />
               </ProtectedRoutes>
             }
           />

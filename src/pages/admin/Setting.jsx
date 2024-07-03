@@ -22,7 +22,7 @@ const Setting = () => {
       try {
         dispatch(setLoading(true));
         const response = await GetProjectById(projectId);
-        // console.log('Response:', response); 
+        // console.log('Response:', response);
         if (response.success && response.data && response.data.members) {
           setProject(response.data);
         } else {
@@ -32,10 +32,9 @@ const Setting = () => {
         console.error("Error fetching project:", error);
       }
     };
-  
+
     fetchData();
   }, [dispatch, projectId]);
-  
 
   const handleTabChange = (key) => {
     setActiveTab(key);
@@ -57,27 +56,29 @@ const Setting = () => {
     }
   };
 
-
   return (
     project && (
-    <div className="container-fluid">
-      <div className="row">
-      <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
+      <div className="container-fluid">
+        <div className="row">
+          <div className="col-md-3 col-lg-2 p-0 bg-body-tertiary">
             <Sidebar projectId={projectId} />
           </div>
-        <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-          <ProjectSettingTab activeTab={activeTab} onChange={handleTabChange} />
-          {activeTab === "projectsList" ? (
-            <>
-              <ProjectList project={project} />
-            </>
-          ) : (
-            <MembersList project={project} reloadData={reloadData} />
-          )}
-        </main>
+          <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <ProjectSettingTab
+              activeTab={activeTab}
+              onChange={handleTabChange}
+            />
+            {activeTab === "projectsList" ? (
+              <>
+                <ProjectList project={project} />
+              </>
+            ) : (
+              <MembersList project={project} reloadData={reloadData} />
+            )}
+          </main>
+        </div>
       </div>
-    </div>
-      )
+    )
   );
 };
 
