@@ -455,6 +455,7 @@ const getProducts = async () => {
                             "visuals",
                             "advertising",
                             "intern",
+                            "community manager",
                           ].includes(m.role.toLowerCase())
                         )
                         .map((m) => (
@@ -498,6 +499,7 @@ const getProducts = async () => {
                             "visuals",
                             "advertising",
                             "intern",
+                            "community manager",
                           ].includes(m.role.toLowerCase())
                         )
                         .map((m) => (

@@ -496,6 +496,7 @@ const Deal = ({ deal }) => {
                             "visuals",
                             "advertising",
                             "intern",
+                            "community manager",
                           ].includes(m.role.toLowerCase())
                         )
                         .map((m) => (

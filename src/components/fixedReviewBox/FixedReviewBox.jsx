@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Form, Input, Button, Rate, Modal } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { CloseOutlined, ExpandAltOutlined } from "@ant-design/icons";
+import { CloseOutlined, ExpandAltOutlined, MessageOutlined } from "@ant-design/icons";
 import "./fixedreviewbox.css";
 import { AddReview } from "../../apicalls/users";
 
@@ -44,20 +44,18 @@ const FixedReviewBox = () => {
 
   return (
     <div className="fixed-review-box-container">
-      <div className="fixed-review-box shadow border-warning">
+      <div className="fixed-review-box shadow">
         <div className="toggle-button" onClick={toggleBoxVisibility}>
           {!isBoxVisible ? (
             <>
               <span className="ml-4">
-                {" "}
-                <ExpandAltOutlined /> Give us a review{" "}
+                <MessageOutlined />
               </span>
             </>
           ) : (
             <>
               <span className="ml-4">
-                {" "}
-                <CloseOutlined /> Minimize{" "}
+                <CloseOutlined /> Minimize
               </span>
             </>
           )}
@@ -88,7 +86,7 @@ const FixedReviewBox = () => {
                   Submit Review
                 </Button>
               </Form.Item>
-            </Form> 
+            </Form>
           )}
         </>
 

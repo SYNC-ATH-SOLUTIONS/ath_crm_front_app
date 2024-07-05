@@ -557,6 +557,7 @@ const Call = ({ call }) => {
                             "operations",
                             "visuals",
                             "advertising",
+                            "community manager",
                             "intern",
                           ].includes(m.role.toLowerCase())
                         )

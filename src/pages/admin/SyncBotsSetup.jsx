@@ -135,6 +135,7 @@ const SyncBotsSetup = () => {
                       >
                         <Option value="name">Name</Option>
                         <Option value="email">Email</Option>
+                        <Option value="subject">Subject</Option>
                         <Option value="phoneNumber">Phone Number</Option>
                         <Option value="text">Text</Option>
                         <Option value="image">Image</Option>

@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
-import { GetProjectById } from '../../apicalls/projects';
-import { ChatBotInteract } from '../../apicalls/chatbot';
-import { setLoading } from '../../redux/loadersSlice';
-import toast from 'react-hot-toast';
-import EmbeddedChatbot from '../../components/syncbot/EmbeddedChatbot.jsx'; // Import the EmbeddedChatbot component
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import { GetProjectById } from "../../apicalls/projects";
+import { ChatBotInteract } from "../../apicalls/chatbot";
+import { setLoading } from "../../redux/loadersSlice";
+import toast from "react-hot-toast";
+import EmbeddedChatbot from "../../components/syncbot/EmbeddedChatbot";
+import { CreateLead } from "../../apicalls/lead";
+
 
 const SyncBots = () => {
   const dispatch = useDispatch();
@@ -13,7 +15,7 @@ const SyncBots = () => {
   const { buttonLoading } = useSelector((state) => state.loaders);
   const [projectMembers, setProjectMembers] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [session, setSession] = useState({});
   const [loading, setLoading] = useState(false);
   const [project, setProject] = useState(null);
@@ -38,148 +40,75 @@ const SyncBots = () => {
     fetchData();
   }, [dispatch, projectId]);
 
-  useEffect(() => {
-    const initChat = async () => {
-      try {
-        const response = await ChatBotInteract({
-          projectId,
-          message: '',
-          session: {},
-        });
-        const botMessage = response.response;
-        setMessages([{ sender: 'bot', text: botMessage }]);
-        setSession(response.session);
-      } catch (error) {
-        console.error('Error initializing chatbot:', error);
-        toast.error('Failed to initialize chatbot');
-      }
-    };
-
-    initChat();
-  }, [projectId]);
-
   const sendMessage = async () => {
-    if (!input.trim()) return;
-
-    setMessages([...messages, { sender: 'user', text: input }]);
-    setLoading(true);
-
     try {
+      setLoading(true);
+      console.log("Sending message to chatbot with input:", input);
       const response = await ChatBotInteract({
         projectId,
         message: input,
         session,
       });
-
-      const botMessage = response.response;
-      setMessages((prevMessages) => [
-        ...prevMessages,
-        { sender: 'bot', text: botMessage },
-      ]);
-      setSession(response.session);
+  
+      if (!response.success) {
+        throw new Error(response.message);
+      }
+  
+      // Check if all required fields are present in response.data
+      const requiredFields = ["name", "email", "phoneNumber", "subject"];
+      const collectedFields = requiredFields.every(
+        (field) => response.data[field] && response.data[field].trim() !== ""
+      );
+  
+      if (collectedFields) {
+        // Create lead based on collected responses
+        const leadData = {
+          leadCustomerName: response.data.name,
+          leadEmail: response.data.email,
+          leadPhoneNumber: response.data.phoneNumber,
+          leadSubject: response.data.subject,
+        };
+  
+        console.log("Creating lead with data:", leadData);
+        const leadResponse = await CreateLead(leadData);
+        if (leadResponse.success) {
+          console.log("Lead created successfully:", leadResponse);
+          toast.success("Lead created successfully based on chatbot interaction");
+        } else {
+          throw new Error(leadResponse.message);
+        }
+      } else {
+        toast.warning("Please complete all required fields to create a lead.");
+      }
     } catch (error) {
-      console.error('Error interacting with chatbot:', error);
-      toast.error('Failed to send message');
+      console.error("Failed to interact with chatbot or create lead:", error.message);
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
-
-    setInput('');
-    setLoading(false);
   };
+  
+  
 
   return (
-    <div>
-      <div style={styles.chatbotContainer}>
-        <div style={styles.chatbotWindow}>
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              style={{
-                ...styles.chatbotMessage,
-                ...(message.sender === 'user'
-                  ? styles.userMessage
-                  : styles.botMessage),
-              }}
-            >
-              {message.text}
-            </div>
-          ))}
-          {loading && (
-            <div style={styles.chatbotMessage}>Typing...</div>
-          )}
-        </div>
-        <div style={styles.chatbotInputContainer}>
-          <input
-            style={styles.chatbotInput}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter') sendMessage();
-            }}
-          />
-          <button
-            style={styles.chatbotButton}
-            onClick={sendMessage}
-            disabled={loading}
-          >
-            Send
-          </button>
+    <div className="container">
+      <div className="row">
+        <div className="col-md-8">
+          <div className="chat-container">
+            <EmbeddedChatbot
+              projectId={projectId}
+              messages={messages}
+              input={input}
+              setInput={setInput}
+              session={session}
+              sendMessage={sendMessage}
+              loading={loading || buttonLoading}
+            />
+          </div>
         </div>
       </div>
-      
-      {/* Include EmbeddedChatbot component here */}
-      <EmbeddedChatbot projectId={projectId} />
     </div>
   );
-};
-
-const styles = {
-  chatbotContainer: {
-    position: 'fixed',
-    bottom: '20px',
-    right: '20px',
-    width: '300px',
-    border: '1px solid #ccc',
-    borderRadius: '5px',
-    boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-    backgroundColor: '#fff',
-  },
-  chatbotWindow: {
-    height: '200px',
-    overflowY: 'scroll',
-    padding: '10px',
-    backgroundColor: '#f9f9f9',
-  },
-  chatbotMessage: {
-    padding: '5px 10px',
-    margin: '5px 0',
-    borderRadius: '5px',
-  },
-  userMessage: {
-    backgroundColor: '#007bff',
-    color: '#fff',
-    alignSelf: 'flex-end',
-  },
-  botMessage: {
-    backgroundColor: '#e1e1e1',
-    color: '#000',
-    alignSelf: 'flex-start',
-  },
-  chatbotInputContainer: {
-    display: 'flex',
-  },
-  chatbotInput: {
-    flex: '1',
-    padding: '10px',
-    border: 'none',
-    borderTop: '1px solid #ccc',
-  },
-  chatbotButton: {
-    padding: '10px',
-    border: 'none',
-    backgroundColor: '#007bff',
-    color: '#fff',
-    cursor: 'pointer',
-  },
 };
 
 export default SyncBots;

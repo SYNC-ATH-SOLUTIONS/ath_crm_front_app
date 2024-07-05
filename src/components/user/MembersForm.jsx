@@ -85,6 +85,7 @@ const MembersForm = ({
                 <Select.Option value="Credit recorvery">Credit recovery</Select.Option>
                 <Select.Option value="Projects">Projects</Select.Option>
                 <Select.Option value="Logistics">Logistics</Select.Option>
+                <Select.Option value="Community manager">Community manager</Select.Option>
                 <Select.Option value="Customer Service">Customer Service</Select.Option>
                 <Select.Option value="Sales">Sales</Select.Option>
                 <Select.Option value="IOT">IOT</Select.Option>

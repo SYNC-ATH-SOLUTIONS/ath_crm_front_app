@@ -470,6 +470,7 @@ const Task = ({ task }) => {
                           "visuals",
                           "advertising",
                           "intern",
+                          "community manager",
                         ].includes(m.role.toLowerCase())
                       )
                       .map((m) => (
@@ -515,6 +516,7 @@ const Task = ({ task }) => {
                           "visuals",
                           "advertising",
                           "intern",
+                          "community manager",
                         ].includes(m.role.toLowerCase())
                       )
                       .map((m) => (

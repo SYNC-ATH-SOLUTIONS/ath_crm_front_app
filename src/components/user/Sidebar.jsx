@@ -141,12 +141,11 @@ const Sidebar = () => {
         )}
       </Menu.Item>
 
-
       {/* <Menu.Item key="syncbots" icon={<ThunderboltOutlined />}>
         <NavLink to={`/syncbot/project/${projectId}`}>SYNC BOTS</NavLink>
       </Menu.Item> */}
 
-<Menu.Item
+      <Menu.Item
         key="syncbots"
         icon={<ThunderboltOutlined />}
         disabled={disabledItem === "syncbots"}
@@ -157,7 +156,7 @@ const Sidebar = () => {
           <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
         )}
       </Menu.Item>
-      
+
       <Menu.Item
         key="marketplace"
         icon={<LinkOutlined />}
@@ -169,9 +168,6 @@ const Sidebar = () => {
           <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
         )}
       </Menu.Item>
-
-     
-      
 
       <Menu.Divider color="#082e67" />
       <Menu.Item key="account" icon={<HomeOutlined />}>

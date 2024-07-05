@@ -478,6 +478,7 @@ const Lead = ({lead}) => {
                           "visuals",
                           "advertising",
                           "intern",
+                          "community manager",
                         ].includes(m.role.toLowerCase())
                       )
                       .map((m) => (
@@ -523,6 +524,7 @@ const Lead = ({lead}) => {
                           "visuals",
                           "advertising",
                           "intern",
+                          "community manager",
                         ].includes(m.role.toLowerCase())
                       )
                       .map((m) => (

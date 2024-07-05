@@ -233,9 +233,9 @@ const AddLeadModal = ({ showModal, handleClose, reloadData, initialLead }) => {
             <Form.Item
               label="Lead Source"
               name="leadSource"
-              rules={[
-                { required: true, message: "Please select Lead source!" },
-              ]}
+              // rules={[
+              //   { required: true, message: "Please select Lead source!" },
+              // ]}
             >
               <Select
                 placeholder="Select a lead source"
@@ -255,7 +255,7 @@ const AddLeadModal = ({ showModal, handleClose, reloadData, initialLead }) => {
               label="Assign To"
               name="assignedTo"
               rules={[
-                { required: true, message: "Please select a user!" },
+                // { required: true, message: "Please select a user!" },
                 {
                   validator: (_, value) =>
                     validateAssignedTo()
@@ -285,9 +285,9 @@ const AddLeadModal = ({ showModal, handleClose, reloadData, initialLead }) => {
             <Form.Item
               label="Lead Status"
               name="leadStatus"
-              rules={[
-                { required: true, message: "Please select a lead status!" },
-              ]}
+              // rules={[
+              //   { required: true, message: "Please select a lead status!" },
+              // ]}
             >
               <Select
                 placeholder="Select a lead status"

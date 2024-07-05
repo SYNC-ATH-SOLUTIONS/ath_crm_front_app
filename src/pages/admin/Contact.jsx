@@ -511,6 +511,7 @@ const Contact = ({ contact }) => {
                             "visuals",
                             "advertising",
                             "intern",
+                            "community manager",
                           ].includes(m.role.toLowerCase())
                         )
                         .map((m) => (
@@ -556,6 +557,7 @@ const Contact = ({ contact }) => {
                             "visuals",
                             "advertising",
                             "intern",
+                            "community manager",
                           ].includes(m.role.toLowerCase())
                         )
                         .map((m) => (
