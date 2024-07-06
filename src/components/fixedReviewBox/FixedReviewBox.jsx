@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Form, Input, Button, Rate, Modal } from "antd";
+import { Form, Input, Button, Rate, Modal,  Popover } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { CloseOutlined, ExpandAltOutlined, MessageOutlined } from "@ant-design/icons";
@@ -49,8 +49,10 @@ const FixedReviewBox = () => {
           {!isBoxVisible ? (
             <>
               <span className="ml-4">
+              <Popover title="Share Reviews">
                 <MessageOutlined />
-              </span>
+                </Popover>
+              </span> 
             </>
           ) : (
             <>
