@@ -7,7 +7,7 @@ import {
   Button,
   Upload,
   message,
-  Space,
+  Space, 
   Row,
   Col,
 } from "antd";
@@ -103,7 +103,7 @@ const AddLeadModal = ({ showModal, handleClose, reloadData, initialLead }) => {
       }
 
       const leadData = {
-        leadCustomerName,
+        leadCustomerName, 
         leadSubject,
         project: project._id,
         leadEmail,

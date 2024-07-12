@@ -21,6 +21,7 @@
     "paystack": "^2.0.1",
     "react": "^18.2.0",
     "react-avatar-edit": "^1.2.0",
+    "react-chatbot-kit": "^2.2.2",
     "react-country-region-selector": "^3.6.1",
     "react-dom": "^18.2.0",
     "react-hot-toast": "^2.4.1",
@@ -29,6 +30,7 @@
     "react-router-dom": "^6.15.0",
     "react-scripts": "5.0.1",
     "redux": "^4.2.1",
+    "socket.io-client": "^4.7.5",
     "web-vitals": "^2.1.4"
   },
   "scripts": {

@@ -12,10 +12,10 @@ export const GetLeadById = async (leadId) =>
 export const UpdateLead = async (lead) =>
   apiRequest("post", "/api/leads/update-lead", lead);
 
-export const DeleteLead = async (id) =>
+export const DeleteLead = async (id) => 
   apiRequest("post", "/api/leads/delete-lead", { _id: id });
 
-export const AddLeadComment = async (comment) =>
+export const AddLeadComment = async (comment) => 
   apiRequest("post", "/api/leads/add-comment", comment);
 
 export const GetCommentsByLeadId = async (projectId, leadId) =>

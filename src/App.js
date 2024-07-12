@@ -30,9 +30,29 @@ import Spinner from "./components/spinner/Spinner";
 import Setting from "./pages/admin/Setting";
 import FixedReviewBox from "./components/fixedReviewBox/FixedReviewBox";
 import ErrorBoundary from "./utils/errorBoundary"
+import config from './components/syncbot/config';
+import MessageParser from './components/syncbot/MessageParser';
+import ActionProvider from './components/syncbot/ActionProvider';
+import Chatbot from "react-chatbot-kit";
+import { ReloadOutlined } from "@ant-design/icons";
+
 
 const App = () => {
   const { loading } = useSelector((state) => state.loaders);
+
+  const saveMessages = (messages, HTMLString) => {
+    localStorage.setItem("chat_messages", JSON.stringify(messages));
+  };
+
+  const loadMessages = () => {
+    const messages = JSON.parse(localStorage.getItem("chat_messages"));
+    return messages;
+  };
+
+  const resetMessages = () => {
+    localStorage.removeItem("chat_messages");
+    window.location.reload();
+  };
 
   useEffect(() => {
     require("bootstrap/dist/js/bootstrap.bundle.min.js");
@@ -44,6 +64,7 @@ const App = () => {
         <Toaster position="top-right" />
 
         <FixedReviewBox />
+      
 
         <Routes>
           <Route path="/" element={<Home />} />
@@ -194,9 +215,24 @@ const App = () => {
           />
         </Routes>
         {loading && <Spinner />}
+       
         {/* <Footer /> */}
       </>
       </ErrorBoundary>
+      {/* <div className="chatbot-container">
+            <Chatbot
+              config={config}
+              messageParser={MessageParser}
+              actionProvider={ActionProvider}
+              headerText="Sync Bots"
+              messageHistory={loadMessages()}
+              saveMessages={saveMessages}
+              runInitialMessagesWithHistory
+              disableScrollToBottom
+            
+            />
+            <ReloadOutlined onClick={resetMessages} />
+          </div> */}
     </Router>
   );
 };
