@@ -1,0 +1,50 @@
+useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading(true));
+        const projectResponse = await GetProjectById(projectId);
+        if (projectResponse.success) {
+          setProject(projectResponse.data);
+          setProjectMembers(projectResponse.data.members);
+          // Find the owner and set assignedToId
+          const owner = projectResponse.data.members.find(member => member.role === "owner");
+          if (owner) {
+            setAssignedToId(owner.user._id);
+          }
+        } else {
+          throw new Error(projectResponse.message);
+        }
+        dispatch(setLoading(false));
+      } catch (error) {
+        dispatch(setLoading(false));
+        message.error(error.message);
+      }
+    };
+
+    fetchData();
+  }, [projectId, dispatch]);
+
+  const actions = {
+    handleNextStep: async (fullName, email, phone) => {
+      try {
+        const response = await CreateLead({
+          leadCustomerName: fullName,
+          leadEmail: email,
+          leadPhoneNumber: phone,
+          project: projectId,
+          assignedTo: assignedToId
+        });
+
+        if (response.success) {
+          notification.success({ message: 'Lead saved successfully!' });
+        } else {
+          throw new Error(response.message);
+        }
+      } catch (error) {
+        notification.error({ message: 'Failed to save lead.', description: error.message });
+      }
+    },
+    handleCustomizeChatbot: () => {
+      notification.info({ message: 'Customize chatbot clicked!' });
+    }
+  };

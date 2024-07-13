@@ -18,7 +18,7 @@ import {
   ImportOutlined,
   ToolOutlined,
   ExportOutlined,
-  NodeIndexOutlined,
+  NodeIndexOutlined, 
 } from "@ant-design/icons";
 import AddDealModal from "../../components/adddeal/AddDealModal";
 import { NavLink, useParams } from "react-router-dom";
