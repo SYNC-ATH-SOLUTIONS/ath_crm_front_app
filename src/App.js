@@ -30,11 +30,7 @@ import Spinner from "./components/spinner/Spinner";
 import Setting from "./pages/admin/Setting";
 import FixedReviewBox from "./components/fixedReviewBox/FixedReviewBox";
 import ErrorBoundary from "./utils/errorBoundary"
-import config from './components/syncbot/config';
-import MessageParser from './components/syncbot/MessageParser';
-import ActionProvider from './components/syncbot/ActionProvider';
-import Chatbot from "react-chatbot-kit";
-import { ReloadOutlined } from "@ant-design/icons";
+
 
 
 const App = () => {
@@ -219,20 +215,7 @@ const App = () => {
         {/* <Footer /> */}
       </>
       </ErrorBoundary>
-      {/* <div className="chatbot-container">
-            <Chatbot
-              config={config}
-              messageParser={MessageParser}
-              actionProvider={ActionProvider}
-              headerText="Sync Bots"
-              messageHistory={loadMessages()}
-              saveMessages={saveMessages}
-              runInitialMessagesWithHistory
-              disableScrollToBottom
-            
-            />
-            <ReloadOutlined onClick={resetMessages} />
-          </div> */}
+     
     </Router>
   );
 };

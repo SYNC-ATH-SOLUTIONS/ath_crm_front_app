@@ -1,84 +1,29 @@
 import React, { useState, useEffect } from "react";
-import { Button, Popover, Row } from "antd";
+import { Button, message } from "antd";
 import Sidebar from "../../components/user/Sidebar";
 import { useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setLoading } from "../../redux/loadersSlice";
 import toast from "react-hot-toast";
 import { GetProjectById } from "../../apicalls/projects";
-import "./admin.css";
-import {
-  PlusOutlined,
-  UserAddOutlined,
-  EyeOutlined,
-  FilterOutlined,
-  ExportOutlined,
-  ToolOutlined,
-} from "@ant-design/icons";
-
-import config from "../../components/syncbot/config";
-import MessageParser from "../../components/syncbot/MessageParser";
-import ActionProvider from "../../components/syncbot/ActionProvider";
-import Chatbot from "react-chatbot-kit";
-import { ReloadOutlined } from "@ant-design/icons";
-import ReactFlow, {
-  addEdge,
-  Background,
-  Controls,
-  MiniMap,
-  useEdgesState,
-  useNodesState,
-} from "reactflow";
+import { PlusOutlined, WechatOutlined } from "@ant-design/icons";
+import { SaveChatbotConfig, GetChatbotConfig } from "../../apicalls/chatbot";
+import ReactFlow, { addEdge, Background, Controls, MiniMap, useEdgesState, useNodesState } from "reactflow";
 import { useMediaQuery } from "react-responsive";
 import SyncBotsDrawer from "../../components/syncbot/SyncBotsDrawer";
-
-const initialNodes = [
-  {
-    id: "1",
-    type: "input",
-    data: { label: "Card 1" },
-    position: { x: 250, y: 5 },
-  },
-  {
-    id: "2",
-    type: "default",
-    data: { label: "Card 2" },
-    position: { x: 100, y: 100 },
-  },
-  {
-    id: "3",
-    type: "default",
-    data: { label: "Card 3" },
-    position: { x: 400, y: 100 },
-  },
-];
-
-const initialEdges = [];
+import ChatbotPreview from "../../components/syncbot/ChatbotPreview";
 
 const SyncBotsSetup = () => {
   const dispatch = useDispatch();
   const { projectId } = useParams();
-  const [projectMembers, setProjectMembers] = useState(null);
   const [project, setProject] = useState(null);
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [showChatbotDrawer, setShowChatbotDrawer] = useState(false);
+  const [chatbotConfig, setChatbotConfig] = useState([]);
+  const [initialMessages, setInitialMessages] = useState([]);
+  const [showChatbotPreview, setShowChatbotPreview] = useState(false);
 
-  const saveMessages = (messages, HTMLString) => {
-    localStorage.setItem("chat_messages", JSON.stringify(messages));
-  };
-
-  const loadMessages = () => {
-    const messages = JSON.parse(localStorage.getItem("chat_messages"));
-    return messages;
-  };
-
-  const resetMessages = () => {
-    localStorage.removeItem("chat_messages");
-    window.location.reload();
-  };
-
-  // Define breakpoints
   const isTabletOrMobile = useMediaQuery({ query: "(max-width: 820px)" });
   const isMobile = useMediaQuery({ query: "(max-width: 576px)" });
 
@@ -92,64 +37,74 @@ const SyncBotsSetup = () => {
     }
   };
 
-  const getAdditionalButtonStyle = () => {
-    if (isMobile) {
-      return { marginLeft: "8px" };
-    } else if (isTabletOrMobile) {
-      return { marginLeft: "16px" };
-    } else {
-      return { marginLeft: "60px" };
-    }
-  };
-
   useEffect(() => {
     const fetchData = async () => {
       try {
         dispatch(setLoading(true));
-
         const projectResponse = await GetProjectById(projectId);
         if (projectResponse.success) {
           setProject(projectResponse.data);
-          setProjectMembers(projectResponse.data.members);
         } else {
           throw new Error(projectResponse.message);
+        }
+        const chatbotResponse = await GetChatbotConfig(projectId);
+        if (chatbotResponse.success) {
+          const config = chatbotResponse.data.config || {};
+          setChatbotConfig(config);
+          setNodes(config.nodes || []);
+          setEdges(config.edges || []);
+          setInitialMessages(config.initialMessages || []);
+        } else {
+          throw new Error(chatbotResponse.message);
         }
         dispatch(setLoading(false));
       } catch (error) {
         dispatch(setLoading(false));
-        toast.error(error.message);
+        message.error(error.message);
       }
     };
+
     fetchData();
-  }, [dispatch, projectId]);
+  }, [projectId, dispatch]);
 
   const onConnect = (params) => setEdges((eds) => addEdge(params, eds));
 
-  const onNodesDelete = (nodesToDelete) => {
-    setNodes((nds) =>
-      nds.filter((node) => !nodesToDelete.find((n) => n.id === node.id))
-    );
-  };
-
-  const onEdgesDelete = (edgesToDelete) => {
-    setEdges((eds) =>
-      eds.filter((edge) => !edgesToDelete.find((e) => e.id === edge.id))
-    );
-  };
-
-  const onNodeDoubleClick = (_, node) => {
-    setNodes((nds) => nds.filter((n) => n.id !== node.id));
-    setEdges((eds) =>
-      eds.filter((e) => e.source !== node.id && e.target !== node.id)
-    );
-  };
-
-  const onEdgeDoubleClick = (_, edge) => {
-    setEdges((eds) => eds.filter((e) => e.id !== edge.id));
-  };
-
   const handleShowChatbotDrawer = () => setShowChatbotDrawer(true);
   const handleCloseChatbotDrawer = () => setShowChatbotDrawer(false);
+
+  const saveChatbotConfig = async (config) => {
+    try {
+      dispatch(setLoading(true));
+      const response = await SaveChatbotConfig({ projectId, config });
+      if (response.success) {
+        toast.success("Chatbot configuration saved successfully!");
+      } else {
+        throw new Error(response.message);
+      }
+      dispatch(setLoading(false));
+    } catch (error) {
+      dispatch(setLoading(false));
+      toast.error(error.message);
+    }
+  };
+
+  useEffect(() => {
+    saveChatbotConfig({ nodes, edges, initialMessages });
+  }, [nodes, edges, initialMessages]);
+
+  const handleSaveConfig = (newConfig) => {
+    const nodes = newConfig.map((widget, index) => ({
+      id: `node-${index}`,
+      type: 'default',
+      position: { x: 250 * index, y: 5 },
+      data: { label: `${widget.type} Node` }
+    }));
+    const edges = [];
+    setNodes(nodes);
+    setEdges(edges);
+    setChatbotConfig(newConfig);
+    setInitialMessages([{ content: "Hello, how can I help you?" }]);
+  };
 
   return (
     <div className="container-fluid">
@@ -158,75 +113,52 @@ const SyncBotsSetup = () => {
           <Sidebar projectId={projectId} />
         </div>
         <main className="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-          <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-            <h1 className="h2">SYNC BOTS</h1>
-            <div className="btn-toolbar mb-2 mb-md-0">
-              <div className="btn-group me-3">
-                <Popover title="Chatbot Settings">
-                  <Button
-                    className="topbar-button-ath-color"
-                    style={getAdditionalButtonStyle()}
-                    onClick={handleShowChatbotDrawer}
-                    icon={<ToolOutlined />}
-                 
-                  />
-                </Popover>
-
-                <Popover title="Export File">
-                  <Button
-                    className="topbar-button-ath-color"
-                    style={getAdditionalButtonStyle()}
-                    icon={<ExportOutlined />}
-                    disabled
-                  />
-                </Popover>
-              </div>
-            </div>
+          <div className="d-flex justify-content-between align-items-center mt-3 mb-3">
+            <h1 className="h2">SyncBot Setup</h1>
           </div>
-
-          
-            <div className="flow-container">
-              <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                onNodesDelete={onNodesDelete}
-                onEdgesDelete={onEdgesDelete}
-                onNodeDoubleClick={onNodeDoubleClick}
-                onEdgeDoubleClick={onEdgeDoubleClick}
-                fitView
-                style={{ width: "100%", height: "100%" }}
-              >
-                <Background />
-                <Controls />
-                <MiniMap />
-              </ReactFlow>
-            </div>
-   
-
-          <div className="chatbot-container">
-            <Chatbot
-              config={config}
-              messageParser={MessageParser}
-              actionProvider={ActionProvider}
-              headerText="Sync Bots"
-              messageHistory={loadMessages()}
-              saveMessages={saveMessages}
-              runInitialMessagesWithHistory
-              disableScrollToBottom
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <Button
+              type="primary"
+              onClick={handleShowChatbotDrawer}
+              style={getButtonStyle()}
+            >
+              <PlusOutlined /> Add Widget
+            </Button>
+          </div>
+          <div style={{ height: "600px", border: "1px solid #ddd" }}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              fitView
+            >
+              <Background />
+              <Controls />
+              <MiniMap />
+            </ReactFlow>
+          </div>
+          <SyncBotsDrawer
+            visible={showChatbotDrawer}
+            onClose={handleCloseChatbotDrawer}
+            onSave={handleSaveConfig}
+            initialConfig={chatbotConfig}
+            setInitialMessages={setInitialMessages}
+          />
+          <div style={{ position: "fixed", bottom: 20, right: 20 }}>
+            <WechatOutlined
+              style={{ fontSize: "24px", cursor: "pointer" }}
+              onClick={() => setShowChatbotPreview(true)}
             />
-            <ReloadOutlined onClick={resetMessages} />
           </div>
+          <ChatbotPreview
+            config={chatbotConfig}
+            visible={showChatbotPreview}
+            onClose={() => setShowChatbotPreview(false)}
+          />
         </main>
       </div>
-
-      <SyncBotsDrawer
-        open={showChatbotDrawer}
-        onClose={handleCloseChatbotDrawer}
-        // reloadData={reloadData}
-      />
     </div>
   );
 };

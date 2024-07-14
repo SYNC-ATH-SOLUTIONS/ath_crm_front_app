@@ -1,25 +1,16 @@
 import { apiRequest } from ".";
 
-export const createChatbotConfig = async (chatbotConfig) =>
-  apiRequest("post", `/api/chatbots/create`, chatbotConfig);
+export const SaveChatbotConfig = async (config) =>
+  apiRequest("post", "/api/chatbots/save-chatbot-config", config);
 
-export const updateChatbotConfig = async (id, chatbotConfig) =>
-  apiRequest("put", `/api/chatbots/config/${id}`, chatbotConfig);
+export const GetChatbotConfig = async (projectId) =>
+  apiRequest("get", `/api/chatbots/get-chatbot-config/${projectId}`);
 
-export const deleteChatbotConfig = async (id) =>
-  apiRequest("delete", `/api/chatbots/config/${id}`);
+export const GetChatbotFlow = async (projectId) =>
+  apiRequest("get", `/api/chatbots/get-chatbot-flow/${projectId}`);
 
-export const getAllChatbotConfigs = async () =>
-  apiRequest("get", `/api/chatbots/config`);
+export const UpdateChatbotFlow = async (projectId, flow) =>
+  apiRequest("post", `/api/chatbots/update-chatbot-flow/${projectId}`, flow);
 
-export const getChatbotConfigById = async (id) =>
-  apiRequest("get", `/api/chatbots/config/${id}`);
-
-export const ChatBotInteract = async ({ sessionId, message }) =>
-  apiRequest("post", `/api/chatbots/interact`, { sessionId, message });
-
-export const generateChatbotScript = async (projectId) =>
-  apiRequest("post", `/api/chatbots/generate-script`, { projectId });
-
-export const fetchChatbotScript = async (projectId) =>
-  apiRequest("get", `/api/chatbots/script/${projectId}`);
+export const GetChatbotPreview = async (projectId) =>
+  apiRequest("get", `/api/chatbots/get-chatbot-preview/${projectId}`);

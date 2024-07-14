@@ -48,3 +48,6 @@ useEffect(() => {
       notification.info({ message: 'Customize chatbot clicked!' });
     }
   };
+
+
+ to pass a config, a messageparser and an actionprovider?
