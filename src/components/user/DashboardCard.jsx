@@ -8,9 +8,10 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
   const projectCalls = calls ? calls.filter(call => call.project._id === projectId) : [];
   const projectDeals = deals ? deals.filter(deal => deal.project === projectId) : [];
 
-  const projectLeads = leads ? leads.filter(lead => lead.project === projectId) : [];
+   // Ensure the project field in leads is correctly matched with the projectId
+   const projectLeads = leads ? leads.filter(lead => lead.project && lead.project._id === projectId) : [];
 
-  console.log("Project Leads:", projectLeads); // Debugging line
+   console.log("Project Leads:", projectLeads); // Debugging line
 
   const totalContacts = projectContacts.length;
   const totalTasks = projectTasks.length;
@@ -22,6 +23,12 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
     border: "1px solid #b3cdf6",
     boxShadow: "2px 2px 5px  #b3cdf6",
     backgroundColor: "#ffffff",
+  };
+
+  const StatsTitleStyle = {
+    fontSize: "18px",
+    fontWeight: "bold",
+    color: "#595959",
   };
 
 
@@ -37,6 +44,7 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
               precision={0}
               valueStyle={{ color: totalContacts < 5 ? "#cf1322" : "#3f8600" }}
               prefix={totalContacts < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+              titleStyle={StatsTitleStyle}
             />
           </Card>
         </Col>
@@ -49,6 +57,7 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
               precision={0}
               valueStyle={{ color: totalTasks < 5 ? "#cf1322" : "#3f8600" }}
               prefix={totalTasks < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+              titleStyle={StatsTitleStyle}
             />
           </Card>
         </Col>
@@ -64,6 +73,7 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
                 precision={0}
                 valueStyle={{ color: totalCalls < 5 ? "#cf1322" : "#3f8600" }}
                 prefix={totalCalls < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+                titleStyle={StatsTitleStyle}
               />
             </Card>
           </Col>
@@ -76,6 +86,7 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
                 precision={0}
                 valueStyle={{ color: totalDeals < 5 ? "#cf1322" : "#3f8600" }}
                 prefix={totalDeals < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+                titleStyle={StatsTitleStyle}
               />
             </Card>
           </Col>
@@ -87,6 +98,7 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
                 precision={0}
                 valueStyle={{ color: totalLeads < 5 ? "#cf1322" : "#3f8600" }}
                 prefix={totalLeads < 5 ? <ArrowDownOutlined /> : <ArrowUpOutlined />}
+                titleStyle={StatsTitleStyle}
               />
             </Card>
           </Col>
@@ -99,3 +111,4 @@ const DashboardCard = ({ contacts, tasks, calls, deals, leads, projectId }) => {
 };
 
 export default DashboardCard;
+ 
