@@ -80,7 +80,7 @@ const Features = () => {
             >
               <div className="d-flex flex-column h-100 p-5 pb-3 ath-feature-text text-shadow-1">
                 <h3 className="pt-5 mt-5 mb-4 display-6 lh-1 fw-bold">
-                  Tickets Management
+                  Deals Management
                 </h3>
                 <ul className="d-flex list-unstyled mt-auto">
                   <li className="me-auto">

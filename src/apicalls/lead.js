@@ -20,3 +20,6 @@ export const AddLeadComment = async (comment) =>
 
 export const GetCommentsByLeadId = async (projectId, leadId) =>
   apiRequest("get", `/api/leads/get-comments/${projectId}/${leadId}`);
+
+
+

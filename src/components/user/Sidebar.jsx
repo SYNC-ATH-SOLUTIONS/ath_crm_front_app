@@ -110,6 +110,16 @@ const Sidebar = () => {
       <Menu.Item
         key="socials"
         icon={<CommentOutlined />}
+      >
+          <NavLink to={`/sync/socials/project/${projectId}`}> Sync Socials</NavLink>
+    
+       
+      </Menu.Item>
+
+
+       {/* <Menu.Item
+        key="socials"
+        icon={<CommentOutlined />}
         disabled={disabledItem === "socials"}
         onClick={() => handleClick("socials")}
       >
@@ -117,7 +127,7 @@ const Sidebar = () => {
         {disabledItem === "socials" && (
           <span style={{ fontSize: "0.8em" }}> - Coming Soon</span>
         )}
-      </Menu.Item>
+      </Menu.Item> */}
       <Menu.Item
         key="meetings"
         icon={<VideoCameraAddOutlined />}
