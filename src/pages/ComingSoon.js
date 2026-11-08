@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AmbientCanvas from "./comingSoonComponents/AmbientCanvas";
 import Navbar from "./comingSoonComponents/Navbar";
 import CombinedSection from "./comingSoonComponents/CombinedSection";
@@ -8,6 +8,18 @@ import "./ComingSoon.css";
 
 const ComingSoon = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const scriptSrc =
+      "https://ath-crm-server-app.onrender.com/api/flow/embed/6ae8beb18319a21f3a955f53";
+    const existing = document.querySelector(`script[src="${scriptSrc}"]`);
+    if (!existing) {
+      const script = document.createElement("script");
+      script.src = scriptSrc;
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
 
   return (
     <div className="ath-coming-soon-wrapper">
