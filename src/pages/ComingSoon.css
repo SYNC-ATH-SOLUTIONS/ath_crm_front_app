@@ -866,59 +866,113 @@
 }
 
 /* ==========================================================================
-   MODAL
+   MODAL (Native <dialog> Top-Layer Booking Modal)
    ========================================================================== */
-.ath-modal-backdrop {
+.ath-modal-dialog {
   position: fixed;
-  top: 0; right: 0; bottom: 0; left: 0;
-  z-index: 9999;
+  margin: auto;
+  width: min(1000px, calc(100vw - 32px));
+  max-width: 1000px;
+  max-height: 92vh;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, #082e67 0%, #041226 100%);
+  border: 1.5px solid var(--ath-gold);
+  border-radius: var(--r-xl);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.85), 0 0 60px rgba(251,196,58,0.2);
+  color: var(--ath-white);
+}
+
+.ath-modal-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: scaleUp 0.35s var(--ease-expo) both;
+}
+
+.ath-modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.ath-modal-dialog::backdrop {
   background: rgba(3, 13, 29, 0.88);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+  overflow: hidden;
+  overscroll-behavior: contain;
   animation: fadeIn 0.28s ease both;
 }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-.ath-modal-dialog {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: 90vh;
-  overflow-y: auto;
-  background: linear-gradient(160deg, #082e67 0%, #041226 100%);
-  border: 1.5px solid var(--ath-gold);
-  border-radius: var(--r-xl);
-  box-shadow: 0 40px 100px rgba(0,0,0,0.85), 0 0 60px rgba(251,196,58,0.2);
-  padding: 36px 32px;
-  color: var(--ath-white);
-  animation: scaleUp 0.35s var(--ease-expo) both;
-}
-
 @keyframes scaleUp {
-  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  from { opacity: 0; transform: scale(0.95) translateY(16px); }
   to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+.ath-modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(251, 196, 58, 0.16);
+  background: rgba(3, 13, 31, 0.35);
+  flex-shrink: 0;
+}
+
+.ath-modal-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ath-modal-icon-badge {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--r-md);
+  background: rgba(251,196,58,0.12);
+  border: 1.5px solid var(--ath-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: var(--ath-gold);
+  box-shadow: 0 6px 20px var(--ath-gold-glow);
+}
+
+.ath-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ath-white);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.ath-modal-subtitle {
+  font-size: 0.84rem;
+  color: var(--ath-muted);
+  line-height: 1.4;
+}
+
 .ath-modal-close-btn {
-  position: absolute;
-  top: 18px; right: 18px;
-  width: 34px; height: 34px;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.16);
   color: var(--ath-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 0.95rem;
   transition: all 0.2s ease;
 }
+
 .ath-modal-close-btn:hover {
   background: rgba(239,68,68,0.22);
   border-color: #ef4444;
@@ -926,179 +980,61 @@
   transform: rotate(90deg);
 }
 
-.ath-modal-header { text-align: center; margin-bottom: 26px; padding-right: 20px; }
-
-.ath-modal-icon-badge {
-  width: 62px; height: 62px;
-  margin: 0 auto 16px;
-  border-radius: var(--r-md);
-  background: rgba(251,196,58,0.12);
-  border: 1.5px solid var(--ath-gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.85rem;
-  color: var(--ath-gold);
-  box-shadow: 0 8px 28px var(--ath-gold-glow);
+.ath-modal-close-btn:focus-visible {
+  outline: 2px solid var(--ath-gold);
+  outline-offset: 2px;
 }
 
-.ath-modal-title {
-  font-family: var(--font-display);
-  font-size: 1.65rem;
-  font-weight: 900;
-  color: var(--ath-white);
-  margin-bottom: 8px;
+.ath-modal-embed-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px 24px;
 }
 
-.ath-modal-subtitle { font-size: 0.9rem; color: var(--ath-muted); line-height: 1.55; }
+.ath-modal-embed-frame-wrap {
+  position: relative;
+  min-height: 740px;
+}
 
-.ath-modal-whatsapp-card {
-  background: rgba(37,211,102,0.1);
-  border: 1px solid rgba(37,211,102,0.38);
-  border-radius: var(--r-md);
-  padding: 16px 18px;
-  margin-bottom: 18px;
+.ath-modal-embed-loader {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.ath-whatsapp-header { display: flex; align-items: center; justify-content: space-between; }
-.ath-whatsapp-title-group { display: flex; align-items: center; gap: 10px; }
-
-.ath-whatsapp-icon-round {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  background: var(--ath-green);
-  color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
-}
-
-.ath-whatsapp-label  { font-size: 0.78rem; font-weight: 800; color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em; }
-.ath-whatsapp-number-badge { font-size: 0.84rem; color: var(--ath-white); font-weight: 600; }
-.ath-whatsapp-status { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; color: #4ade80; font-weight: 700; }
-
-.ath-status-dot {
-  display: inline-block;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: #4ade80;
-  animation: pulseDot 2s ease-in-out infinite;
-}
-
-.ath-btn-whatsapp-cta {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  width: 100%; padding: 13px 20px;
-  background: var(--ath-green);
-  color: #032b13;
-  font-weight: 800; font-size: 0.98rem;
-  border-radius: var(--r-sm);
-  text-decoration: none;
-  transition: all 0.25s ease;
-  box-shadow: 0 8px 24px rgba(37,211,102,0.3);
-}
-.ath-btn-whatsapp-cta:hover {
-  background: #2ee672;
-  color: #032b13;
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(37,211,102,0.45);
-}
-
-.ath-modal-divider {
-  display: flex; align-items: center; gap: 12px;
-  margin: 16px 0;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 16px;
+  background: rgba(4, 18, 38, 0.55);
+  border: 1px solid rgba(251, 196, 58, 0.14);
   color: var(--ath-muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.ath-modal-divider::before, .ath-modal-divider::after {
-  content: ''; flex: 1; height: 1px;
-  background: rgba(255,255,255,0.12);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
-.ath-emails-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-
-.ath-email-item {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 16px;
-  background: rgba(4,18,38,0.7);
-  border: 1px solid var(--ath-border);
-  border-radius: var(--r-md);
-  transition: border-color 0.2s ease;
-}
-.ath-email-item:hover { border-color: var(--ath-gold); }
-
-.ath-email-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.ath-email-icon { font-size: 1.1rem; color: var(--ath-gold); flex-shrink: 0; }
-
-.ath-email-address {
-  font-size: 0.85rem;
-  color: #f1f5f9;
-  text-decoration: none;
-  word-break: break-all;
-  transition: color 0.2s ease;
-}
-.ath-email-address:hover { color: var(--ath-gold); text-decoration: underline; }
-
-.ath-btn-copy-email {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 5px 11px;
-  background: rgba(251,196,58,0.1);
-  border: 1px solid rgba(251,196,58,0.3);
-  border-radius: 6px;
-  color: var(--ath-gold);
-  font-size: 0.76rem; font-weight: 700;
-  cursor: pointer; flex-shrink: 0;
-  transition: all 0.2s ease;
-}
-.ath-btn-copy-email:hover { background: var(--ath-gold); border-color: var(--ath-gold); color: var(--ath-navy-600); }
-.ath-btn-copy-email.copied { background: rgba(16,185,129,0.2); border-color: #10b981; color: #34d399; }
-
-.ath-modal-form {
-  background: rgba(4,18,38,0.55);
-  border: 1px solid var(--ath-border);
-  border-radius: var(--r-md);
-  padding: 16px;
-  display: flex; flex-direction: column; gap: 11px;
+.ath-modal-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(251, 196, 58, 0.2);
+  border-top-color: var(--ath-gold);
+  animation: athSpin 0.8s linear infinite;
 }
 
-.ath-modal-form-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ath-gold); }
-
-.ath-modal-input {
-  width: 100%; padding: 10px 14px;
-  background: rgba(8,46,103,0.65);
-  border: 1px solid rgba(255,255,255,0.13);
-  border-radius: 8px;
-  color: var(--ath-white);
-  font-family: var(--font-body); font-size: 0.88rem;
-  outline: none;
-  transition: border-color 0.2s ease;
-}
-.ath-modal-input:focus     { border-color: var(--ath-gold); }
-.ath-modal-input::placeholder { color: var(--ath-dim); }
-
-.ath-btn-submit-request {
-  width: 100%; padding: 12px;
-  background: var(--ath-gold);
-  border: 1px solid var(--ath-gold);
-  border-radius: 8px;
-  color: var(--ath-navy-600);
-  font-family: var(--font-body); font-weight: 900; font-size: 0.95rem;
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  transition: all 0.22s ease;
-}
-.ath-btn-submit-request:hover {
-  background: var(--ath-white);
-  border-color: var(--ath-white);
-  color: var(--ath-navy-600);
-  transform: translateY(-1px);
+@keyframes athSpin {
+  to { transform: rotate(360deg); }
 }
 
-.ath-modal-footer-note { margin-top: 16px; text-align: center; font-size: 0.76rem; color: var(--ath-muted); }
+.ath-modal-embed-iframe {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.ath-modal-embed-iframe.is-loaded {
+  opacity: 1;
+}
 
 /* ==========================================================================
    ANIMATIONS
@@ -1178,8 +1114,12 @@
   .csn-footer-contacts { flex-direction: column; gap: 6px; }
   .csn-footer-dot    { display: none; }
 
-  .ath-modal-dialog  { padding: 28px 18px; }
-  .ath-email-item    { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ath-modal-dialog     { width: calc(100vw - 20px); max-height: 94vh; border-radius: var(--r-lg); }
+  .ath-modal-topbar     { padding: 16px 16px 14px; }
+  .ath-modal-icon-badge { width: 38px; height: 38px; font-size: 1.05rem; }
+  .ath-modal-title      { font-size: 1.05rem; }
+  .ath-modal-subtitle   { font-size: 0.78rem; }
+  .ath-modal-embed-body { padding: 14px; }
 }
 
 /* Small phones */
